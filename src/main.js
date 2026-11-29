@@ -1,0 +1,267 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { createScene } from './scene.js';
+import { createShowcase } from './showcase.js';
+
+gsap.registerPlugin(ScrollTrigger);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
+root.classList.add('js');
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const desktop = () => matchMedia('(min-width: 901px)').matches;
+
+/* ---------- 3D model ---------- */
+let scene = null;
+if (!reduced) {
+  try {
+    const probe = document.createElement('canvas').getContext('webgl2');
+    if (!probe) throw new Error('no webgl2');
+    scene = createScene($('#model'), $('#labels'));
+  } catch (e) { scene = null; }
+}
+if (!scene) root.classList.add('no-gl');
+
+/* ---------- smooth scroll ---------- */
+let lenis = null;
+if (!reduced) {
+  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+$$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  const id = a.getAttribute('href');
+  const target = id.length > 1 ? $(id) : null;
+  if (!target) return;
+  e.preventDefault();
+  closeMenu();
+  if (lenis) lenis.scrollTo(target, { offset: id === '#plan' ? 0 : -10, duration: 1.6 });
+  else target.scrollIntoView();
+}));
+
+/* ---------- nav ---------- */
+const nav = $('#nav'), burger = $('#burger'), menu = $('#menu'), dock = $('.dock');
+function closeMenu() { menu.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-hidden', 'true'); }
+burger.addEventListener('click', () => {
+  const open = !menu.classList.contains('is-open');
+  menu.classList.toggle('is-open', open);
+  burger.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-hidden', String(!open));
+});
+let lastY = 0;
+function onScroll() {
+  const y = window.scrollY, journeyEnd = $('#menifee').offsetTop - 80;
+  nav.classList.toggle('is-solid', y > journeyEnd);
+  nav.classList.toggle('is-hidden', y > lastY && y > journeyEnd + 300 && !menu.classList.contains('is-open'));
+  const inv = $('#invest').getBoundingClientRect().top;
+  dock.classList.toggle('is-on', y > window.innerHeight * 0.6 && inv > window.innerHeight * 0.7);
+  lastY = y;
+}
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+/* ---------- text + reveal ---------- */
+$$('[data-split]').forEach((el) => {
+  el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w"><span>${w}</span></span>`).join(' ');
+  if (reduced) return;
+  gsap.from($$('.w > span', el), { yPercent: 115, duration: 1.1, ease: 'expo.out', stagger: 0.045, scrollTrigger: { trigger: el, start: 'top 86%' } });
+});
+if (!reduced) {
+  ScrollTrigger.batch('[data-reveal]', {
+    start: 'top 90%', once: true,
+    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.08 }),
+  });
+  $$('[data-count]').forEach((el) => {
+    const end = +el.dataset.count, suffix = el.dataset.suffix || '', plain = 'plain' in el.dataset;
+    const o = { v: plain ? end - 40 : 0 };
+    const fmt = (v) => (plain ? String(Math.round(v)) : Math.round(v).toLocaleString('en-US')) + suffix;
+    ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => gsap.to(o, { v: end, duration: 1.8, ease: 'power3.out', onUpdate: () => { el.textContent = fmt(o.v); } }) });
+  });
+  gsap.to('[data-parallax] img', { yPercent: -7, ease: 'none', scrollTrigger: { trigger: '[data-parallax]', start: 'top bottom', end: 'bottom top', scrub: true } });
+}
+
+/* ---------- hero intro ---------- */
+if (!reduced) {
+  const tl = gsap.timeline({ delay: 0.15 });
+  tl.from('.hero__title .line > span', { yPercent: 112, duration: 1.4, ease: 'expo.out', stagger: 0.1 })
+    .from('.hero__eyebrow, .hero__meta, .hero__foot, .nav', { opacity: 0, y: 14, duration: 1, ease: 'power3.out', stagger: 0.07 }, '-=0.9');
+}
+
+/* ---------- places: vertical scroll drives a horizontal gallery ---------- */
+const mm = gsap.matchMedia();
+mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
+  const track = $('#placesTrack');
+  const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+  const move = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: {
+    trigger: '#places', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 } });
+  $$('.place__img img', track).forEach((img) => {
+    gsap.fromTo(img, { xPercent: -4 }, { xPercent: 4, ease: 'none', scrollTrigger: { trigger: img.parentElement, containerAnimation: move, start: 'left right', end: 'right left', scrub: true } });
+  });
+});
+
+/* ---------- journey: scroll builds the district ---------- */
+const VIEW = {
+  hero:     { az: 1.15, el: 0.46, dist: 52, tx: 0,     ty: 0.2, tz: 0.5 },
+  land:     { az: 0,    el: 1.25, dist: 66, tx: 0,     ty: 0,   tz: 0.6 },
+  open:     { az: 1.3,  el: 0.42, dist: 32, tx: -12.4, ty: 0.3, tz: 2.6 },
+  blocks:   { az: 0.35, el: 1.0,  dist: 56, tx: -1,    ty: 0,   tz: 0 },
+  district: { az: 1.25, el: 0.52, dist: 54, tx: 0,     ty: 0.2, tz: 0.5 },
+};
+const wide = matchMedia('(min-width: 901px)').matches;
+const HERO_RISE = wide ? 0.17 : 0.2, SIDE = wide ? 0.19 : 0, CH_RISE = wide ? 0 : 0.17;
+const J = { ...VIEW.hero, plan: 1, build: 1, trees: 1, lRoads: 0, lNature: 0, lPlaces: 0, shift: 0, rise: HERO_RISE };
+const PLAN_VIEW = {
+  '':      { az: 1.2, el: 0.72, dist: 62, tx: 0,     ty: 0.2, tz: 0.5 },
+  housing: { az: 0.6, el: 0.62, dist: 38, tx: -5.5,  ty: 0.3, tz: 0 },
+  retail:  { az: 1.6, el: 0.6,  dist: 30, tx: 2.8,   ty: 0.3, tz: -3.8 },
+  office:  { az: 2.3, el: 0.5,  dist: 23, tx: 12.8,  ty: 0.4, tz: -8 },
+  hotel:   { az: 1.2, el: 0.5,  dist: 23, tx: 13.9,  ty: 0.4, tz: -5.5 },
+  civic:   { az: 0.4, el: 0.55, dist: 25, tx: 0,     ty: 0.3, tz: 3.1 },
+  open:    { az: 1.3, el: 0.5,  dist: 34, tx: -11,   ty: 0.4, tz: 2.5 },
+  square:  { az: 0.45, el: 0.46, dist: 11, tx: 2.15,  ty: 0.15, tz: -2.3 },
+};
+const P = { ...PLAN_VIEW[''], plan: 1, build: 1, trees: 1, lRoads: 1, lNature: 1, lPlaces: 1, shift: 0, rise: 0 };
+let mode = 'journey', journeyOn = true, planOn = false, heroIdle = true;
+const drag = { az: 0, el: 0, active: false, last: 0 };
+
+if (scene) {
+  const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: {
+    trigger: '#journey', start: 'top top', end: 'bottom bottom', scrub: true,
+    onUpdate: (st) => { $('#journeyBar').style.transform = `scaleY(${st.progress})`; heroIdle = st.progress < 0.02; },
+  } });
+  const show = (n, at, until) => {
+    const el = $(`.chapter[data-chapter="${n}"]`);
+    tl.fromTo(el, { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, at);
+    if (until) tl.to(el, { autoAlpha: 0, y: -24, duration: 0.4, ease: 'power2.in' }, until);
+  };
+  tl.to('#hero', { autoAlpha: 0, y: -40, duration: 0.7, ease: 'power2.in' }, 0.15)
+    // 01 land
+    .to(J, { ...VIEW.land, build: 0, trees: 0, plan: 0, lRoads: 1, shift: SIDE, rise: CH_RISE, duration: 1.6 }, 0.25)
+    .to('.journey__scrim', { opacity: 1, duration: 0.8, ease: 'none' }, 0.5)
+    // 02 creek
+    .to(J, { ...VIEW.open, plan: 1, trees: 1, lRoads: 0, lNature: 1, duration: 1.5 }, 3.0)
+    // 03 streets
+    .to(J, { ...VIEW.blocks, lRoads: 1, lNature: 0, duration: 1.4 }, 5.1)
+    // 04 district
+    .to(J, { ...VIEW.district, build: 1, lRoads: 0, lPlaces: 1, duration: 2.0 }, 7.2)
+    .to({}, { duration: 0.6 }, 9.6);
+  show(1, 1.1, 2.9); show(2, 3.5, 5.0); show(3, 5.6, 7.1); show(4, 7.9, null);
+
+  ScrollTrigger.create({ trigger: '#journey', start: 'top bottom', end: 'bottom top', onToggle: (s) => { journeyOn = s.isActive; } });
+  ScrollTrigger.create({ trigger: '#plan', start: 'top bottom', end: 'bottom top', onToggle: (s) => { planOn = s.isActive; } });
+  ScrollTrigger.create({ trigger: '#plan', start: 'top 65%', end: 'bottom 35%', onToggle: (s) => {
+    mode = s.isActive ? 'plan' : 'journey';
+    if (s.isActive) { scene.setZone(currentZone || null); } else scene.setZone(null);
+  } });
+
+  /* plan: zones + drag to rotate */
+  let currentZone = '';
+  const zones = $$('.zone');
+  const setZone = (z) => {
+    currentZone = z;
+    zones.forEach((b) => { const on = b.dataset.zone === z; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
+    drag.az = 0; drag.el = 0;
+    gsap.to(P, { ...PLAN_VIEW[z], duration: 1.4, ease: 'power3.inOut', overwrite: true });
+    scene.setZone(z || null);
+  };
+  zones.forEach((b) => b.addEventListener('click', () => setZone(b.dataset.zone)));
+
+  const stageEl = $('#planStage');
+  let px = 0, py = 0;
+  stageEl.addEventListener('pointerdown', (e) => { drag.active = true; px = e.clientX; py = e.clientY; stageEl.classList.add('is-dragging'); stageEl.setPointerCapture(e.pointerId); });
+  stageEl.addEventListener('pointermove', (e) => {
+    if (!drag.active) return;
+    drag.az -= (e.clientX - px) * 0.006; drag.el = Math.max(-0.3, Math.min(0.6, drag.el + (e.clientY - py) * 0.004));
+    px = e.clientX; py = e.clientY; drag.last = performance.now();
+  });
+  const end = () => { drag.active = false; stageEl.classList.remove('is-dragging'); };
+  stageEl.addEventListener('pointerup', end); stageEl.addEventListener('pointercancel', end);
+
+  /* hero: the model leans a little toward the pointer */
+  const lean = { x: 0, y: 0 };
+  addEventListener('pointermove', (e) => { lean.x = e.clientX / innerWidth - 0.5; lean.y = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+  // first paint: the district assembles itself
+  Object.assign(scene.goal, J); scene.snap();
+  Object.assign(scene.cur, { build: 0, trees: 0, dist: 70, az: 0.7, el: 0.66 });
+
+  const stage = $('.stage'), compass = $('#compass svg');
+  let t0 = performance.now();
+  gsap.ticker.add(() => {
+    const on = journeyOn || planOn;
+    stage.classList.toggle('is-on', on);
+    if (!on) return;
+    const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+    const plan = mode === 'plan';
+    P.shift = desktop() ? 0.2 : 0; P.rise = desktop() ? 0 : 0.04;
+    Object.assign(scene.goal, plan ? P : J);
+    if (plan) {
+      if (!drag.active && now - drag.last > 3500) drag.az += dt * 0.018;     // idle drift
+      scene.extra.spin = drag.az;
+      scene.extra.el += (drag.el - scene.extra.el) * 0.1;
+      scene.extra.az += (0 - scene.extra.az) * 0.1;
+    } else {
+      scene.extra.spin += (0 - scene.extra.spin) * 0.06;
+      const k = heroIdle ? 1 : 0.25;
+      scene.extra.az += (lean.x * -0.14 * k + (heroIdle ? Math.sin(now / 9000) * 0.05 : 0) - scene.extra.az) * 0.04;
+      scene.extra.el += (lean.y * 0.05 * k - scene.extra.el) * 0.04;
+    }
+    const az = scene.frame();
+    if (planOn) compass.style.transform = `rotate(${az}rad)`;
+  });
+  addEventListener('resize', () => scene.resize());
+}
+
+/* ---------- buildings showcase (models load only when the section is near) ---------- */
+if (scene) {
+  let sc = null, on = false, asked = false;
+  const tabs = $$('.btab');
+  const pick = (name) => { tabs.forEach((t) => { const a = t.dataset.model === name; t.classList.toggle('is-active', a); t.setAttribute('aria-selected', String(a)); }); if (sc) sc.show(name).catch(() => {}); };
+  tabs.forEach((t) => t.addEventListener('click', () => pick(t.dataset.model)));
+  const start = () => { if (sc || !window.__HILLTOP_MODELS) return; sc = createShowcase($('#showcase')); sc.show(($('.btab.is-active') || tabs[0]).dataset.model).catch(() => {}); addEventListener('resize', () => sc.resize()); };
+  ScrollTrigger.create({ trigger: '#buildings', start: 'top 250%', end: 'bottom -50%', onToggle: (s) => {
+    if (s.isActive && !asked) { asked = true; const el = document.createElement('script'); el.src = 'dist/models.js'; el.onload = start; document.head.appendChild(el); }
+  } });
+  ScrollTrigger.create({ trigger: '#buildings', start: 'top bottom', end: 'bottom top', onToggle: (s) => { on = s.isActive; if (on) start(); } });
+  gsap.ticker.add(() => { if (on && sc) sc.frame(); });
+}
+
+/* ---------- film ---------- */
+const video = $('#filmVideo');
+ScrollTrigger.create({ trigger: '#film', start: 'top 90%', end: 'bottom 10%',
+  onToggle: (s) => { if (s.isActive && !reduced) { video.preload = 'auto'; video.play().catch(() => {}); } else video.pause(); } });
+if (!reduced) gsap.fromTo(video, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: '#film', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+/* ---------- form ---------- */
+const form = $('#deckForm'), status = $('#formStatus');
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(form);
+  const bad = [];
+  ['name', 'email'].forEach((n) => { const el = form.elements[n]; const ok = el.value.trim() && (n !== 'email' || /^\S+@\S+\.\S+$/.test(el.value)); el.classList.toggle('is-bad', !ok); if (!ok) bad.push(el); });
+  if (bad.length) { status.textContent = 'Please add your name and a valid email.'; bad[0].focus(); return; }
+  if (!form.elements.accredited.checked) { status.textContent = 'Please confirm accredited investor status to continue.'; return; }
+  const body = [`Name: ${f.get('name')}`, `Email: ${f.get('email')}`, f.get('firm') && `Firm: ${f.get('firm')}`, '', f.get('message') || 'Please send the Hilltop District investment deck.', '', 'I confirm I am an accredited investor as defined by Rule 501 of Regulation D.'].filter((l) => l !== false && l !== null && l !== undefined).join('\n');
+  const mailto = `mailto:invest@hilltopdistrict.com?subject=${encodeURIComponent('Hilltop District — investment deck request')}&body=${encodeURIComponent(body)}`;
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true; status.textContent = 'Sending your request…';
+  // Delivers the request to invest@hilltopdistrict.com through FormSubmit (no server needed).
+  fetch('https://formsubmit.co/ajax/invest@hilltopdistrict.com', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ _subject: 'Hilltop District — investment deck request', _template: 'table', _replyto: f.get('email'),
+      name: f.get('name'), email: f.get('email'), firm: f.get('firm') || '—', message: f.get('message') || 'Please send the Hilltop District investment deck.',
+      accredited_investor: 'Confirmed (Rule 501, Regulation D)' }),
+  }).then((r) => r.json().then((d) => ({ ok: r.ok && String(d.success) === 'true' }))).then((res) => {
+    if (!res.ok) throw new Error('not sent');
+    form.reset(); status.textContent = 'Thank you. Your request has been sent to invest@hilltopdistrict.com.';
+  }).catch(() => {
+    status.textContent = 'We could not send it automatically. Your email app will open with the request ready to send.';
+    location.href = mailto;
+  }).finally(() => { btn.disabled = false; });
+});
+
+$('#year').textContent = new Date().getFullYear();
+ScrollTrigger.sort();
+addEventListener('load', () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });

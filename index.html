@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hilltop District — Menifee, California</title>
+<meta name="description" content="Hilltop District is a 106-acre master-planned mixed-use district in Menifee, California, beside Interstate 215 at Garbani Road. A project of Legacy Asset Developers.">
+<meta property="og:title" content="Hilltop District — Menifee, California">
+<meta property="og:description" content="106 acres. A town square, a hill, and a walkable district between them.">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/logo-sm.png">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:image" content="assets/img/og.jpg">
+<meta name="theme-color" content="#eee8dc">
+<link rel="preload" href="assets/fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<!-- The model lives behind the page and is revealed by the two transparent sections. -->
+<div class="stage" aria-hidden="true">
+  <canvas id="model"></canvas>
+  <div class="labels" id="labels"></div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="nav__mark" href="#top" aria-label="Hilltop District, home">
+    <img class="nav__logo" src="assets/img/logo-sm.png" alt="" width="46" height="46">
+    <span class="nav__words"><span class="nav__name">Hilltop District</span>
+    <span class="nav__place">Menifee, California</span></span>
+  </a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#menifee">Menifee</a>
+    <a href="#vision">Vision</a>
+    <a href="#location">Location</a>
+    <a href="#plan">Master plan</a>
+    <a href="#path">Path</a>
+  </nav>
+  <a class="btn btn--solid nav__cta" href="#invest">Request the deck</a>
+  <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <a href="#menifee">Menifee</a>
+  <a href="#vision">Vision</a>
+  <a href="#square">Town square</a>
+  <a href="#places">Places</a>
+  <a href="#location">Location</a>
+  <a href="#plan">Master plan</a>
+  <a href="#buildings">Buildings</a>
+  <a href="#principles">Principles</a>
+  <a href="#path">Path</a>
+  <a href="#invest">Invest</a>
+</div>
+
+<main id="top">
+
+  <!-- ============ HERO + SCROLL-BUILT MODEL ============ -->
+  <section class="journey" id="journey">
+    <div class="journey__pin">
+      <div class="journey__scrim" aria-hidden="true"></div>
+
+      <div class="hero" id="hero">
+        <p class="eyebrow hero__eyebrow"><span>106 acres</span><span>Garbani Road at Interstate 215</span></p>
+        <h1 class="hero__title">
+          <span class="line"><span>Where Menifee</span></span>
+          <span class="line"><span>grows <em>next.</em></span></span>
+        </h1>
+        <div class="hero__foot">
+          <p class="hero__lede">A master-planned mixed-use district on a hill above a creek, in one of the fastest-growing cities in Southern California's Inland Empire.</p>
+          <div class="hero__actions">
+            <a class="btn btn--solid" href="#invest">Request the investment deck</a>
+            <a class="btn btn--line" href="#plan">Explore the master plan</a>
+          </div>
+        </div>
+        <div class="hero__meta" aria-hidden="true">
+          <span>33.65° N</span><span>117.18° W</span><span>Preferred master plan in 3D</span><span>In design · not approved</span>
+        </div>
+        <div class="hero__cue" aria-hidden="true"><i></i>Scroll to build</div>
+      </div>
+
+      <article class="chapter" data-chapter="1">
+        <p class="chapter__no">01 — The land today</p>
+        <h2 class="chapter__title">Before anything, <em>the ground.</em></h2>
+        <p class="chapter__body">Open land on both sides of Haun Road, running south from Garbani Road, with the 215 Freeway along the eastern edge and the hill rising to the west.</p>
+        <dl class="chapter__fig"><div><dt>Site</dt><dd>106 acres</dd></div><div><dt>Frontage</dt><dd>Haun Rd · Garbani Rd · 215</dd></div></dl>
+      </article>
+
+      <article class="chapter" data-chapter="2">
+        <p class="chapter__no">02 — Open space</p>
+        <h2 class="chapter__title">Nature first, <em>as infrastructure.</em></h2>
+        <p class="chapter__body">A hillside park on the western edge, greens threaded between the blocks along the natural drainage, and room for a future park to the south.</p>
+        <dl class="chapter__fig"><div><dt>Public realm</dt><dd>Hillside park · greens · trails</dd></div></dl>
+      </article>
+
+      <article class="chapter" data-chapter="3">
+        <p class="chapter__no">03 — Streets and blocks</p>
+        <h2 class="chapter__title">Twenty-one blocks. <em>Short walks.</em></h2>
+        <p class="chapter__body">A connected grid of tree-lined streets. Parking sits in structures in the middle of blocks, so the streets are lined with front doors and shopfronts instead of parking lots.</p>
+        <dl class="chapter__fig"><div><dt>Blocks</dt><dd>21</dd></div><div><dt>Parking</dt><dd>Mid-block structures</dd></div></dl>
+      </article>
+
+      <article class="chapter" data-chapter="4">
+        <p class="chapter__no">04 — The district</p>
+        <h2 class="chapter__title">Then, <em>a neighborhood.</em></h2>
+        <p class="chapter__body">Apartments and townhomes, shops and restaurants around a town square, offices and a hotel by the freeway, and civic buildings at the center.</p>
+        <dl class="chapter__fig"><div><dt>Homes</dt><dd>2,526</dd></div><div><dt>Commercial</dt><dd>≈1.02M sq ft</dd></div></dl>
+      </article>
+
+      <div class="journey__progress" aria-hidden="true"><i id="journeyBar"></i></div>
+    </div>
+  </section>
+
+  <!-- ============ MENIFEE ============ -->
+  <section class="sec menifee" id="menifee">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><span>The city</span><span>Menifee, Riverside County</span></p>
+      <h2 class="display" data-split>A young city that is still deciding where its center is.</h2>
+      <div class="menifee__cols">
+        <p data-reveal>Incorporated in 2008, Menifee is one of the youngest and fastest-growing cities in Riverside County. 125,547 people live here, the median age is under 35, and the city sits at a regional crossroads between Temecula and Riverside.</p>
+        <p data-reveal>Haun Road, its main commercial spine, carries more than 50,000 vehicles a day. What Menifee does not yet have is a true mixed-use place: somewhere to walk, eat, meet and stay. Hilltop District is planned to be that place.</p>
+      </div>
+      <div class="stats">
+        <div class="stat" data-reveal><b data-count="125547">125,547</b><span>Residents</span></div>
+        <div class="stat" data-reveal><b>Under 35</b><span>Median age</span></div>
+        <div class="stat" data-reveal><b data-count="2008" data-plain>2008</b><span>Year incorporated</span></div>
+        <div class="stat" data-reveal><b data-count="50" data-suffix="K+">50K+</b><span>Vehicles a day on Haun Road</span></div>
+        <div class="stat" data-reveal><b data-count="100" data-suffix="K+">100K+</b><span>Vehicles a day on I-215</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FILM ============ -->
+  <section class="film" id="film">
+    <video class="film__video" id="filmVideo" muted loop playsinline preload="none" poster="assets/img/aerial.webp">
+      <source src="assets/video/hero.mp4" type="video/mp4">
+    </video>
+    <div class="film__shade"></div>
+    <div class="film__copy">
+      <p data-reveal>Hilltop District.</p>
+      <p data-reveal>106 acres. Menifee's community core.</p>
+      <p data-reveal><em>Where the Inland Empire builds next.</em></p>
+    </div>
+    <span class="tag tag--light">Conceptual illustration</span>
+  </section>
+
+  <!-- ============ VISION ============ -->
+  <section class="sec vision" id="vision">
+    <div class="wrap vision__grid">
+      <figure class="vision__img" data-parallax>
+        <img src="assets/img/arcade.webp" srcset="assets/img/arcade-sm.webp 800w, assets/img/arcade.webp 1400w" sizes="(max-width: 900px) 100vw, 40vw" alt="A shaded plaster arcade with an olive tree, the kind of public room the district is designed around" loading="lazy" width="1400" height="1750">
+        <figcaption class="tag">Conceptual illustration</figcaption>
+      </figure>
+      <div class="vision__copy">
+        <p class="eyebrow" data-reveal><span>The vision</span></p>
+        <h2 class="display display--sm" data-split>More than real estate. A community cornerstone.</h2>
+        <p data-reveal>Hilltop District was designed from the ground up to be the place Menifee has always needed and never had: a destination where residents shop, dine, work, live and connect, all within walking distance of each other.</p>
+        <p data-reveal>It is not a strip mall and it is not speculative infill. It is one cohesive plan, built in phases that each stand on their own and add value to the next.</p>
+        <blockquote class="quote" data-reveal>
+          <p>Menifee has the fastest-growing population in Riverside County. Hilltop District gives it somewhere to arrive.</p>
+          <cite>Legacy Asset Developers</cite>
+        </blockquote>
+      </div>
+    </div>
+    <div class="wrap">
+      <ol class="ledger">
+        <li data-reveal><span>01</span><h3>Lifestyle retail and entertainment</h3><p>Experiential anchors in place of big boxes.</p></li>
+        <li data-reveal><span>02</span><h3>Restaurants, food hall and market</h3><p>A main street built around eating together.</p></li>
+        <li data-reveal><span>03</span><h3>Office and medical office</h3><p>Daytime jobs that keep the district busy at noon.</p></li>
+        <li data-reveal><span>04</span><h3>Boutique hotel and hospitality</h3><p>A reason to stay the night at the freeway gateway.</p></li>
+        <li data-reveal><span>05</span><h3>Homes for sale and for rent</h3><p>Apartments, townhouses, row houses and flats.</p></li>
+        <li data-reveal><span>06</span><h3>Civic green space</h3><p>A town square, a hillside park, and the creek.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ TOWN SQUARE ============ -->
+  <section class="square" id="square">
+    <figure class="square__img" data-parallax>
+      <img src="assets/img/festival.webp" srcset="assets/img/festival-sm.webp 1100w, assets/img/festival.webp 2200w" sizes="100vw" alt="A festival in the town square: a band on stage, a crowd on the lawn, lanterns in the oaks and market stalls around the edge" loading="lazy" width="2200" height="1244">
+      <figcaption class="tag tag--light">Conceptual illustration</figcaption>
+    </figure>
+    <div class="wrap square__grid">
+      <div>
+        <p class="eyebrow" data-reveal><span>The town square</span><span>The heart of the district</span></p>
+        <h2 class="display display--sm" data-split>Where Menifee comes together.</h2>
+      </div>
+      <div class="square__copy">
+        <p data-reveal>Every town needs one place where everyone ends up. At Hilltop it is the square: a lawn and plaza with a permanent stage, built for festivals, concerts, holiday celebrations and weekend markets.</p>
+        <p data-reveal>Shops, cafes and restaurants open straight onto it, so the square is busy on an ordinary Tuesday and full on a festival night.</p>
+        <ul class="square__list">
+          <li data-reveal><b>Festivals and celebrations</b><span>Seasonal and cultural events through the year</span></li>
+          <li data-reveal><b>A stage for music</b><span>Concerts, singers, school and community performances</span></li>
+          <li data-reveal><b>Markets and gatherings</b><span>Farmers markets, craft fairs, movie nights</span></li>
+          <li data-reveal><b>Retail and dining all around</b><span>Shopfronts and terraces facing the square</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLACES ============ -->
+  <section class="places" id="places">
+    <div class="places__head wrap">
+      <p class="eyebrow"><span>Places</span><span>Six rooms in one district</span></p>
+      <p class="places__hint">Keep scrolling<span aria-hidden="true"> →</span></p>
+    </div>
+    <div class="places__track" id="placesTrack">
+      <figure class="place place--wide">
+        <div class="place__img"><img src="assets/img/street.webp" srcset="assets/img/street-sm.webp 1100w, assets/img/street.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A tree-shaded main street with restaurants at street level and homes above" loading="lazy" width="2200" height="1244"></div>
+        <figcaption><span>01</span><h3>Market Street</h3><p>Apartments over shopfronts, wide brick sidewalks, and a canopy of sycamore and oak.</p></figcaption>
+      </figure>
+      <figure class="place place--tall">
+        <div class="place__img"><img src="assets/img/hall.webp" srcset="assets/img/hall-sm.webp 800w, assets/img/hall.webp 1400w" sizes="(max-width: 900px) 70vw, 30vw" alt="A timber-roofed food hall with long shared tables" loading="lazy" width="1400" height="1750"></div>
+        <figcaption><span>02</span><h3>The Market Hall</h3><p>Open kitchens, long tables, doors that slide away to the patio.</p></figcaption>
+      </figure>
+      <figure class="place place--wide">
+        <div class="place__img"><img src="assets/img/creek.webp" srcset="assets/img/creek-sm.webp 1100w, assets/img/creek.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A restored creek with a trail, a footbridge and a restaurant terrace beside it" loading="lazy" width="2200" height="1244"></div>
+        <figcaption><span>03</span><h3>The Creek</h3><p>Restored habitat with a trail and footbridges, and dinner on a terrace beside the water.</p></figcaption>
+      </figure>
+      <figure class="place place--wide">
+        <div class="place__img"><img src="assets/img/square.webp" srcset="assets/img/square-sm.webp 1100w, assets/img/square.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A town square at dusk with a small concert under oak trees" loading="lazy" width="2200" height="1244"></div>
+        <figcaption><span>04</span><h3>The Square</h3><p>A lawn under the oaks for markets, concerts and ordinary Tuesday evenings.</p></figcaption>
+      </figure>
+      <figure class="place place--wide">
+        <div class="place__img"><img src="assets/img/hotel.webp" srcset="assets/img/hotel-sm.webp 1100w, assets/img/hotel.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A boutique hotel with an arched loggia and a rooftop terrace at blue hour" loading="lazy" width="2200" height="1244"></div>
+        <figcaption><span>05</span><h3>The Gateway</h3><p>A boutique hotel and rooftop at the freeway edge, visible from Interstate 215.</p></figcaption>
+      </figure>
+      <figure class="place place--wide">
+        <div class="place__img"><img src="assets/img/homes.webp" srcset="assets/img/homes-sm.webp 1100w, assets/img/homes.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="Townhomes with porches and gardens along a pedestrian paseo" loading="lazy" width="2200" height="1244"></div>
+        <figcaption><span>06</span><h3>The Neighborhoods</h3><p>Townhomes, row houses and courtyard flats on green paseos that lead to the hill.</p></figcaption>
+      </figure>
+      <div class="places__end">
+        <p>All images are conceptual illustrations of design intent. Architecture, landscape and uses will be defined by the Specific Plan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOCATION ============ -->
+  <section class="sec location" id="location">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><span>Location</span><span>Southwest Riverside County</span></p>
+      <h2 class="display" data-split>At the intersection of everything.</h2>
+      <div class="location__grid">
+        <div class="map" data-reveal>
+          <svg viewBox="0 0 600 640" role="img" aria-label="Schematic map of drive times from Hilltop District">
+            <g class="map__rings" fill="none">
+              <circle cx="318" cy="330" r="74"/><circle cx="318" cy="330" r="138"/><circle cx="318" cy="330" r="214"/>
+            </g>
+            <g class="map__ringlabels">
+              <text x="374" y="282">≈10 min</text><text x="420" y="236">≈15 min</text><text x="474" y="182">≈20 min</text>
+            </g>
+            <path class="map__road map__road--major" d="M300 20 C 306 120, 312 220, 320 330 S 328 400, 326 420 S 334 500, 344 600"/>
+            <path class="map__road" d="M40 110 C 120 230, 180 320, 228 372 S 290 420, 326 420"/>
+            <path class="map__road map__road--minor" d="M252 322 L 392 336"/>
+            <g class="map__roadlabels">
+              <text x="290" y="60" text-anchor="end">I-215</text>
+              <text x="92" y="212" text-anchor="end">I-15</text>
+              <text x="246" y="314" text-anchor="end">Garbani Rd</text>
+            </g>
+            <g class="map__places">
+              <g transform="translate(305 118)"><circle r="3"/><text x="-10" y="4" text-anchor="end">March Air Reserve Base</text></g>
+              <g transform="translate(310 192)"><circle r="3"/><text x="-10" y="4" text-anchor="end">Perris</text></g>
+              <g transform="translate(228 372)"><circle r="3"/><text x="-10" y="4" text-anchor="end">Lake Elsinore</text></g>
+              <g transform="translate(325 404)"><circle r="3"/><text x="10" y="4">Murrieta</text></g>
+              <g transform="translate(331 468)"><circle r="3"/><text x="10" y="4">Temecula</text></g>
+            </g>
+            <g class="map__site" transform="translate(318 330)">
+              <circle class="map__pulse" r="9"/><circle r="5"/>
+              <text x="16" y="8">Hilltop District</text>
+            </g>
+            <g class="map__far">
+              <text x="30" y="60">↖ Los Angeles ≈75 min</text>
+              <text x="30" y="80">↖ Ontario Intl. ≈45 min</text>
+              <text x="412" y="622">San Diego ≈60 min ↘</text>
+            </g>
+            <g class="map__north" transform="translate(556 60)"><path d="M0 16 L0 -14 M-5 -7 L0 -14 L5 -7"/><text y="32" text-anchor="middle">N</text></g>
+          </svg>
+          <p class="map__note">Schematic, not to scale. Drive times are approximate.</p>
+        </div>
+        <div class="location__copy">
+          <p data-reveal>The site sits beside the Garbani Road interchange on Interstate 215 and straddles Haun Road. More than 100,000 vehicles pass within sight of it every day.</p>
+          <ul class="callouts">
+            <li data-reveal><h3>Interstate 215</h3><p>Direct frontage and freeway visibility along the full eastern edge.</p></li>
+            <li data-reveal><h3>Garbani Road</h3><p>A planned interchange at the district's front door.</p></li>
+            <li data-reveal><h3>Haun Road corridor</h3><p>Menifee's busiest commercial street runs through the middle of the plan.</p></li>
+          </ul>
+          <table class="drive" data-reveal>
+            <caption>Drive times</caption>
+            <tbody>
+              <tr><th scope="row">Murrieta</th><td>≈10 min</td></tr>
+              <tr><th scope="row">Lake Elsinore and Wildomar</th><td>≈12 min</td></tr>
+              <tr><th scope="row">Temecula wine country and Old Town</th><td>≈15 min</td></tr>
+              <tr><th scope="row">Perris and Moreno Valley</th><td>≈15 min</td></tr>
+              <tr><th scope="row">March Air Reserve Base</th><td>≈20 min</td></tr>
+              <tr><th scope="row">Ontario International Airport</th><td>≈45 min</td></tr>
+              <tr><th scope="row">San Diego International Airport</th><td>≈60 min</td></tr>
+              <tr><th scope="row">Downtown Los Angeles</th><td>≈75 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MASTER PLAN (interactive 3D) ============ -->
+  <section class="plan" id="plan">
+    <div class="plan__stage" id="planStage"></div>
+    <div class="plan__ui">
+      <div class="plan__head">
+        <p class="eyebrow"><span>Master plan</span><span>Preferred plan</span></p>
+        <h2 class="display display--sm">The preferred master plan.</h2>
+      </div>
+      <div class="zones" role="tablist" aria-label="Land uses">
+        <button class="zone is-active" role="tab" aria-selected="true" data-zone="">
+          <span>00</span><b>Whole district</b>
+          <p>106 acres. 2,526 homes and about 1.02 million square feet of retail, office, hotel and civic space, on twenty-one walkable blocks.</p>
+        </button>
+        <button class="zone" role="tab" aria-selected="false" data-zone="square">
+          <span>01</span><b><i style="background:#b5532b"></i>Town square</b>
+          <p>A plaza and lawn with a stage for festivals, concerts and markets, ringed by shops and restaurants beside Haun Road.</p>
+        </button>
+        <button class="zone" role="tab" aria-selected="false" data-zone="housing">
+          <span>02</span><b><i style="background:#ecd9a2"></i>Housing</b>
+          <p>2,526 homes. Apartments wrap mid-block parking structures; townhomes line the quieter western and northern edges.</p>
+        </button>
+        <button class="zone" role="tab" aria-selected="false" data-zone="retail">
+          <span>03</span><b><i style="background:#e8b3a4"></i>Retail</b>
+          <p>Shops and restaurants along Haun Road and Garbani Road, and on the ground floor of the central blocks.</p>
+        </button>
+        <button class="zone" role="tab" aria-selected="false" data-zone="office">
+          <span>04</span><b><i style="background:#a8cdcb"></i>Offices</b>
+          <p>Workplaces in the northeast corner, between Haun Road and the 215 Freeway.</p>
+        </button>
+        <button class="zone" role="tab" aria-selected="false" data-zone="hotel">
+          <span>05</span><b><i style="background:#d6a5c8"></i>Hotel</b>
+          <p>A hotel beside the freeway, a second near the civic center, and cottages on the hillside.</p>
+        </button>
+        <button class="zone" role="tab" aria-selected="false" data-zone="civic">
+          <span>06</span><b><i style="background:#96648f"></i>Civic</b>
+          <p>Civic buildings at the heart of the plan, a short walk from every block.</p>
+        </button>
+        <button class="zone" role="tab" aria-selected="false" data-zone="open">
+          <span>07</span><b><i style="background:#c9d58f"></i>Open space</b>
+          <p>The hillside park, neighborhood greens and courtyards, and a potential future park to the south.</p>
+        </button>
+      </div>
+    </div>
+    <div class="plan__tools" aria-hidden="true">
+      <div class="compass" id="compass"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M20 6 L24 22 L20 19 L16 22 Z"/></svg><span>N</span></div>
+      <span class="plan__drag">Drag to rotate</span>
+    </div>
+    <p class="plan__note">Not an approved plan. The project is in design and planning; footprints and uses follow the preferred master plan, building heights are illustrative, and everything is subject to change and to City of Menifee approval.</p>
+    <img class="plan__fallback" src="assets/img/aerial.webp" alt="Aerial concept view of the district" loading="lazy">
+  </section>
+
+  <!-- ============ BUILDINGS (3D studies) ============ -->
+  <section class="sec builds" id="buildings">
+    <div class="wrap builds__grid">
+      <div class="builds__copy">
+        <p class="eyebrow" data-reveal><span>Buildings</span><span>Character studies in 3D</span></p>
+        <h2 class="display display--sm" data-split>What gets built on those blocks.</h2>
+        <div class="btabs" role="tablist" aria-label="Building types">
+          <button class="btab is-active" role="tab" aria-selected="true" data-model="apartment"><i style="background:#ecd9a2"></i><b>Apartments over shops</b><p>Four and five stories of homes above an active ground floor, wrapped around mid-block parking.</p></button>
+          <button class="btab" role="tab" aria-selected="false" data-model="retail"><i style="background:#e8b3a4"></i><b>Retail and dining</b><p>Tall single-story shops and restaurants with terraces, along Haun Road and Garbani Road.</p></button>
+          <button class="btab" role="tab" aria-selected="false" data-model="hotel"><i style="background:#d6a5c8"></i><b>Hotel</b><p>A courtyard hotel with a tower and rooftop terrace, visible from the freeway.</p></button>
+          <button class="btab" role="tab" aria-selected="false" data-model="civic"><i style="background:#96648f"></i><b>Civic and town square</b><p>A community hall with a deep arcade facing the central green.</p></button>
+        </div>
+      </div>
+      <div class="builds__stage">
+        <canvas id="showcase" aria-label="Rotating 3D building model"></canvas>
+        <span class="tag builds__hint">Drag to turn</span>
+        <span class="tag builds__note">Study models of architectural character. Not final designs.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRINCIPLES ============ -->
+  <section class="sec principles" id="principles">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><span>Foundational principles</span><span>How the district decides</span></p>
+      <h2 class="display" data-split>Ten principles to test every idea against.</h2>
+      <div class="principles__cols">
+        <div>
+          <h3 class="principles__h" data-reveal>Form and character</h3>
+          <ol class="plist">
+            <li data-reveal><span>1</span><div><b>Build an active, mixed-use district</b><p>A neighborhood as well as a destination.</p></div></li>
+            <li data-reveal><span>2</span><div><b>Create the public realm as civic infrastructure</b><p>Plan for shared spaces at a variety of scales.</p></div></li>
+            <li data-reveal><span>3</span><div><b>Design for walking and connected living</b><p>Get around within Hilltop without a car.</p></div></li>
+            <li data-reveal><span>4</span><div><b>Integrate nature into daily life</b><p>Respect and enhance existing assets.</p></div></li>
+            <li data-reveal><span>5</span><div><b>Foster a diverse, intergenerational community</b><p>Support a variety of ages, incomes and life stages.</p></div></li>
+          </ol>
+        </div>
+        <div>
+          <h3 class="principles__h" data-reveal>Framework and process</h3>
+          <ol class="plist" start="6">
+            <li data-reveal><span>6</span><div><b>Establish a framework for incremental growth</b><p>A plan that allows flexibility and adaptation over time.</p></div></li>
+            <li data-reveal><span>7</span><div><b>Invest in the quality of place</b><p>Maintain shared places with care.</p></div></li>
+            <li data-reveal><span>8</span><div><b>Support local identity and civic life</b><p>Make Hilltop a part of Menifee's identity.</p></div></li>
+            <li data-reveal><span>9</span><div><b>Embrace the City's vision of the Haun corridor</b><p>Help define what the corridor becomes.</p></div></li>
+            <li data-reveal><span>10</span><div><b>Create a legacy in Menifee</b><p>Cultivate and capture value over time.</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PATH ============ -->
+  <section class="sec path" id="path">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><span>The path</span><span>Entitlement to opening day</span></p>
+      <h2 class="display" data-split>Identity first. Volume later.</h2>
+      <div class="phases">
+        <article class="phase" data-reveal>
+          <p class="phase__when">Phase 1 · Years 1 to 3</p>
+          <h3>Foundation and identity</h3>
+          <p>The creek corridor, the first homes, and a compact core of food, coffee and daily needs. Enough to make it a place before it is a big one.</p>
+        </article>
+        <article class="phase" data-reveal>
+          <p class="phase__when">Phase 2 · Years 3 to 5</p>
+          <h3>Mixed-use intensification</h3>
+          <p>Main street fills in. Entertainment, more dining, workplaces and additional housing follow the foot traffic the first phase creates.</p>
+        </article>
+        <article class="phase" data-reveal>
+          <p class="phase__when">Phase 3 · Year 5 onward</p>
+          <h3>Urbanization and completion</h3>
+          <p>Hospitality, the freeway gateway and the remaining blocks complete the district.</p>
+        </article>
+      </div>
+      <ol class="steps">
+        <li class="is-done" data-reveal><span>01</span><div><h3>Acquisition and pre-application</h3><p>Site assembled and pre-application review with the City of Menifee Planning Department.</p></div><em>Complete</em></li>
+        <li data-reveal><span>02</span><div><h3>Framework plan and community engagement</h3><p>Design charrette, framework scenarios and stakeholder outreach.</p></div></li>
+        <li data-reveal><span>03</span><div><h3>Specific Plan and environmental review</h3><p>Specific Plan, General Plan Amendment, rezone and Environmental Impact Report. An estimated 24 to 30 month process.</p></div></li>
+        <li data-reveal><span>04</span><div><h3>Mapping and infrastructure</h3><p>Tentative tract map, grading, utilities and road improvements.</p></div></li>
+        <li data-reveal><span>05</span><div><h3>Phase 1 construction and opening</h3><p>Vertical construction, first tenants and first residents.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ DISCLAIMER ============ -->
+  <section class="notice" id="disclaimer" aria-label="Disclaimer">
+    <div class="wrap notice__grid">
+      <p class="notice__tag">Disclaimer</p>
+      <div>
+        <h2 class="notice__title">These plans are not approved. The project is in design and planning.</h2>
+        <p>The master plan, renderings, 3D models, acreages, unit counts and square footages on this site describe a proposal that is still being designed. They have not been approved by the City of Menifee or any other agency, and they will change as design, environmental review and the entitlement process continue. Nothing shown here is a commitment to build, and images are conceptual illustrations, not depictions of final buildings.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INVEST ============ -->
+  <section class="invest" id="invest">
+    <div class="wrap invest__grid">
+      <div>
+        <p class="eyebrow eyebrow--light"><span>Invest</span><span>Legacy Asset Developers</span></p>
+        <h2 class="display display--light" data-split>This is Menifee's moment.</h2>
+        <p class="invest__lede" data-reveal>Real estate value is created through entitlement. Hilltop District offers qualified investors a way to take part at that stage: before vertical construction, before stabilization, and before institutional buyers re-price the asset.</p>
+        <ul class="highlights">
+          <li data-reveal>Entitlement-driven value creation</li>
+          <li data-reveal>106 acres in an undersupplied market</li>
+          <li data-reveal>Freeway-visible and freeway-accessible on I-215</li>
+          <li data-reveal>A phased structure that deploys capital in steps</li>
+          <li data-reveal>Regulation D, Rule 506(c). Accredited investors only</li>
+        </ul>
+      </div>
+      <form class="form" id="deckForm" novalidate data-reveal>
+        <h3>Request the investment deck</h3>
+        <label>Name<input type="text" name="name" autocomplete="name" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required></label>
+        <label>Firm <i>(optional)</i><input type="text" name="firm" autocomplete="organization"></label>
+        <label>Message <i>(optional)</i><textarea name="message" rows="3"></textarea></label>
+        <label class="check"><input type="checkbox" name="accredited" required><span>I am an accredited investor as defined by Rule 501 of Regulation D.</span></label>
+        <button class="btn btn--clay" type="submit">Send request</button>
+        <p class="form__status" id="formStatus" role="status"></p>
+        <p class="form__alt">Requests go to invest@hilltopdistrict.com. Or write to <a href="mailto:invest@hilltopdistrict.com">invest@hilltopdistrict.com</a></p>
+      </form>
+    </div>
+    <footer class="foot wrap">
+      <div class="foot__row">
+        <div class="foot__brand"><img src="assets/img/logo.png" alt="Hilltop District logo" width="112" height="112" loading="lazy"><div><span class="nav__name">Hilltop District</span><span class="nav__place">A project of Legacy Asset Developers</span></div></div>
+        <nav aria-label="Footer"><a href="#menifee">Menifee</a><a href="#vision">Vision</a><a href="#location">Location</a><a href="#plan">Master plan</a><a href="#path">Path</a></nav>
+      </div>
+      <p class="foot__legal">This is not an offer to sell or a solicitation of an offer to buy any security. Investments are available to accredited investors only, as defined by Rule 501 of Regulation D. Past performance is not indicative of future results. Consult your financial and legal advisor before investing.</p>
+      <p class="foot__legal">Hilltop District is a proposed project in design and planning. The plans shown on this site have not been approved by the City of Menifee or any other agency. Plans, programs, acreages, unit counts, square footages, phasing and timing are conceptual and subject to change. Renderings and 3D models are illustrative and do not depict approved or final designs.</p>
+      <p class="foot__copy">© <span id="year">2026</span> Legacy Asset Developers</p>
+    </footer>
+  </section>
+
+</main>
+
+<a class="dock" href="#invest">Request the investment deck</a>
+
+<script src="dist/app.js" defer></script>
+</body>
+</html>
