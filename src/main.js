@@ -58,7 +58,19 @@ function onScroll() {
   nav.classList.toggle('is-hidden', y > lastY && y > journeyEnd + 300 && !menu.classList.contains('is-open'));
   const inv = $('#invest').getBoundingClientRect().top;
   dock.classList.toggle('is-on', y > window.innerHeight * 0.6 && inv > window.innerHeight * 0.7);
+  spy();
   lastY = y;
+}
+/* scroll-spy: underline the menu item for the section on screen */
+const spyLinks = $$('.nav__links a[href^="#"], #menu a[href^="#"]');
+const spySecs = $$('section[id]');
+let spyId;
+function spy() {
+  const line = window.innerHeight * 0.4;
+  let cur = null;
+  for (const s of spySecs) { const r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) { cur = s.id; break; } }
+  if (cur === spyId) return; spyId = cur;
+  spyLinks.forEach((a) => { const on = a.getAttribute('href') === '#' + cur; a.classList.toggle('is-current', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
 }
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 

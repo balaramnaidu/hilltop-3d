@@ -93,7 +93,7 @@ main { position: relative; z-index: 1; }
 .nav__links { display: flex; gap: 26px; font-size: 14.5px; }
 .nav__links a { position: relative; padding: 6px 0; }
 .nav__links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
-.nav__links a:hover::after { transform: scaleX(1); transform-origin: left; }
+.nav__links a:hover::after, .nav__links a.is-current::after { transform: scaleX(1); transform-origin: left; }
 .nav__cta { height: 40px; padding: 0 18px; font-size: 13.5px; }
 .nav__burger { display: none; width: 40px; height: 40px; position: relative; }
 .nav__burger span { position: absolute; left: 9px; right: 9px; height: 1.5px; background: currentColor; transition: transform .35s var(--ease), top .35s var(--ease); }
@@ -103,6 +103,7 @@ main { position: relative; z-index: 1; }
 .menu { position: fixed; inset: 0; z-index: 35; background: var(--paper); display: flex; flex-direction: column; justify-content: center; padding: 90px var(--gut) 40px; gap: 4px; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility 0s .35s; }
 .menu.is-open { visibility: visible; opacity: 1; transition: opacity .35s ease; }
 .menu a { font-family: var(--display); font-size: clamp(34px, 9vw, 54px); line-height: 1.16; border-bottom: 1px solid var(--rule); padding: 6px 0; }
+.menu a.is-current { color: var(--clay); }
 
 /* ---------- journey (hero + chapters) ---------- */
 .journey { position: relative; height: 620vh; }
