@@ -250,6 +250,17 @@ if (scene) {
   }
 }
 
+/* ---------- life gallery: tiles rise in 3D and lean toward the pointer ---------- */
+if (!reduced) {
+  const tiles = $$('[data-tilt]');
+  gsap.fromTo(tiles, { rotationX: 18, y: 60, opacity: 0, transformOrigin: '50% 100%' }, { rotationX: 0, y: 0, opacity: 1, duration: 1.2, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: '.life__grid', start: 'top 85%', once: true } });
+  tiles.forEach((t) => {
+    const ry = gsap.quickTo(t, 'rotationY', { duration: 0.6, ease: 'power3.out' }), rx = gsap.quickTo(t, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+    t.addEventListener('pointermove', (e) => { const r = t.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 8); rx(-((e.clientY - r.top) / r.height - 0.5) * 6); });
+    t.addEventListener('pointerleave', () => { ry(0); rx(0); });
+  });
+}
+
 /* ---------- creeks ---------- */
 {
   // the riverwalk rendering tips up off the page like a model board, then lies flat

@@ -428,6 +428,30 @@ main { position: relative; z-index: 1; }
   .creeks__note { top: 0; bottom: auto; }
 }
 
+/* life: mixed-use gallery */
+.life { background: var(--paper-2); }
+.life__head .display { max-width: 16ch; }
+.life__lede { margin-top: 22px; color: var(--ink-2); font-size: clamp(16px, 1.2vw, 18.5px); }
+.life__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 22px); margin-top: clamp(40px, 5vw, 70px); perspective: 1600px; }
+.life__tile { position: relative; overflow: hidden; border-radius: 4px; aspect-ratio: 16 / 10; background: #d8d0bf; box-shadow: 0 18px 40px rgba(40, 30, 15, .14); transform-style: preserve-3d; will-change: transform; transition: box-shadow .5s var(--ease); }
+.life__tile--hero { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.life__tile:hover { box-shadow: 0 30px 60px rgba(40, 30, 15, .26); }
+.life__tile img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 1.2s var(--ease); }
+.life__tile:hover img { transform: scale(1.09); }
+.life__tile figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 50px 18px 14px; display: grid; gap: 2px; color: #fff; background: linear-gradient(180deg, transparent, rgba(12, 14, 10, .7)); text-shadow: 0 1px 8px rgba(0, 0, 0, .4); }
+.life__tile figcaption b { font-family: var(--display); font-weight: 400; font-size: clamp(19px, 1.6vw, 26px); line-height: 1.1; }
+.life__tile--hero figcaption b { font-size: clamp(24px, 2.6vw, 40px); }
+.life__tile figcaption span { font-size: 13.5px; opacity: .85; }
+.life__note { margin-top: 18px; }
+@media (max-width: 900px) {
+  .life__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .life__tile--hero { grid-column: span 2; grid-row: auto; aspect-ratio: 16 / 10; }
+}
+@media (max-width: 560px) {
+  .life__grid { grid-template-columns: minmax(0, 1fr); }
+  .life__tile--hero { grid-column: auto; }
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 1080px) {
   .nav__links { display: none; }
