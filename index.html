@@ -35,6 +35,7 @@
   <nav class="nav__links" aria-label="Primary">
     <a href="#menifee">Menifee</a>
     <a href="#vision">Vision</a>
+    <a href="#experience">Experience Hilltop</a>
     <a href="#location">Location</a>
     <a href="#plan">Master plan</a>
     <a href="#path">Path</a>
@@ -46,6 +47,7 @@
 <div class="menu" id="menu" aria-hidden="true">
   <a href="#menifee">Menifee</a>
   <a href="#vision">Vision</a>
+  <a href="#experience">Experience Hilltop</a>
   <a href="#square">Town square</a>
   <a href="#creeks">Creeks</a>
   <a href="#places">Places</a>
@@ -192,23 +194,81 @@
     </div>
   </section>
 
-  <!-- ============ LIFE (mixed use) ============ -->
-  <section class="sec life" id="life" hidden>
-    <div class="wrap life__head">
-      <p class="eyebrow" data-reveal><span>Mixed use</span><span>Life in the district</span></p>
-      <h2 class="display display--sm" data-split>Groceries at noon. Music at night.</h2>
-      <p class="life__lede" data-reveal>Homes, shops, workplaces and public space share the same blocks, so daily errands, a pint after work and a summer concert are all a short walk from home.</p>
+  <!-- ============ EXPERIENCE HILLTOP ============ -->
+  <!-- Each [data-xp] item can take a cinematic video later: set data-video="assets/video/<name>.mp4".
+       The video option only appears once the file actually loads. -->
+  <section class="xp" id="experience">
+    <div class="wrap xp__head">
+      <p class="eyebrow eyebrow--light" data-reveal><span>Experience Hilltop District</span></p>
+      <h2 class="display display--light" data-split>A Glimpse into the Future</h2>
+      <p class="xp__lede" data-reveal>More than a destination. A place to live, work, shop, dine, celebrate and belong.</p>
     </div>
-    <div class="wrap life__grid">
-      <figure class="life__tile life__tile--hero" data-tilt><img src="assets/img/life-festival.webp" srcset="assets/img/life-festival-sm.webp 900w, assets/img/life-festival.webp 1800w" sizes="(max-width: 900px) 100vw, 66vw" alt="A night festival in the town square: a singer on a lit stage, string lights and a crowd dancing on the lawn" loading="lazy" width="1800" height="1013"><figcaption><b>Festival nights</b><span>A stage on the square for concerts and celebrations</span></figcaption></figure>
-      <figure class="life__tile" data-tilt><img src="assets/img/life-mainst-sm.webp" alt="A tree-lined main street with shops and cafes below apartments at dusk" loading="lazy" width="900" height="506"><figcaption><b>Main street</b><span>Shops and cafes with homes above</span></figcaption></figure>
-      <figure class="life__tile" data-tilt><img src="assets/img/life-grocery-sm.webp" alt="A neighborhood grocery market with produce stands under awnings and apartments above" loading="lazy" width="900" height="506"><figcaption><b>Neighborhood grocery</b><span>Daily needs within a short walk</span></figcaption></figure>
-      <figure class="life__tile" data-tilt><img src="assets/img/life-brewery-sm.webp" alt="A craft brewery with open garage doors, copper tanks and a beer garden under string lights" loading="lazy" width="900" height="506"><figcaption><b>Brewery and beer garden</b><span>Long tables under the olive trees</span></figcaption></figure>
-      <figure class="life__tile" data-tilt><img src="assets/img/life-square-sm.webp" alt="A downtown town square with a fountain, clock tower and lawn surrounded by mixed-use buildings" loading="lazy" width="900" height="506"><figcaption><b>Downtown square</b><span>A fountain, a lawn and a clock tower</span></figcaption></figure>
-      <figure class="life__tile" data-tilt><img src="assets/img/life-aerial-sm.webp" alt="An aerial view of a mixed-use district with homes, shops, offices, a square and a creek" loading="lazy" width="900" height="506"><figcaption><b>How it fits together</b><span>Homes, shops, offices and green space</span></figcaption></figure>
+
+    <figure class="xp__pano" data-xp data-index="0" data-video="assets/video/hero.mp4" data-zone="" data-title="A Vision for Tomorrow" data-text="Discover a thoughtfully planned mixed-use destination connecting residential neighborhoods, commercial spaces, scenic creekside landscapes, Main Street and vibrant community gathering areas.">
+      <button class="xp__open" type="button" aria-label="Open A Vision for Tomorrow full screen">
+        <img src="assets/img/exp-aerial-sm.webp" srcset="assets/img/exp-aerial-sm.webp 1200w, assets/img/exp-aerial.webp 2400w" sizes="100vw" alt="An aerial view at golden hour of a mixed-use district with Mediterranean buildings, a main street, a town square and a landscaped creek with footbridges" loading="lazy" width="2400" height="1357">
+      </button>
+      <figcaption class="xp__panocap">
+        <span class="xp__num">01</span>
+        <h3>A Vision for Tomorrow</h3>
+        <p>Discover a thoughtfully planned mixed-use destination connecting residential neighborhoods, commercial spaces, scenic creekside landscapes, Main Street and vibrant community gathering areas.</p>
+        <div class="xp__actions">
+          <button class="btn xp__btn xp__btn--light" type="button" data-xp-video hidden>&#9654;&nbsp; Watch the Vision</button>
+          <button class="btn xp__btn xp__btn--line" type="button" data-xp-expand>View full screen</button>
+        </div>
+      </figcaption>
+    </figure>
+
+    <div class="wrap xp__grid">
+      <figure class="xp__card xp__card--wide" data-xp data-index="1" data-zone="retail" data-title="Main Street Living" data-text="Experience a beautiful, walkable Main Street featuring boutique retail, restaurants, cafés, tree-lined sidewalks and elegant residences above ground-floor shops." data-reveal>
+        <button class="xp__open" type="button" aria-label="Open Main Street Living full screen"><img src="assets/img/exp-mainst-sm.webp" srcset="assets/img/exp-mainst-sm.webp 1200w, assets/img/exp-mainst.webp 2400w" sizes="(max-width: 900px) 100vw, 50vw" alt="A tree-lined main street with cafes, boutiques and apartments with balconies above, people walking and cycling" loading="lazy" width="2400" height="1357"></button>
+        <figcaption><span class="xp__num">02</span><h3>Main Street Living</h3><p>Experience a beautiful, walkable Main Street featuring boutique retail, restaurants, cafés, tree-lined sidewalks and elegant residences above ground-floor shops.</p><a class="xp__plan" href="#plan" data-plan-zone="retail">See it on the 3D master plan <span aria-hidden="true">&rarr;</span></a></figcaption>
+      </figure>
+      <figure class="xp__card xp__card--wide" data-xp data-index="2" data-zone="square" data-title="The Heart of Hilltop District" data-text="A welcoming Town Square envisioned as the community's central gathering place, featuring beautiful architecture, fountains, landscaped lawns, outdoor dining and family-friendly spaces." data-reveal>
+        <button class="xp__open" type="button" aria-label="Open The Heart of Hilltop District full screen"><img src="assets/img/exp-square-sm.webp" srcset="assets/img/exp-square-sm.webp 1200w, assets/img/exp-square.webp 2400w" sizes="(max-width: 900px) 100vw, 50vw" alt="A town square with a fountain, a clock tower, a lawn with families playing and arcaded buildings" loading="lazy" width="2400" height="1357"></button>
+        <figcaption><span class="xp__num">03</span><h3>The Heart of Hilltop District</h3><p>A welcoming Town Square envisioned as the community's central gathering place, featuring beautiful architecture, fountains, landscaped lawns, outdoor dining and family-friendly spaces.</p><a class="xp__plan" href="#plan" data-plan-zone="square">See it on the 3D master plan <span aria-hidden="true">&rarr;</span></a></figcaption>
+      </figure>
+      <figure class="xp__card" data-xp data-index="3" data-zone="retail" data-title="Dining &amp; Social Experiences" data-text="Imagine distinctive restaurants, craft breweries, outdoor patios, firepits and inviting social spaces where friends and families come together." data-reveal>
+        <button class="xp__open" type="button" aria-label="Open Dining and Social Experiences full screen"><img src="assets/img/exp-brewery-sm.webp" srcset="assets/img/exp-brewery-sm.webp 1200w, assets/img/exp-brewery.webp 2400w" sizes="(max-width: 900px) 100vw, 33vw" alt="A brewery patio at dusk with friends at long tables, copper tanks behind glass doors and a fire pit" loading="lazy" width="2400" height="1357"></button>
+        <figcaption><span class="xp__num">04</span><h3>Dining &amp; Social Experiences</h3><p>Imagine distinctive restaurants, craft breweries, outdoor patios, firepits and inviting social spaces where friends and families come together.</p><a class="xp__plan" href="#plan" data-plan-zone="retail">See it on the 3D master plan <span aria-hidden="true">&rarr;</span></a></figcaption>
+      </figure>
+      <figure class="xp__card" data-xp data-index="4" data-zone="retail" data-title="Neighborhood Marketplace" data-text="A vibrant neighborhood marketplace offering fresh produce, specialty stores, everyday conveniences and a pedestrian-friendly shopping experience." data-reveal>
+        <button class="xp__open" type="button" aria-label="Open Neighborhood Marketplace full screen"><img src="assets/img/exp-grocery-sm.webp" srcset="assets/img/exp-grocery-sm.webp 1200w, assets/img/exp-grocery.webp 2400w" sizes="(max-width: 900px) 100vw, 33vw" alt="A neighborhood market with produce stands, flowers and shoppers under an arched stone entrance" loading="lazy" width="2400" height="1357"></button>
+        <figcaption><span class="xp__num">05</span><h3>Neighborhood Marketplace</h3><p>A vibrant neighborhood marketplace offering fresh produce, specialty stores, everyday conveniences and a pedestrian-friendly shopping experience.</p><a class="xp__plan" href="#plan" data-plan-zone="retail">See it on the 3D master plan <span aria-hidden="true">&rarr;</span></a></figcaption>
+      </figure>
+      <figure class="xp__card" data-xp data-index="5" data-zone="square" data-title="Community, Culture &amp; Celebrations" data-text="Experience the possibilities of outdoor concerts, seasonal festivals, cultural celebrations, farmers markets and memorable community gatherings." data-reveal>
+        <button class="xp__open" type="button" aria-label="Open Community, Culture and Celebrations full screen"><img src="assets/img/exp-festival-sm.webp" srcset="assets/img/exp-festival-sm.webp 1200w, assets/img/exp-festival.webp 2400w" sizes="(max-width: 900px) 100vw, 33vw" alt="A night festival in the town square with a singer on stage, string lights and a dancing crowd" loading="lazy" width="2400" height="1357"></button>
+        <figcaption><span class="xp__num">06</span><h3>Community, Culture &amp; Celebrations</h3><p>Experience the possibilities of outdoor concerts, seasonal festivals, cultural celebrations, farmers markets and memorable community gatherings.</p><a class="xp__plan" href="#plan" data-plan-zone="square">See it on the 3D master plan <span aria-hidden="true">&rarr;</span></a></figcaption>
+      </figure>
     </div>
-    <p class="wrap tag life__note">Conceptual illustrations of design intent. Uses and tenants will be defined by the Specific Plan.</p>
+
+    <div class="wrap xp__cta" data-reveal>
+      <p class="xp__ctaline">Discover the possibilities. <em>Experience the vision.</em></p>
+      <div class="xp__ctabtns">
+        <a class="btn xp__btn xp__btn--light" href="#plan">Explore Interactive 3D Master Plan</a>
+        <a class="btn xp__btn xp__btn--line" href="#invest">Contact Us</a>
+      </div>
+      <p class="tag tag--light xp__disc">All architectural renderings and lifestyle illustrations are conceptual and intended for visioning purposes only. Final architecture, amenities, tenants and development plans are subject to applicable approvals and may change.</p>
+    </div>
   </section>
+
+  <!-- lightbox for the Experience section -->
+  <div class="xbox" id="xbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <div class="xbox__media">
+      <img class="xbox__img" alt="">
+      <video class="xbox__video" playsinline controls preload="none" hidden></video>
+    </div>
+    <div class="xbox__bar">
+      <div class="xbox__text"><span class="xp__num xbox__num"></span><h3 class="xbox__title"></h3><p class="xbox__desc"></p></div>
+      <div class="xbox__tools">
+        <div class="xbox__switch" hidden><button type="button" data-mode="image" class="is-on">Image</button><button type="button" data-mode="video">Video</button></div>
+        <span class="xbox__count tag tag--light"></span>
+      </div>
+    </div>
+    <button class="xbox__btn xbox__prev" type="button" aria-label="Previous image">&larr;</button>
+    <button class="xbox__btn xbox__next" type="button" aria-label="Next image">&rarr;</button>
+    <button class="xbox__btn xbox__close" type="button" aria-label="Close">&times;</button>
+  </div>
 
   <!-- ============ TOWN SQUARE ============ -->
   <section class="square" id="square">
