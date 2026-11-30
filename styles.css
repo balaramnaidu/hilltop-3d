@@ -466,6 +466,8 @@ main { position: relative; z-index: 1; }
 .xp__card figcaption { margin-top: 18px; }
 .xp__card h3 { font-family: var(--display); font-weight: 400; font-size: clamp(23px, 2vw, 32px); line-height: 1.08; margin-top: 6px; }
 .xp__card p { margin-top: 10px; font-size: 15px; line-height: 1.55; color: rgba(238, 232, 220, .7); max-width: 54ch; }
+.xp__vid { display: inline-block; margin: 12px 18px 0 0; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(238, 232, 220, .45); color: var(--paper); font-size: 13.5px; font-weight: 500; transition: background .3s, color .3s; }
+.xp__vid:hover { background: var(--paper); color: var(--ink); }
 .xp__plan { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 500; color: #f1c7a9; border-bottom: 1px solid rgba(241, 199, 169, .4); padding-bottom: 2px; transition: border-color .3s; }
 .xp__plan:hover { border-color: #f1c7a9; }
 

@@ -267,8 +267,10 @@ if (scene) {
     if (!(url in known)) known[url] = fetch(url, { method: 'HEAD' }).then((r) => r.ok && /video/.test(r.headers.get('content-type') || 'video')).catch(() => false);
     return known[url];
   };
-  const watch = $('[data-xp-video]', pano);
-  ScrollTrigger.create({ trigger: '#experience', start: 'top 200%', once: true, onEnter: () => hasVideo(pano.dataset.video).then((ok) => { watch.hidden = !ok; }) });
+  // each picture shows its video button only when its clip exists
+  ScrollTrigger.create({ trigger: '#experience', start: 'top 200%', once: true, onEnter: () => items.forEach((it) => {
+    const btn = $('[data-xp-video]', it); if (btn) hasVideo(it.dataset.video).then((ok) => { btn.hidden = !ok; });
+  }) });
 
   let cur = 0, mode = 'image', lastFocus = null, token = 0;
   const setMode = (m) => {
@@ -305,7 +307,7 @@ if (scene) {
   };
   items.forEach((it, i) => $('.xp__open', it).addEventListener('click', () => open(i)));
   $('[data-xp-expand]', pano).addEventListener('click', () => open(0));
-  watch.addEventListener('click', () => open(0, 'video'));
+  items.forEach((it, i) => { const btn = $('[data-xp-video]', it); if (btn) btn.addEventListener('click', () => open(i, 'video')); });
   $('.xbox__prev', box).addEventListener('click', () => show(cur - 1));
   $('.xbox__next', box).addEventListener('click', () => show(cur + 1));
   $('.xbox__close', box).addEventListener('click', close);
