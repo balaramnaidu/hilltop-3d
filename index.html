@@ -151,9 +151,23 @@
   <!-- ============ VISION ============ -->
   <section class="sec vision" id="vision">
     <div class="wrap vision__grid">
-      <figure class="vision__img" data-parallax>
-        <img src="assets/img/arcade.webp" srcset="assets/img/arcade-sm.webp 800w, assets/img/arcade.webp 1400w" sizes="(max-width: 900px) 100vw, 40vw" alt="A shaded plaster arcade with an olive tree, the kind of public room the district is designed around" loading="lazy" width="1400" height="1750">
-        <figcaption class="tag">Conceptual illustration</figcaption>
+      <figure class="vision__img" id="visionShow">
+        <div class="vshow">
+          <img class="is-on" src="assets/img/vision-creekside.webp" srcset="assets/img/vision-creekside-sm.webp 900w, assets/img/vision-creekside.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="Restaurant terraces and homes above a lit creek with small falls and a footbridge at golden hour" width="1672" height="941" loading="lazy">
+          <img src="assets/img/vision-plaza.webp" srcset="assets/img/vision-plaza-sm.webp 900w, assets/img/vision-plaza.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A stone and glass corner building with cafe tables, palms and a small water feature on a sunny plaza" width="1672" height="941" loading="lazy">
+          <img src="assets/img/vision-promenade.webp" srcset="assets/img/vision-promenade-sm.webp 900w, assets/img/vision-promenade.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A sunlit creekside promenade with a footbridge, cascading water and shops with homes above" width="1672" height="941" loading="lazy">
+          <img src="assets/img/vision-village.webp" srcset="assets/img/vision-village-sm.webp 900w, assets/img/vision-village.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A shopping village at sunset with red umbrellas, string lights and a dry creek garden crossed by a footbridge" width="1672" height="941" loading="lazy">
+        </div>
+        <figcaption class="vshow__bar">
+          <span class="vshow__cap" id="vshowCap">Creekside dining at golden hour</span>
+          <span class="vshow__dots" role="tablist" aria-label="Vision images">
+            <button class="is-on" role="tab" aria-selected="true" aria-label="Creekside dining at golden hour" data-cap="Creekside dining at golden hour"></button>
+            <button role="tab" aria-selected="false" aria-label="The village plaza by day" data-cap="The village plaza by day"></button>
+            <button role="tab" aria-selected="false" aria-label="The creekside promenade" data-cap="The creekside promenade"></button>
+            <button role="tab" aria-selected="false" aria-label="Shops and a dry creek garden at sunset" data-cap="Shops and a dry creek garden at sunset"></button>
+          </span>
+        </figcaption>
+        <p class="tag vshow__tag">Conceptual illustration</p>
       </figure>
       <div class="vision__copy">
         <p class="eyebrow" data-reveal><span>The vision</span></p>

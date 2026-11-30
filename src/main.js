@@ -228,6 +228,28 @@ if (scene) {
   gsap.ticker.add(() => { if (on && sc) sc.frame(); });
 }
 
+/* ---------- vision slideshow ---------- */
+{
+  const show = $('.vshow'), imgs = $$('img', show), dots = $$('.vshow__dots button'), cap = $('#vshowCap');
+  let i = 0, timer = null;
+  const go = (n) => {
+    i = (n + imgs.length) % imgs.length;
+    imgs.forEach((im, k) => im.classList.toggle('is-on', k === i));
+    dots.forEach((d, k) => { d.classList.toggle('is-on', k === i); d.setAttribute('aria-selected', String(k === i)); });
+    cap.textContent = dots[i].dataset.cap;
+  };
+  const play = () => { if (!timer && !reduced) timer = setInterval(() => go(i + 1), 5500); };
+  const pause = () => { clearInterval(timer); timer = null; };
+  dots.forEach((d, k) => d.addEventListener('click', () => { pause(); go(k); play(); }));
+  ScrollTrigger.create({ trigger: show, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? play() : pause()) });
+  if (!reduced) {
+    gsap.fromTo(show, { rotationY: 14, rotationX: 6, scale: 0.9 }, { rotationY: 0, rotationX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '#visionShow', start: 'top 95%', end: 'top 35%', scrub: 0.4 } });
+    const ty = gsap.quickTo(show, 'rotationY', { duration: 0.8, ease: 'power3.out' }), tx = gsap.quickTo(show, 'rotationX', { duration: 0.8, ease: 'power3.out' });
+    show.addEventListener('pointermove', (e) => { const r = show.getBoundingClientRect(); ty(((e.clientX - r.left) / r.width - 0.5) * 6); tx(-((e.clientY - r.top) / r.height - 0.5) * 4); });
+    show.addEventListener('pointerleave', () => { ty(0); tx(0); });
+  }
+}
+
 /* ---------- creeks ---------- */
 {
   // the riverwalk rendering tips up off the page like a model board, then lies flat
