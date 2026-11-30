@@ -58,7 +58,19 @@ function onScroll() {
   nav.classList.toggle('is-hidden', y > lastY && y > journeyEnd + 300 && !menu.classList.contains('is-open'));
   const inv = $('#invest').getBoundingClientRect().top;
   dock.classList.toggle('is-on', y > window.innerHeight * 0.6 && inv > window.innerHeight * 0.7);
+  spy();
   lastY = y;
+}
+/* scroll-spy: underline the menu item for the section on screen */
+const spyLinks = $$('.nav__links a[href^="#"], #menu a[href^="#"]');
+const spySecs = $$('section[id]');
+let spyId;
+function spy() {
+  const line = window.innerHeight * 0.4;
+  let cur = null;
+  for (const s of spySecs) { const r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) { cur = s.id; break; } }
+  if (cur === spyId) return; spyId = cur;
+  spyLinks.forEach((a) => { const on = a.getAttribute('href') === '#' + cur; a.classList.toggle('is-current', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
 }
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
@@ -250,15 +262,90 @@ if (scene) {
   }
 }
 
-/* ---------- life gallery: tiles rise in 3D and lean toward the pointer ---------- */
-if (!reduced) {
-  const tiles = $$('[data-tilt]');
-  gsap.fromTo(tiles, { rotationX: 18, y: 60, opacity: 0, transformOrigin: '50% 100%' }, { rotationX: 0, y: 0, opacity: 1, duration: 1.2, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: '.life__grid', start: 'top 85%', once: true } });
-  tiles.forEach((t) => {
-    const ry = gsap.quickTo(t, 'rotationY', { duration: 0.6, ease: 'power3.out' }), rx = gsap.quickTo(t, 'rotationX', { duration: 0.6, ease: 'power3.out' });
-    t.addEventListener('pointermove', (e) => { const r = t.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 8); rx(-((e.clientY - r.top) / r.height - 0.5) * 6); });
-    t.addEventListener('pointerleave', () => { ry(0); rx(0); });
+/* ---------- experience hilltop: panorama, gallery, lightbox, optional videos ---------- */
+{
+  const items = $$('[data-xp]').sort((a, b) => a.dataset.index - b.dataset.index);
+  const pano = $('.xp__pano'), box = $('#xbox'), img = $('.xbox__img', box), video = $('.xbox__video', box), sw = $('.xbox__switch', box);
+  document.body.appendChild(box);   // above the fixed nav and dock
+  const large = (it) => { const im = $('img', it); const m = (im.getAttribute('srcset') || '').match(/(\S+)\s+2400w/); return m ? m[1] : im.src; };
+
+  // the panorama drifts slowly only while it is on screen
+  ScrollTrigger.create({ trigger: pano, start: 'top bottom', end: 'bottom top', onToggle: (s) => pano.classList.toggle('is-in', s.isActive) });
+
+  // a video counts only once the file is really there, so nothing broken is ever shown
+  const known = {};
+  const hasVideo = (url) => {
+    if (!url) return Promise.resolve(false);
+    if (!(url in known)) known[url] = fetch(url, { method: 'HEAD' }).then((r) => r.ok && /video/.test(r.headers.get('content-type') || 'video')).catch(() => false);
+    return known[url];
+  };
+  // each picture shows its video button only when its clip exists
+  ScrollTrigger.create({ trigger: '#experience', start: 'top 200%', once: true, onEnter: () => items.forEach((it) => {
+    const btn = $('[data-xp-video]', it); if (btn) hasVideo(it.dataset.video).then((ok) => { btn.hidden = !ok; });
+  }) });
+
+  let cur = 0, mode = 'image', lastFocus = null, token = 0;
+  const setMode = (m) => {
+    mode = m;
+    $$('button', sw).forEach((b) => b.classList.toggle('is-on', b.dataset.mode === m));
+    const v = m === 'video';
+    img.hidden = v; video.hidden = !v;
+    if (v) { const src = items[cur].dataset.video; if (video.getAttribute('src') !== src) video.src = src; video.play().catch(() => {}); }
+    else video.pause();
+  };
+  const show = (i, m = 'image') => {
+    cur = (i + items.length) % items.length;
+    const it = items[cur], t = ++token;
+    img.classList.add('is-loading');
+    const pre = new Image(); pre.onload = pre.onerror = () => { if (t === token) { img.src = pre.src; img.alt = $('img', it).alt; img.classList.remove('is-loading'); } }; pre.src = large(it);
+    $('.xbox__num', box).textContent = String(cur + 1).padStart(2, '0');
+    $('.xbox__title', box).textContent = it.dataset.title;
+    $('.xbox__desc', box).textContent = it.dataset.text;
+    $('.xbox__count', box).textContent = `${cur + 1} / ${items.length}`;
+    video.pause(); video.removeAttribute('src'); video.load();
+    sw.hidden = true; setMode('image');
+    hasVideo(it.dataset.video).then((ok) => { if (t !== token) return; sw.hidden = !ok; if (ok && m === 'video') setMode('video'); });
+  };
+  const open = (i, m) => {
+    lastFocus = document.activeElement;
+    box.hidden = false; root.classList.add('xbox-open'); if (lenis) lenis.stop();
+    requestAnimationFrame(() => box.classList.add('is-open'));
+    show(i, m); $('.xbox__close', box).focus();
+  };
+  const close = () => {
+    box.classList.remove('is-open'); video.pause(); root.classList.remove('xbox-open'); if (lenis) lenis.start();
+    setTimeout(() => { box.hidden = true; }, 300);
+    if (lastFocus) lastFocus.focus();
+  };
+  items.forEach((it, i) => $('.xp__open', it).addEventListener('click', () => open(i)));
+  $('[data-xp-expand]', pano).addEventListener('click', () => open(0));
+  items.forEach((it, i) => { const btn = $('[data-xp-video]', it); if (btn) btn.addEventListener('click', () => open(i, 'video')); });
+  $('.xbox__prev', box).addEventListener('click', () => show(cur - 1));
+  $('.xbox__next', box).addEventListener('click', () => show(cur + 1));
+  $('.xbox__close', box).addEventListener('click', close);
+  $$('button', sw).forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('xbox__media')) close(); });
+  addEventListener('keydown', (e) => {
+    if (box.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+    else if (e.key === 'Tab') {   // keep focus inside the viewer
+      const f = $$('button:not([hidden]), video:not([hidden])', box).filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
   });
+  let sx = null;
+  $('.xbox__media', box).addEventListener('pointerdown', (e) => { if (mode === 'image') sx = e.clientX; });
+  $('.xbox__media', box).addEventListener('pointerup', (e) => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); });
+
+  // "See it on the 3D master plan": scroll to the plan, then select that area
+  $$('[data-plan-zone]').forEach((a) => a.addEventListener('click', () => {
+    const z = a.dataset.planZone;
+    setTimeout(() => { const b = $(`.zone[data-zone="${z}"]`); if (b) b.click(); }, lenis ? 1700 : 300);
+  }));
 }
 
 /* ---------- creeks ---------- */
