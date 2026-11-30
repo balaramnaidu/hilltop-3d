@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createScene } from './scene.js';
 import { createShowcase } from './showcase.js';
+import { createCreek } from './creek.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s);
@@ -225,6 +226,123 @@ if (scene) {
   } });
   ScrollTrigger.create({ trigger: '#buildings', start: 'top bottom', end: 'bottom top', onToggle: (s) => { on = s.isActive; if (on) start(); } });
   gsap.ticker.add(() => { if (on && sc) sc.frame(); });
+}
+
+/* ---------- vision slideshow ---------- */
+{
+  const show = $('.vshow'), imgs = $$('img', show), dots = $$('.vshow__dots button'), cap = $('#vshowCap');
+  let i = 0, timer = null;
+  const go = (n) => {
+    i = (n + imgs.length) % imgs.length;
+    imgs.forEach((im, k) => im.classList.toggle('is-on', k === i));
+    dots.forEach((d, k) => { d.classList.toggle('is-on', k === i); d.setAttribute('aria-selected', String(k === i)); });
+    cap.textContent = dots[i].dataset.cap;
+  };
+  const play = () => { if (!timer && !reduced) timer = setInterval(() => go(i + 1), 5500); };
+  const pause = () => { clearInterval(timer); timer = null; };
+  dots.forEach((d, k) => d.addEventListener('click', () => { pause(); go(k); play(); }));
+  ScrollTrigger.create({ trigger: show, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? play() : pause()) });
+  if (!reduced) {
+    gsap.fromTo(show, { rotationY: 14, rotationX: 6, scale: 0.9 }, { rotationY: 0, rotationX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '#visionShow', start: 'top 95%', end: 'top 35%', scrub: 0.4 } });
+    const ty = gsap.quickTo(show, 'rotationY', { duration: 0.8, ease: 'power3.out' }), tx = gsap.quickTo(show, 'rotationX', { duration: 0.8, ease: 'power3.out' });
+    show.addEventListener('pointermove', (e) => { const r = show.getBoundingClientRect(); ty(((e.clientX - r.left) / r.width - 0.5) * 6); tx(-((e.clientY - r.top) / r.height - 0.5) * 4); });
+    show.addEventListener('pointerleave', () => { ty(0); tx(0); });
+  }
+}
+
+/* ---------- life gallery: tiles rise in 3D and lean toward the pointer ---------- */
+if (!reduced) {
+  const tiles = $$('[data-tilt]');
+  gsap.fromTo(tiles, { rotationX: 18, y: 60, opacity: 0, transformOrigin: '50% 100%' }, { rotationX: 0, y: 0, opacity: 1, duration: 1.2, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: '.life__grid', start: 'top 85%', once: true } });
+  tiles.forEach((t) => {
+    const ry = gsap.quickTo(t, 'rotationY', { duration: 0.6, ease: 'power3.out' }), rx = gsap.quickTo(t, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+    t.addEventListener('pointermove', (e) => { const r = t.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 8); rx(-((e.clientY - r.top) / r.height - 0.5) * 6); });
+    t.addEventListener('pointerleave', () => { ry(0); rx(0); });
+  });
+}
+
+/* ---------- creeks ---------- */
+{
+  // the riverwalk rendering tips up off the page like a model board, then lies flat
+  const hero = $('#creeksHero'), frame = $('.creeks__frame'), glare = $('.creeks__glare');
+  if (!reduced) {
+    gsap.fromTo(frame, { rotationX: 34, scale: 0.82, y: 50 }, { rotationX: 0, scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top 98%', end: 'top 22%', scrub: 0.4 } });
+    gsap.fromTo($('img', frame), { yPercent: -3 }, { yPercent: 3, ease: 'none', scrollTrigger: { trigger: hero, start: 'top bottom', end: 'bottom top', scrub: true } });
+    const tiltY = gsap.quickTo(frame, 'rotationY', { duration: 0.8, ease: 'power3.out' });
+    hero.addEventListener('pointermove', (e) => {
+      const r = frame.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      tiltY((x - 0.5) * 7);
+      glare.style.setProperty('--gx', `${x * 100}%`); glare.style.setProperty('--gy', `${y * 100}%`);
+    });
+    hero.addEventListener('pointerleave', () => tiltY(0));
+  }
+
+  // water / dry: tabs swap the photo and the 3D study
+  let creek = null, creekOn = false, creekMode = 'water';
+  const ctabs = $$('.ctab'), photos = $$('[data-creek-photo]'), stormBtn = $('#creekStorm');
+  const pickCreek = (m) => {
+    creekMode = m;
+    ctabs.forEach((t) => { const a = t.dataset.creek === m; t.classList.toggle('is-active', a); t.setAttribute('aria-selected', String(a)); });
+    photos.forEach((p) => p.classList.toggle('is-on', p.dataset.creekPhoto === m));
+    stormBtn.hidden = !(creek && m === 'dry');
+    if (creek) creek.setMode(m);
+  };
+  ctabs.forEach((t) => t.addEventListener('click', () => pickCreek(t.dataset.creek)));
+  stormBtn.addEventListener('click', () => {
+    if (!creek) return;
+    creek.storm(); stormBtn.disabled = true; stormBtn.textContent = 'Raining…';
+    setTimeout(() => { stormBtn.disabled = false; stormBtn.textContent = 'Simulate a storm'; }, 7000);
+  });
+  if (scene) {
+    ScrollTrigger.create({ trigger: '.creeks__stage', start: 'top 130%', end: 'bottom -30%', onToggle: (s) => {
+      creekOn = s.isActive;
+      if (creekOn && !creek) {
+        try { creek = createCreek($('#creekModel')); creek.setMode(creekMode); pickCreek(creekMode); addEventListener('resize', () => creek.resize()); }
+        catch (e) { creek = null; $('.creeks__stage').style.display = 'none'; }
+      }
+    } });
+    gsap.ticker.add(() => { if (creekOn && creek) creek.frame(); });
+  }
+
+  // gallery: a cover flow you can drag, click or step through
+  const stageEl = $('#cflowStage'), cards = $$('.cflow__card', stageEl), n = cards.length;
+  let cur = 0, auto = null;
+  $('#cflowAll').textContent = String(n).padStart(2, '0');
+  const layout = () => {
+    cards.forEach((c, i) => {
+      let o = i - cur; if (o > n / 2) o -= n; if (o < -n / 2) o += n;
+      const a = Math.abs(o), dir = Math.sign(o);
+      c.style.transform = `translateX(${o * 64}%) translateZ(${-a * 280}px) rotateY(${-dir * Math.min(a, 1) * 36}deg)`;
+      c.style.opacity = a > 2 ? 0 : a > 1 ? 0.55 : 1;
+      c.style.zIndex = String(10 - a);
+      c.style.filter = a ? `brightness(${1 - Math.min(a, 2) * 0.22})` : 'none';
+      c.classList.toggle('is-active', !o); c.setAttribute('aria-hidden', String(!!o));
+    });
+    $('#cflowNow').textContent = String(cur + 1).padStart(2, '0');
+  };
+  const go = (i) => { cur = (i + n) % n; layout(); };
+  const stop = () => { if (auto) { clearInterval(auto); auto = null; } };
+  $('#cflowPrev').addEventListener('click', () => { stop(); go(cur - 1); });
+  $('#cflowNext').addEventListener('click', () => { stop(); go(cur + 1); });
+  stageEl.tabIndex = 0;
+  stageEl.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { stop(); go(cur - 1); } if (e.key === 'ArrowRight') { stop(); go(cur + 1); } });
+  let sx = null, moved = 0;
+  stageEl.addEventListener('pointerdown', (e) => { sx = e.clientX; moved = 0; stageEl.classList.add('is-dragging'); });
+  addEventListener('pointermove', (e) => { if (sx !== null) moved = e.clientX - sx; });
+  addEventListener('pointerup', (e) => {
+    if (sx === null) return;
+    stageEl.classList.remove('is-dragging'); sx = null; stop();
+    if (moved < -40) go(cur + 1);
+    else if (moved > 40) go(cur - 1);
+    else { const card = e.target.closest && e.target.closest('.cflow__card'); const i = cards.indexOf(card); if (i >= 0 && i !== cur) go(i); }
+  });
+  layout();
+  if (!reduced) ScrollTrigger.create({ trigger: stageEl, start: 'top 80%', end: 'bottom 10%', onToggle: (s) => {
+    if (s.isActive && auto === null && !stageEl.dataset.touched) auto = setInterval(() => go(cur + 1), 4200);
+    else if (!s.isActive) stop();
+  } });
+  ['pointerdown', 'keydown'].forEach((ev) => stageEl.addEventListener(ev, () => { stageEl.dataset.touched = '1'; }));
+  [$('#cflowPrev'), $('#cflowNext')].forEach((b) => b.addEventListener('click', () => { stageEl.dataset.touched = '1'; }));
 }
 
 /* ---------- film ---------- */

@@ -47,6 +47,7 @@
   <a href="#menifee">Menifee</a>
   <a href="#vision">Vision</a>
   <a href="#square">Town square</a>
+  <a href="#creeks">Creeks</a>
   <a href="#places">Places</a>
   <a href="#location">Location</a>
   <a href="#plan">Master plan</a>
@@ -150,9 +151,23 @@
   <!-- ============ VISION ============ -->
   <section class="sec vision" id="vision">
     <div class="wrap vision__grid">
-      <figure class="vision__img" data-parallax>
-        <img src="assets/img/arcade.webp" srcset="assets/img/arcade-sm.webp 800w, assets/img/arcade.webp 1400w" sizes="(max-width: 900px) 100vw, 40vw" alt="A shaded plaster arcade with an olive tree, the kind of public room the district is designed around" loading="lazy" width="1400" height="1750">
-        <figcaption class="tag">Conceptual illustration</figcaption>
+      <figure class="vision__img" id="visionShow">
+        <div class="vshow">
+          <img class="is-on" src="assets/img/vision-creekside.webp" srcset="assets/img/vision-creekside-sm.webp 900w, assets/img/vision-creekside.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="Restaurant terraces and homes above a lit creek with small falls and a footbridge at golden hour" width="1672" height="941" loading="lazy">
+          <img src="assets/img/vision-plaza.webp" srcset="assets/img/vision-plaza-sm.webp 900w, assets/img/vision-plaza.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A stone and glass corner building with cafe tables, palms and a small water feature on a sunny plaza" width="1672" height="941" loading="lazy">
+          <img src="assets/img/vision-promenade.webp" srcset="assets/img/vision-promenade-sm.webp 900w, assets/img/vision-promenade.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A sunlit creekside promenade with a footbridge, cascading water and shops with homes above" width="1672" height="941" loading="lazy">
+          <img src="assets/img/vision-village.webp" srcset="assets/img/vision-village-sm.webp 900w, assets/img/vision-village.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A shopping village at sunset with red umbrellas, string lights and a dry creek garden crossed by a footbridge" width="1672" height="941" loading="lazy">
+        </div>
+        <figcaption class="vshow__bar">
+          <span class="vshow__cap" id="vshowCap">Creekside dining at golden hour</span>
+          <span class="vshow__dots" role="tablist" aria-label="Vision images">
+            <button class="is-on" role="tab" aria-selected="true" aria-label="Creekside dining at golden hour" data-cap="Creekside dining at golden hour"></button>
+            <button role="tab" aria-selected="false" aria-label="The village plaza by day" data-cap="The village plaza by day"></button>
+            <button role="tab" aria-selected="false" aria-label="The creekside promenade" data-cap="The creekside promenade"></button>
+            <button role="tab" aria-selected="false" aria-label="Shops and a dry creek garden at sunset" data-cap="Shops and a dry creek garden at sunset"></button>
+          </span>
+        </figcaption>
+        <p class="tag vshow__tag">Conceptual illustration</p>
       </figure>
       <div class="vision__copy">
         <p class="eyebrow" data-reveal><span>The vision</span></p>
@@ -177,6 +192,24 @@
     </div>
   </section>
 
+  <!-- ============ LIFE (mixed use) ============ -->
+  <section class="sec life" id="life" hidden>
+    <div class="wrap life__head">
+      <p class="eyebrow" data-reveal><span>Mixed use</span><span>Life in the district</span></p>
+      <h2 class="display display--sm" data-split>Groceries at noon. Music at night.</h2>
+      <p class="life__lede" data-reveal>Homes, shops, workplaces and public space share the same blocks, so daily errands, a pint after work and a summer concert are all a short walk from home.</p>
+    </div>
+    <div class="wrap life__grid">
+      <figure class="life__tile life__tile--hero" data-tilt><img src="assets/img/life-festival.webp" srcset="assets/img/life-festival-sm.webp 900w, assets/img/life-festival.webp 1800w" sizes="(max-width: 900px) 100vw, 66vw" alt="A night festival in the town square: a singer on a lit stage, string lights and a crowd dancing on the lawn" loading="lazy" width="1800" height="1013"><figcaption><b>Festival nights</b><span>A stage on the square for concerts and celebrations</span></figcaption></figure>
+      <figure class="life__tile" data-tilt><img src="assets/img/life-mainst-sm.webp" alt="A tree-lined main street with shops and cafes below apartments at dusk" loading="lazy" width="900" height="506"><figcaption><b>Main street</b><span>Shops and cafes with homes above</span></figcaption></figure>
+      <figure class="life__tile" data-tilt><img src="assets/img/life-grocery-sm.webp" alt="A neighborhood grocery market with produce stands under awnings and apartments above" loading="lazy" width="900" height="506"><figcaption><b>Neighborhood grocery</b><span>Daily needs within a short walk</span></figcaption></figure>
+      <figure class="life__tile" data-tilt><img src="assets/img/life-brewery-sm.webp" alt="A craft brewery with open garage doors, copper tanks and a beer garden under string lights" loading="lazy" width="900" height="506"><figcaption><b>Brewery and beer garden</b><span>Long tables under the olive trees</span></figcaption></figure>
+      <figure class="life__tile" data-tilt><img src="assets/img/life-square-sm.webp" alt="A downtown town square with a fountain, clock tower and lawn surrounded by mixed-use buildings" loading="lazy" width="900" height="506"><figcaption><b>Downtown square</b><span>A fountain, a lawn and a clock tower</span></figcaption></figure>
+      <figure class="life__tile" data-tilt><img src="assets/img/life-aerial-sm.webp" alt="An aerial view of a mixed-use district with homes, shops, offices, a square and a creek" loading="lazy" width="900" height="506"><figcaption><b>How it fits together</b><span>Homes, shops, offices and green space</span></figcaption></figure>
+    </div>
+    <p class="wrap tag life__note">Conceptual illustrations of design intent. Uses and tenants will be defined by the Specific Plan.</p>
+  </section>
+
   <!-- ============ TOWN SQUARE ============ -->
   <section class="square" id="square">
     <figure class="square__img" data-parallax>
@@ -198,6 +231,62 @@
           <li data-reveal><b>Retail and dining all around</b><span>Shopfronts and terraces facing the square</span></li>
         </ul>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ CREEKS ============ -->
+  <section class="creeks" id="creeks">
+    <div class="wrap creeks__head">
+      <p class="eyebrow eyebrow--light" data-reveal><span>The creeks</span><span>Water and dry, one green spine</span></p>
+      <h2 class="display display--light" data-split>A creek runs through it.</h2>
+      <p class="creeks__lede" data-reveal>Two kinds of creek thread through Hilltop. An active water creek of stepped pools, small falls and footbridges runs past restaurant terraces at the heart of the district. A dry creek, a bioswale of river rock and native planting, carries and cleans stormwater on its way through the neighborhoods. Together they form a continuous greenbelt for walking and cycling.</p>
+    </div>
+
+    <figure class="creeks__hero" id="creeksHero">
+      <div class="creeks__frame">
+        <img src="assets/img/creek-riverwalk.webp" srcset="assets/img/creek-riverwalk-sm.webp 900w, assets/img/creek-riverwalk.webp 1672w" sizes="(max-width: 900px) 100vw, 92vw" alt="An aerial view at golden hour of a creek with stepped falls and a stone footbridge running through a town center of restaurants, a hotel, a clock tower and a lawn" loading="lazy" width="1672" height="941">
+        <span class="creeks__glare" aria-hidden="true"></span>
+      </div>
+      <figcaption><span class="tag tag--light">Conceptual illustration</span><span class="creeks__cap">The riverwalk at golden hour</span></figcaption>
+    </figure>
+
+    <div class="wrap creeks__compare">
+      <div class="creeks__copy">
+        <p class="eyebrow eyebrow--light" data-reveal><span>Two characters</span><span>See them in 3D</span></p>
+        <div class="ctabs" role="tablist" aria-label="Creek types">
+          <button class="ctab is-active" role="tab" aria-selected="true" data-creek="water"><i class="ctab__dot ctab__dot--water"></i><b>Active water creek</b><p>Stepped pools and stone falls with arched footbridges, lit at night and lined with terraces for dining by the water.</p></button>
+          <button class="ctab" role="tab" aria-selected="false" data-creek="dry"><i class="ctab__dot ctab__dot--dry"></i><b>Dry creek bioswale</b><p>A river-rock channel planted with sage, lavender, native grasses and agave. Dry most of the year, it fills in a storm to slow, soak in and filter the runoff.</p></button>
+        </div>
+        <div class="creeks__photo">
+          <img class="is-on" data-creek-photo="water" src="assets/img/creek-falls.webp" alt="An active creek with small stone falls, an arched footbridge and flowering planting in front of restaurant terraces" loading="lazy" width="834" height="372">
+          <img data-creek-photo="dry" src="assets/img/creek-bioswale.webp" alt="A dry creek bed of river rock and boulders planted with agave, lavender and native grasses beside a shaded street" loading="lazy" width="831" height="372">
+        </div>
+      </div>
+      <div class="creeks__stage">
+        <canvas id="creekModel" aria-label="Rotating 3D model of the creek corridor"></canvas>
+        <span class="tag tag--light creeks__hint">Drag to turn</span>
+        <button class="creeks__storm" id="creekStorm" type="button" hidden>Simulate a storm</button>
+        <span class="tag tag--light creeks__note">Illustrative 3D study. Not to scale.</span>
+      </div>
+    </div>
+
+    <div class="cflow" id="cflow" aria-roledescription="carousel" aria-label="Creek corridor gallery">
+      <div class="cflow__stage" id="cflowStage">
+        <figure class="cflow__card"><img src="assets/img/creek-falls.webp" alt="An active water creek with falls and a footbridge" loading="lazy" width="834" height="372" draggable="false"><figcaption><b>Active water creek</b><span>Falls, pools and an arched footbridge</span></figcaption></figure>
+        <figure class="cflow__card"><img src="assets/img/creek-drybridge-sm.webp" srcset="assets/img/creek-drybridge-sm.webp 900w, assets/img/creek-drybridge.webp 1672w" sizes="(max-width: 900px) 80vw, 46vw" alt="A dry creek of river rock and boulders at sunset with a lit footbridge, path lights and restaurant terraces beyond" loading="lazy" width="1672" height="941" draggable="false"><figcaption><b>Dry creek at sunset</b><span>Path lights, boulders and a lit footbridge</span></figcaption></figure>
+        <figure class="cflow__card"><img src="assets/img/creek-bioswale.webp" alt="A dry creek bioswale with native landscape" loading="lazy" width="831" height="372" draggable="false"><figcaption><b>Dry creek bioswale</b><span>River rock and native planting</span></figcaption></figure>
+        <figure class="cflow__card"><img src="assets/img/creek-seating.webp" alt="A dry creek with a footbridge and benches under shade trees" loading="lazy" width="551" height="386" draggable="false"><figcaption><b>Bridge and seating</b><span>Benches in the shade along the dry creek</span></figcaption></figure>
+        <figure class="cflow__card"><img src="assets/img/creek-terraces.webp" alt="A creek feature with terraced stone falls and gathering spaces in front of a lit building at dusk" loading="lazy" width="560" height="386" draggable="false"><figcaption><b>Terraces and gathering</b><span>Stone falls beside outdoor dining</span></figcaption></figure>
+        <figure class="cflow__card"><img src="assets/img/creek-greenbelt.webp" alt="A creek greenbelt with a curving path used by people walking and cycling at sunset" loading="lazy" width="547" height="386" draggable="false"><figcaption><b>The creek greenbelt</b><span>A continuous route for walking and cycling</span></figcaption></figure>
+      </div>
+      <div class="wrap cflow__bar">
+        <p class="tag tag--light cflow__count" aria-live="polite"><span id="cflowNow">01</span> / <span id="cflowAll">06</span></p>
+        <div class="cflow__btns">
+          <button class="cflow__btn" id="cflowPrev" type="button" aria-label="Previous image">&larr;</button>
+          <button class="cflow__btn" id="cflowNext" type="button" aria-label="Next image">&rarr;</button>
+        </div>
+      </div>
+      <div class="wrap"><p class="tag tag--light cflow__note">Conceptual illustrations of design intent. Creek alignment, planting and water features will be defined by the Specific Plan.</p></div>
     </div>
   </section>
 
