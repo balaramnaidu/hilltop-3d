@@ -218,7 +218,7 @@ if (scene) {
     gsap.to(P, { ...PLAN_VIEW[z], duration: 1.4, ease: 'power3.inOut', overwrite: true });
     scene.setZone(z || null);
   };
-  zones.forEach((b) => b.addEventListener('click', () => { if (splitOn) toggleSplit(false); setZone(b.dataset.zone); }));
+  zones.forEach((b) => b.addEventListener('click', () => { if (splitOn) toggleSplit(false); planEl.classList.remove('is-phasing'); setZone(b.dataset.zone); }));
 
   const stageEl = $('#planStage');
   let px = 0, py = 0;
@@ -298,7 +298,7 @@ if (scene) {
     planEl.classList.toggle('is-split', on);
     if (splitTween) splitTween.kill();
     if (on) {
-      stopPlay(); hideTip(); ph3.classList.remove('is-open');
+      stopPlay(); hideTip(); ph3.classList.remove('is-open'); planEl.classList.remove('is-phasing');
       if (PH.v < 3) pickPhase(3, true);
       if (currentZone) setZone('');
       drag.az = 0; drag.el = 0;
@@ -336,6 +336,7 @@ if (scene) {
   ];
   const ph3 = $('#ph3'), phBtns = $$('.ph3__track button', ph3), phFill = $('#ph3Fill'), phPlay = $('#ph3Play');
   const phWhen = $('#ph3When'), phTitle = $('#ph3Title'), phText = $('#ph3Text');
+  const phCard = $('#ph3Card'), phCap = $('#ph3Cap');
   let phTween = null, phPlayTl = null, hiTimer = null;
   // the phase tweens on its own object so camera moves (which overwrite P) never cut it short
   function pickPhase(k, quiet) {
@@ -344,14 +345,14 @@ if (scene) {
     const ph = PHASES[k], n = k ? PHASE_COUNT[k - 1] : 0;
     gsap.timeline()
       .to([phWhen, phTitle, phText], { opacity: 0, y: -6, duration: 0.2, ease: 'power2.in' })
-      .add(() => { phWhen.textContent = ph.when + (n ? ` · ${n} new buildings` : ''); phTitle.textContent = ph.title; phText.textContent = ph.text; })
+      .add(() => { phWhen.textContent = ph.when + (n ? ` · ${n} new buildings` : ''); phTitle.textContent = ph.title; phText.textContent = ph.text; phCap.textContent = `${ph.when.split(' · ')[0]} · ${ph.title}`; })
       .to([phWhen, phTitle, phText], { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.05 });
     if (phTween) phTween.kill();
     const dist = Math.abs(PH.v - k);
     phTween = gsap.to(PH, { v: k, duration: quiet ? 0.6 : Math.max(1.2, dist * 1.9), ease: 'power2.inOut' });
     scene.setPhaseHi(quiet ? 0 : k);
     clearTimeout(hiTimer); hiTimer = setTimeout(() => scene.setPhaseHi(0), 4200);
-    if (!quiet) ph3.classList.add('is-open');
+    if (!quiet) { ph3.classList.add('is-open'); planEl.classList.add('is-phasing'); }
   }
   function stopPlay() { if (phPlayTl) { phPlayTl.kill(); phPlayTl = null; } ph3.classList.remove('is-playing'); phPlay.setAttribute('aria-label', 'Play the phasing'); }
   const prep = () => { if (splitOn) toggleSplit(false); if (currentZone) setZone(''); hideTip(); };
@@ -473,7 +474,7 @@ if (scene) {
   const beginTour = () => {
     if (touring) return;
     touring = true; tourStarted = performance.now();
-    toggleSplit(false); stopPlay(); hideTip(); setParcels(false); if (PH.v < 3) pickPhase(3, true); ph3.classList.remove('is-open');
+    toggleSplit(false); stopPlay(); hideTip(); setParcels(false); if (PH.v < 3) pickPhase(3, true); ph3.classList.remove('is-open'); planEl.classList.remove('is-phasing');
     savedZone = currentZone; scene.setZone(null);
     zones.forEach((b) => b.classList.remove('is-active'));
     root.classList.add('tour-on'); planEl.classList.add('is-touring');

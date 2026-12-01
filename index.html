@@ -484,6 +484,11 @@
         <p class="eyebrow"><span>Master plan</span><span>Preferred plan</span></p>
         <h2 class="display display--sm">The preferred master plan.</h2>
       </div>
+      <div class="ph3__card ph3__card--side" id="ph3Card" aria-live="polite">
+        <p class="ph3__when" id="ph3When">Phase 3 · Year 5 onward</p>
+        <h3 class="ph3__title" id="ph3Title">The complete district</h3>
+        <p class="ph3__text" id="ph3Text"></p>
+      </div>
       <div class="zones" role="tablist" aria-label="Land uses">
         <button class="zone is-active" role="tab" aria-selected="true" data-zone="">
           <span>00</span><b>Whole district</b>
@@ -557,13 +562,9 @@
 
     <!-- phasing: the model builds itself phase by phase -->
     <div class="ph3" id="ph3">
-      <div class="ph3__card" id="ph3Card" aria-live="polite">
-        <p class="ph3__when" id="ph3When">Phase 3 · Year 5 onward</p>
-        <h3 class="ph3__title" id="ph3Title">The complete district</h3>
-        <p class="ph3__text" id="ph3Text"></p>
-      </div>
       <div class="ph3__bar" role="group" aria-label="Build the district phase by phase">
         <button class="ph3__play" id="ph3Play" type="button" aria-label="Play the phasing"><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.2 15.5 10l-9 5.8Z"/></svg><svg class="i-stop" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="1"/></svg></button>
+        <p class="ph3__cap" id="ph3Cap" aria-hidden="true"></p>
         <div class="ph3__track">
           <i class="ph3__rail" aria-hidden="true"><b id="ph3Fill"></b></i>
           <button type="button" data-phase="0"><b>Today</b><span>Raw land</span></button>

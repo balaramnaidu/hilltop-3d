@@ -858,7 +858,7 @@ html.tour-on .dock { transform: translateY(140%) !important; }
 .plan.is-split .plan__stage { cursor: grab; }
 
 /* phasing timeline */
-.ph3 { position: absolute; z-index: 3; right: var(--gut); bottom: 100px; width: min(520px, 42vw); display: flex; flex-direction: column; gap: 12px; transition: opacity .6s ease; }
+.ph3 { position: absolute; z-index: 3; right: var(--gut); bottom: 120px; width: min(520px, 42vw); display: flex; flex-direction: column; gap: 12px; transition: opacity .6s ease; }
 .ph3__card { padding: 18px 22px 16px; border-radius: 6px; background: rgba(247, 242, 233, .9); border: 1px solid rgba(195, 154, 82, .4); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 24px 60px rgba(20, 16, 8, .2); opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .6s ease, transform .7s var(--ease), background 1.2s ease, color 1.2s ease; }
 .ph3.is-open .ph3__card { opacity: 1; transform: none; pointer-events: auto; }
 .ph3__when { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-3); }
@@ -963,4 +963,18 @@ html.tour-on .dock { transform: translateY(140%) !important; }
 @media (max-width: 900px) {
   .parcelsbtn { height: 38px; font-size: 12.5px; padding: 0 13px 0 11px; }
   .parcels { left: 12px; right: 12px; width: auto; top: 200px; max-height: calc(100% - 300px); }
+}
+
+/* phase caption lives in the left column (desktop) or inside the bar (phones), never over the model */
+.ph3__card--side { margin-top: 26px; padding: 0 0 0 16px; border: 0; border-left: 2px solid var(--clay); border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; display: none; opacity: 1; transform: none; }
+.plan.is-phasing .ph3__card--side { display: block; animation: phIn .7s var(--ease); }
+@keyframes phIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.plan.is-night .ph3__card--side { background: none; border-left-color: var(--gold-2); }
+.ph3__cap { display: none; }
+@media (max-height: 760px) and (min-width: 901px) { .ph3__card--side .ph3__text { display: none; } }
+@media (max-width: 900px) {
+  .ph3__card--side, .plan.is-phasing .ph3__card--side { display: none; }
+  .ph3__bar { flex-wrap: wrap; border-radius: 22px; }
+  .plan.is-phasing .ph3__cap { display: block; flex: 0 0 100%; order: -1; padding: 2px 4px 4px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--clay); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plan.is-night .ph3__cap { color: var(--gold-2); }
 }
