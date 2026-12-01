@@ -63,13 +63,19 @@ burger.addEventListener('click', () => {
   menu.classList.toggle('is-open', open);
   burger.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-hidden', String(!open));
 });
-let lastY = 0;
+let lastY = 0, dockIdle = 0;
 function onScroll() {
   const y = window.scrollY, jEl = $('#journey'), journeyEnd = jEl.offsetTop + jEl.offsetHeight - 80;
   nav.classList.toggle('is-solid', y > journeyEnd);
   nav.classList.toggle('is-hidden', Date.now() > navLock && y > lastY && y > journeyEnd + 300 && !menu.classList.contains('is-open'));
   const inv = $('#invest').getBoundingClientRect().top;
-  dock.classList.toggle('is-on', y > window.innerHeight * 0.6 && inv > window.innerHeight * 0.7);
+  // phones: the deck bar tucks away while reading down the page (and over the plan and forms),
+  // and comes back on a scroll up or once the page settles
+  const over = (sel) => { const r = $(sel).getBoundingClientRect(); return r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.2; };
+  const dockOk = y > window.innerHeight * 0.6 && inv > window.innerHeight * 0.7 && !over('#plan') && !over('#corner');
+  dock.classList.toggle('is-on', dockOk && y <= lastY);
+  clearTimeout(dockIdle);
+  if (dockOk) dockIdle = setTimeout(() => { if (!over('#plan') && !over('#corner')) dock.classList.add('is-on'); }, 1400);
   spy();
   lastY = y;
 }

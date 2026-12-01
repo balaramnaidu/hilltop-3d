@@ -1188,3 +1188,32 @@ html.tour-on .dock { transform: translateY(140%) !important; }
 .vision__grid { align-items: start; }
 .creeks__head { align-items: start; }
 @media (max-width: 900px) { .plan__ui { top: 92px; } .plan__head .eyebrow { font-size: 9.5px; } }
+
+/* hero: the small lines stay readable over the bright daylight sky */
+.has-cine .hero__kicker, .has-cine .hero__eyebrow, .has-cine .hero > .hero__meta, .hero__cue { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 2px 14px rgba(0, 0, 0, .55); }
+.has-cine .hero__kicker { color: #f6dfa8; font-weight: 500; }
+.has-cine .hero__eyebrow, .has-cine .hero > .hero__meta { color: rgba(250, 246, 238, .94); }
+.has-cine .hero__lede { text-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 2px 18px rgba(0, 0, 0, .5); }
+
+/* phones: master plan buttons in two tidy rows under the heading, off the model */
+@media (max-width: 900px) {
+  .plan__ctrl { left: var(--gut); right: var(--gut); top: 176px; justify-content: flex-start; gap: 6px; }
+  .plan__ctrl > * { flex: none; }
+  .plan__ctrl .daynight, .plan__ctrl .thennow, .plan__ctrl .parcelsbtn, .plan__ctrl .tourbtn, .plan__ctrl .walkbtn, .plan__ctrl .eventsbtn { height: 34px; font-size: 12px; }
+  .plan__ctrl .daynight__opt { padding: 0 9px; }
+  .plan__ctrl .thennow, .plan__ctrl .parcelsbtn, .plan__ctrl .walkbtn, .plan__ctrl .eventsbtn { padding: 0 11px 0 9px; gap: 6px; }
+  .plan__ctrl .tourbtn { padding: 0 12px 0 4px; }
+  .plan__ctrl .tourbtn .btn__play { width: 24px; height: 24px; }
+  .plan__ctrl svg { width: 13px; height: 13px; }
+  .plan__ctrl .walkbtn__more { display: none; }
+  .plan__tools { top: 92px; }
+  .plan__head .display { font-size: 28px; max-width: 11ch; }
+  .ph3__bar { padding: 6px 10px 4px 6px; }
+  .ph3__play { width: 30px; height: 30px; }
+  .ph3__track button { font-size: 11px; padding-top: 18px; }
+  .ph3__track button span { display: none; }
+  .zone.is-active p { width: 60vw; font-size: 13px; }
+  .zones { padding-bottom: 20px; }
+}
+.has-cine .hero__kicker { justify-self: start; width: max-content; max-width: 100%; padding: 7px 14px 7px 12px; border-radius: 999px; background: rgba(12, 14, 12, .38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@media (max-width: 900px) { .plan__ctrl { top: 188px; } }
