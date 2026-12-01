@@ -74,8 +74,8 @@ export function createStreet(ctx) {
   const curbMat = new THREE.MeshStandardMaterial({ color: 0xcfc6b6, roughness: 0.9 });
   for (const o of [-0.19, 0.19]) ribbon(o - 0.004 * Math.sign(o), o + 0.004 * Math.sign(o), 0.0095, curbMat, 1);
   // a soft centre line
-  { const m = new THREE.MeshStandardMaterial({ color: 0xd8c48f, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide });
-    ribbon(-0.003, 0.003, 0.0065, m, 1); }
+  { const m = new THREE.MeshStandardMaterial({ color: 0xb9a777, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide });
+    ribbon(-0.0026, -0.0012, 0.0065, m, 1); ribbon(0.0012, 0.0026, 0.0065, m, 1); }
 
   /* street lamps (every street that has night lights) */
   const bronze = new THREE.MeshStandardMaterial({ color: 0x3b362e, roughness: 0.6, metalness: 0.3 });
@@ -91,7 +91,7 @@ export function createStreet(ctx) {
     const p = at(d); let L = null, R = null, dl = 1e9, dr = 1e9;
     for (const o of SW) {
       const rx = o.x - p.x, rz = o.z - p.z, along = rx * p.dx + rz * p.dz, lat = -rx * p.dz + rz * p.dx;
-      if (Math.abs(along) > 0.75 || Math.abs(lat) > 1.7 || Math.abs(lat) < 0.2) continue;
+      if (Math.abs(along) > 1.1 || Math.abs(lat) > 2.0 || Math.abs(lat) < 0.2) continue;
       const dd = Math.hypot(along * 1.5, lat);
       if (lat > 0) { if (dd < dr) { dr = dd; R = o.st; } } else if (dd < dl) { dl = dd; L = o.st; }
     }

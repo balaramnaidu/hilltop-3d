@@ -451,7 +451,7 @@ export function createScene(canvas, labelLayer) {
   const SKYC = { dayHor: new THREE.Color(0.93, 0.89, 0.81), nightHor: new THREE.Color(0.08, 0.1, 0.17) };
   const skyU = { uK: { value: 0 }, uNight: uNightShared };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({
-    uniforms: skyU, side: THREE.BackSide, depthWrite: false, depthTest: false, transparent: true, fog: false,
+    uniforms: skyU, side: THREE.BackSide, depthWrite: false, transparent: true, fog: false,
     vertexShader: `varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `uniform float uK; uniform float uNight; varying vec3 vD;
       float hh(vec3 p) { p = fract(p * vec3(443.8, 441.4, 437.2)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
