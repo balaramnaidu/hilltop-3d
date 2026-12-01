@@ -68,6 +68,17 @@ function injectWindows(s, u) {
       }`);
 }
 
+// the building under the pointer glows clay; the phase being added glows gold
+function injectSel(s) {
+  Object.assign(s.uniforms, { uHover: uHoverS, uHi: uHiS });
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aId;\nuniform float uHover;\nuniform float uHi;\nvarying float vSel;\nvarying float vNew;')
+    .replace('#include <project_vertex>', 'vSel = 1.0 - step(0.5, abs(aId - uHover)); vNew = uHi > 0.5 ? 1.0 - step(0.5, abs(aPhase - uHi)) : 0.0;\n#include <project_vertex>');
+  s.fragmentShader = s.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vSel;\nvarying float vNew;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.85, 0.36, 0.14) * vSel * 0.62 + vec3(0.9, 0.68, 0.3) * vNew * 0.12;');
+}
+
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
 function rng(seed) {
@@ -83,6 +94,45 @@ function H(x, z) {
   h *= 1 + 0.07 * Math.sin(x * 1.3 + z * 0.8) + 0.05 * Math.sin(z * 1.9 - x * 0.7);
   return h;
 }
+
+/* building sites: one per footprint, with an id, measured footprint area and an
+   illustrative phase that follows the phasing strategy on the page (The path):
+   1  creek corridor, first homes, compact core of food and daily needs around the square
+   2  main street fills in: remaining central retail, workplaces, civic, more housing
+   3  hospitality, the freeway gateway east of Haun Road, the remaining blocks */
+const SQ_PT = [862, 494];
+const ACRE = (3.472 * 3.472) / 43560;      // plan point^2 -> acres
+const ringArea = (r) => { let a = 0; for (let i = 0; i < r.length; i++) { const [x1, y1] = r[i], [x2, y2] = r[(i + 1) % r.length]; a += x1 * y2 - x2 * y1; } return Math.abs(a) / 2; };
+const PREFIX = { housing: 'H', retail: 'R', office: 'O', hotel: 'K', civic: 'C', parking: 'P' };
+export const SITES = [];
+const siteOf = new Map();
+{
+  const d2 = (c, q) => Math.hypot(c[0] - q[0], c[1] - q[1]);
+  for (const use of ORDER) {
+    const list = (PLAN.polys[use] || []).map((p) => p);
+    // number each use north to south, then west to east
+    const sorted = [...list].sort((a, b) => (Math.round(a.c[1] / 40) - Math.round(b.c[1] / 40)) || (a.c[0] - b.c[0]));
+    sorted.forEach((p, i) => {
+      const site = { id: SITES.length, use, name: `${PREFIX[use]}-${String(i + 1).padStart(2, '0')}`, c: p.c,
+        acres: (ringArea(p.o) - p.h.reduce((q, h) => q + ringArea(h), 0)) * ACRE, phase: 3 };
+      SITES.push(site); siteOf.set(p, site);
+    });
+  }
+  const of = (use) => SITES.filter((s) => s.use === use);
+  of('housing').sort((a, b) => d2(a.c, SQ_PT) - d2(b.c, SQ_PT)).forEach((s, i, arr) => { s.phase = i < arr.length * 0.33 ? 1 : i < arr.length * 0.67 ? 2 : 3; });
+  const retail = of('retail');
+  retail.forEach((s) => { s.phase = s.c[0] > 940 ? 3 : 2; });
+  retail.filter((s) => s.phase === 2).sort((a, b) => d2(a.c, SQ_PT) - d2(b.c, SQ_PT)).slice(0, 6).forEach((s) => { s.phase = 1; });
+  of('office').forEach((s) => { s.phase = 2; });
+  of('civic').forEach((s) => { s.phase = d2(s.c, SQ_PT) < 200 ? 2 : 3; });
+  of('hotel').forEach((s) => { s.phase = 3; });
+  const built = SITES.filter((s) => s.use !== 'parking');
+  of('parking').forEach((s) => { let best = null, bd = 1e9; for (const o of built) { const d = d2(o.c, s.c); if (d < bd) { bd = d; best = o; } } s.phase = best ? best.phase : 3; });
+}
+export const PHASE_COUNT = [1, 2, 3].map((k) => SITES.filter((s) => s.phase === k && s.use !== 'parking').length);
+
+// shared by every building material
+const uPhaseS = { value: 3 }, uHoverS = { value: -1 }, uHiS = { value: 0 };
 
 export function createScene(canvas, labelLayer) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -160,41 +210,48 @@ export function createScene(canvas, labelLayer) {
       for (let i = 0; i < pos.count; i++) { rise[i] = pos.getY(i) - base > 0.001 ? 1 : 0; }
       g.setAttribute('aRise', new THREE.BufferAttribute(rise, 1));
       g.setAttribute('aDelay', new THREE.BufferAttribute(new Float32Array(pos.count).fill(clamp01(Math.hypot(wx(p.c[0]) - 1, wz(p.c[1])) / 18)), 1));
+      const site = siteOf.get(p);
+      g.setAttribute('aId', new THREE.BufferAttribute(new Float32Array(pos.count).fill(site.id), 1));
+      g.setAttribute('aPhase', new THREE.BufferAttribute(new Float32Array(pos.count).fill(site.phase), 1));
       geos.push(g.toNonIndexed());
     }
     if (!geos.length) continue;
     // merge
     let n = 0; for (const g of geos) n += g.getAttribute('position').count;
-    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), A = new Float32Array(n), D = new Float32Array(n);
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), A = new Float32Array(n), D = new Float32Array(n), I = new Float32Array(n), F = new Float32Array(n);
     let o = 0;
     for (const g of geos) {
       const c = g.getAttribute('position').count;
       P.set(g.getAttribute('position').array, o * 3); N.set(g.getAttribute('normal').array, o * 3);
-      A.set(g.getAttribute('aRise').array, o); D.set(g.getAttribute('aDelay').array, o); o += c;
+      A.set(g.getAttribute('aRise').array, o); D.set(g.getAttribute('aDelay').array, o);
+      I.set(g.getAttribute('aId').array, o); F.set(g.getAttribute('aPhase').array, o); o += c;
     }
     const merged = new THREE.BufferGeometry();
     merged.setAttribute('position', new THREE.BufferAttribute(P, 3));
     merged.setAttribute('normal', new THREE.BufferAttribute(N, 3));
     merged.setAttribute('aRise', new THREE.BufferAttribute(A, 1));
     merged.setAttribute('aDelay', new THREE.BufferAttribute(D, 1));
+    merged.setAttribute('aId', new THREE.BufferAttribute(I, 1));
+    merged.setAttribute('aPhase', new THREE.BufferAttribute(F, 1));
     const u = { uBuild: { value: 1 } };
     // top vertices need their own base height: store it instead of guessing
     const baseAttr = new Float32Array(n);
     { let q = 0; for (const g of geos) { const pos = g.getAttribute('position'); let b = 1e9; for (let i = 0; i < pos.count; i++) b = Math.min(b, pos.getY(i)); for (let i = 0; i < pos.count; i++) baseAttr[q++] = b; } }
     merged.setAttribute('aBase', new THREE.BufferAttribute(baseAttr, 1));
     const inject2 = (s) => {
-      s.uniforms.uBuild = u.uBuild;
+      s.uniforms.uBuild = u.uBuild; s.uniforms.uPhase = uPhaseS;
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float aRise;\nattribute float aDelay;\nattribute float aBase;\nuniform float uBuild;')
+        .replace('#include <common>', '#include <common>\nattribute float aRise;\nattribute float aDelay;\nattribute float aBase;\nattribute float aPhase;\nuniform float uBuild;\nuniform float uPhase;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           float k = clamp(uBuild * 1.6 - aDelay * 0.6, 0.0, 1.0); k = k * k * (3.0 - 2.0 * k);
+          float kp = clamp((uPhase - aPhase + 0.85 - aDelay * 0.35) / 0.5, 0.0, 1.0); k = min(k, kp * kp * (3.0 - 2.0 * kp));
           if (aRise > 0.5) transformed.y = mix(aBase + 0.004, position.y, k);
           if (k <= 0.0) transformed = vec3(0.0, -60.0, 0.0);   // not built yet: keep the footprint out of sight`);
     };
     const mat = new THREE.MeshStandardMaterial({ color: USES[use].color, roughness: 0.9 });
     const W = WINDOWS[use];
     Object.assign(u, { uFloor: { value: USES[use].floor }, uWin: { value: new THREE.Color(W.c) }, uLit: { value: W.lit }, uShop: { value: W.shop } });
-    mat.onBeforeCompile = (s) => { inject2(s); injectWindows(s, u); };
+    mat.onBeforeCompile = (s) => { inject2(s); injectWindows(s, u); injectSel(s); };
     const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = inject2;
     const mesh = new THREE.Mesh(merged, mat);
@@ -207,7 +264,14 @@ export function createScene(canvas, labelLayer) {
 
   /* trees, at the positions drawn on the plan */
   const TR = rng(77);
-  const T = PLAN.trees.map(([x, y]) => ({ x: wx(x), z: wz(y), s: 0.085 + TR() * 0.045, t: clamp01(Math.hypot(wx(x) - 1, wz(y)) / 18) }));
+  const CREEK_PTS = [[1025, 181], [998, 251], [975, 297], [940, 380], [907, 431], [871, 446], [861, 472], [866, 503], [851, 550], [861, 586], [827, 642], [784, 678], [732, 697], [711, 725], [681, 761], [650, 792], [626, 833], [611, 877], [603, 946]];
+  const segDist = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = clamp01(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)); return Math.hypot(x - ax - t * dx, y - ay - t * dy); };
+  const treePhase = (x, y) => {
+    for (let i = 0; i < CREEK_PTS.length - 1; i++) if (segDist(x, y, CREEK_PTS[i], CREEK_PTS[i + 1]) < 40) return 1;
+    let best = 3, bd = 1e9; for (const st of SITES) { if (st.use === 'parking') continue; const d = Math.hypot(st.c[0] - x, st.c[1] - y); if (d < bd) { bd = d; best = st.phase; } }
+    return best;
+  };
+  const T = PLAN.trees.map(([x, y]) => ({ x: wx(x), z: wz(y), s: 0.085 + TR() * 0.045, t: clamp01(Math.hypot(wx(x) - 1, wz(y)) / 18), p: treePhase(x, y) }));
   const trees = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1),
     new THREE.MeshStandardMaterial({ color: 0xb9c79a, roughness: 1, flatShading: true }), T.length);
   trees.castShadow = true; trees.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -340,7 +404,7 @@ export function createScene(canvas, labelLayer) {
     for (let i = 0; i < pos.length / 6 - 1; i++) { const a0 = i * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     const water = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x6aa7c4, roughness: 0.35, metalness: 0.1, emissive: 0x1d4f73, emissiveIntensity: 0, side: THREE.DoubleSide }));
-    water.receiveShadow = true; scene.add(water); var waterMat = water.material; }
+    water.receiveShadow = true; scene.add(water); var waterMat = water.material; var waterMesh = water; }
   const glow = glowPoints(lights); scene.add(glow);
 
   /* town square at night: the festoon bulbs glow and warm the plaza */
@@ -383,12 +447,12 @@ export function createScene(canvas, labelLayer) {
   /* state */
   const goal = {
     az: 2.3, el: 0.42, dist: 54, tx: 0, ty: 0.2, tz: 0,
-    plan: 1, build: 1, trees: 1,
+    plan: 1, build: 1, trees: 1, phase: 3,
     lRoads: 0, lNature: 0, lPlaces: 0, shift: 0, rise: 0,
   };
   const cur = { ...goal };
   const extra = { az: 0, el: 0, spin: 0 };
-  let zone = null, zoneMix = 0, lastTrees = -1, nightGoal = 0, night = 0;
+  let zone = null, zoneMix = 0, lastTrees = -1, lastPhase = -1, split = null, nightGoal = 0, night = 0;
   const DAY = { amb: new THREE.Color(0xfff8ee), sky: new THREE.Color(0xffffff), gnd: new THREE.Color(0xe6dccb), sun: new THREE.Color(0xfff3e2) };
   const MOON = { amb: new THREE.Color(0x6a7cc0), sky: new THREE.Color(0x7088c8), gnd: new THREE.Color(0x2a2438), sun: new THREE.Color(0xb4c4f2) };
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -397,7 +461,7 @@ export function createScene(canvas, labelLayer) {
   function applyTrees() {
     for (let i = 0; i < T.length; i++) {
       const t = T[i];
-      const k = Math.max(0.0005, smooth(cur.trees * 1.5 - t.t * 0.5));
+      const k = Math.max(0.0005, Math.min(smooth(cur.trees * 1.5 - t.t * 0.5), smooth((cur.phase - t.p + 0.8 - t.t * 0.3) / 0.5)));
       const s = t.s * k;
       o3.position.set(t.x, H(t.x, t.z) + s * 0.95, t.z); o3.scale.set(s, s * 1.15, s); o3.rotation.set(0, t.x * 3.1, 0);
       o3.updateMatrix(); trees.setMatrixAt(i, o3.matrix);
@@ -444,7 +508,10 @@ export function createScene(canvas, labelLayer) {
     camera.lookAt(cur.tx, cur.ty, cur.tz);
     camera.setViewOffset(w, h, -cur.shift * w, cur.rise * h, w, h);
 
-    gU.uPlan.value = smooth(cur.plan);
+    const phase0 = smooth(cur.phase / 0.55);            // today -> plan drawing, creek appears
+    gU.uPlan.value = smooth(cur.plan) * phase0;
+    uPhaseS.value = cur.phase;
+    waterMesh.visible = phase0 > 0.4;
     for (const use in groups) {
       const g = groups[use];
       g.u.uBuild.value = cur.build;
@@ -453,9 +520,9 @@ export function createScene(canvas, labelLayer) {
       tmpC.copy(baseColor[use]).lerp(target, zoneMix);
       g.mesh.material.color.copy(tmpC);
     }
-    if (Math.abs(cur.trees - lastTrees) > 0.0006) { applyTrees(); lastTrees = cur.trees; }
+    if (Math.abs(cur.trees - lastTrees) > 0.0006 || Math.abs(cur.phase - lastPhase) > 0.0006) { applyTrees(); lastTrees = cur.trees; lastPhase = cur.phase; }
 
-    const sqK = smooth((cur.build - 0.55) / 0.4);
+    const sqK = Math.min(smooth((cur.build - 0.55) / 0.4), smooth((cur.phase - 0.35) / 0.55));
     square.visible = sqK > 0.01; square.scale.setScalar(Math.max(0.001, sqK * 1.25));
     if (square.visible) {
       for (let i = 0; i < crowdN; i++) { const c = crowdData[i]; o3.position.set(c.x, 0.03 + Math.abs(Math.sin(time * c.sp + c.ph)) * 0.008, c.z); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); crowd.setMatrixAt(i, o3.matrix); }
@@ -472,11 +539,24 @@ export function createScene(canvas, labelLayer) {
     if (n > 0.002) carPos.needsUpdate = true;
     cars.instanceMatrix.needsUpdate = true;
 
-    renderer.render(scene, camera);
+    if (split === null) renderer.render(scene, camera);
+    else {
+      const sx = Math.round(w * split), keep = { plan: gU.uPlan.value, sq: square.visible, tr: trees.visible, wa: waterMesh.visible, gl: glow.visible };
+      renderer.setScissorTest(true);
+      // left: the land as it is today
+      gU.uPlan.value = 0; square.visible = trees.visible = waterMesh.visible = glow.visible = false;
+      for (const use in groups) groups[use].mesh.visible = false;
+      renderer.setScissor(0, 0, sx, h); renderer.render(scene, camera);
+      // right: the full build-out
+      gU.uPlan.value = keep.plan; square.visible = keep.sq; trees.visible = keep.tr; waterMesh.visible = keep.wa; glow.visible = keep.gl;
+      for (const use in groups) groups[use].mesh.visible = cur.build > 0.02;
+      renderer.setScissor(sx, 0, w - sx, h); renderer.render(scene, camera);
+      renderer.setScissorTest(false);
+    }
 
     for (const l of LABELS) {
-      const pl = smooth(cur.plan);
-      const op = l.g === 'roads' ? cur.lRoads : l.g === 'proads' ? cur.lRoads * pl : l.g === 'today' ? cur.lRoads * (1 - pl) : l.g === 'nature' ? cur.lNature : cur.lPlaces;
+      const pl = smooth(cur.plan) * phase0;
+      const op = l.g === 'roads' ? cur.lRoads : l.g === 'proads' ? cur.lRoads * pl : l.g === 'today' ? cur.lRoads * (1 - pl) : l.g === 'nature' ? cur.lNature : cur.lPlaces * smooth((cur.phase - 0.3) / 0.6);
       v3.copy(l.v).project(camera);
       const vis = op > 0.02 && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
       l.el.style.opacity = vis ? op.toFixed(3) : '0';
@@ -485,7 +565,24 @@ export function createScene(canvas, labelLayer) {
     return az;
   }
 
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  // the building under a screen point (only ones standing at the current phase)
+  function pick(clientX, clientY) {
+    if (cur.build < 0.9) return null;
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    if (split !== null && (clientX - r.left) / r.width < split) return null;   // nothing built on the "today" side
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(Object.values(groups).map((g) => g.mesh), false);
+    for (const hit of hits) {
+      const site = SITES[Math.round(hit.object.geometry.getAttribute('aId').getX(hit.face.a))];
+      if (site && site.phase <= cur.phase + 0.05) return site;
+    }
+    return null;
+  }
+
   resize();
-  return { goal, cur, extra, frame, resize, setZone(z) { zone = z; }, snap() { Object.assign(cur, goal); },
+  return { goal, cur, extra, frame, resize, pick, setZone(z) { zone = z; }, snap() { Object.assign(cur, goal); },
+    setHover(id) { uHoverS.value = id == null ? -1 : id; }, setPhaseHi(p) { uHiS.value = p || 0; }, setSplit(v) { split = v == null ? null : clamp01(v); },
     setNight(v) { nightGoal = v ? 1 : 0; }, get night() { return night; } };
 }
