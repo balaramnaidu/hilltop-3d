@@ -166,7 +166,7 @@ const VIEW = {
   land:     { az: 0,    el: 1.25, dist: 66, tx: 0,     ty: 0,   tz: 0.6 },
   open:     { az: 1.3,  el: 0.42, dist: 32, tx: -12.4, ty: 0.3, tz: 2.6 },
   blocks:   { az: 0.35, el: 1.0,  dist: 56, tx: -1,    ty: 0,   tz: 0 },
-  district: { az: 1.25, el: 0.52, dist: 54, tx: 0,     ty: 0.2, tz: 0.5 },
+  district: { az: 1.25, el: 0.52, dist: 60, tx: 3.8,   ty: 0.2, tz: -1.8 },
 };
 const wide = matchMedia('(min-width: 901px)').matches;
 const HERO_RISE = wide ? 0.17 : 0.2, SIDE = wide ? 0.19 : 0, CH_RISE = wide ? 0 : 0.17;
@@ -174,7 +174,7 @@ const HERO_RISE = wide ? 0.17 : 0.2, SIDE = wide ? 0.19 : 0, CH_RISE = wide ? 0 
 const CINE_VIEW = { az: 1.0, el: 0.3, dist: 30, tx: 1.2, ty: 0.2, tz: -0.6 };
 const J = { ...(useCine ? CINE_VIEW : VIEW.hero), plan: 1, build: 1, trees: 1, phase: 3, lRoads: 0, lNature: 0, lPlaces: 0, shift: 0, rise: HERO_RISE };
 const PLAN_VIEW = {
-  '':      { az: 1.2, el: 0.72, dist: 62, tx: 0,     ty: 0.2, tz: 0.5 },
+  '':      { az: 1.2, el: 0.72, dist: 66, tx: 3,     ty: 0.2, tz: -1.2 },
   housing: { az: 0.6, el: 0.62, dist: 38, tx: -5.5,  ty: 0.3, tz: 0 },
   retail:  { az: 1.6, el: 0.6,  dist: 30, tx: 2.8,   ty: 0.3, tz: -3.8 },
   office:  { az: 2.3, el: 0.5,  dist: 23, tx: 12.8,  ty: 0.4, tz: -8 },
