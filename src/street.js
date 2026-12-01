@@ -326,5 +326,10 @@ export function createStreet(ctx) {
     return best;
   }
 
-  return { W, LEN, at, sides, nearest, reset, step, computePose, update };
+  // clear the café tables from a stretch of the street (the family day story sets its own patio there)
+  function hideCafes(d0, d1) {
+    cafes.forEach((c, i) => { if (c.d < d0 || c.d > d1) return; o3.position.set(0, -50, 0); o3.scale.set(0.001, 0.001, 0.001); o3.updateMatrix(); for (const m of [canopies, cpoles, tables]) { m.setMatrixAt(i, o3.matrix); m.instanceMatrix.needsUpdate = true; } });
+  }
+
+  return { W, LEN, at, sides, nearest, reset, step, computePose, update, hideCafes };
 }

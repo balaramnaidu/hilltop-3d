@@ -1217,3 +1217,50 @@ html.tour-on .dock { transform: translateY(140%) !important; }
 }
 .has-cine .hero__kicker { justify-self: start; width: max-content; max-width: 100%; padding: 7px 14px 7px 12px; border-radius: 999px; background: rgba(12, 14, 12, .38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 @media (max-width: 900px) { .plan__ctrl { top: 188px; } }
+
+/* ---------- a family day at Hilltop (src/family.js) ---------- */
+.fambtn svg circle { fill: currentColor; stroke: none; }
+.family .tour__card { bottom: clamp(24px, 5vh, 48px); }
+.family.is-on .tour__card { opacity: 1; transform: none; }
+.family.is-paused .tour__btn .i-pause { display: none; }
+.family.is-paused .tour__btn .i-play { display: block; }
+.family__steps button { position: relative; flex: 1; height: 14px; padding: 6px 0; }
+.family__steps button i { display: block; position: relative; height: 2px; overflow: hidden; background: rgba(27, 28, 25, .14); }
+.family__steps button b { position: absolute; inset: 0; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+.family__steps button:hover i { background: rgba(27, 28, 25, .3); }
+.family__steps { margin: 14px 0 10px; }
+.family__note { margin: 12px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-3); }
+.plan.is-night .family__note { color: rgba(238, 240, 245, .55); }
+.plan.is-night .family__steps button i { background: rgba(238, 240, 245, .16); }
+.family__dip { position: absolute; inset: 0; background: #07080a; opacity: 0; pointer-events: none; }
+.family__concept { position: absolute; z-index: 2; right: var(--gut); top: calc(7.5vh + 18px); max-width: 360px; margin: 0; padding: 12px 16px; border-radius: 6px; font-size: 12.5px; line-height: 1.45; color: #f6f1e6; background: rgba(20, 22, 26, .62); border: 1px solid rgba(236, 212, 156, .35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; transition: opacity .8s ease; pointer-events: none; }
+.family__concept.is-on { opacity: 1; }
+.family__concept b { display: block; margin-bottom: 3px; font-family: var(--mono); font-weight: 500; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-2); }
+.family__end { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 var(--gut); text-align: center; color: #f6f1e6; background: radial-gradient(ellipse at center, rgba(7, 9, 16, .55), rgba(7, 9, 16, .2) 70%); pointer-events: auto; opacity: 0; transition: opacity 1.2s ease; }
+.family__end[hidden] { display: none; }
+.family__end.is-on { opacity: 1; }
+.family__kick { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-2); }
+.family__head { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(38px, 5vw, 72px); line-height: 1.02; letter-spacing: -.02em; }
+.family__head em { color: var(--gold-2); }
+.family__sub { margin: 0; max-width: 46ch; font-size: 16px; line-height: 1.55; color: rgba(246, 241, 230, .8); }
+.family__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+.family__acts .btn--solid { background: #f6f1e6; color: var(--ink); }
+.family__acts .btn--solid:hover { background: var(--gold-2); }
+.family__acts .btn--line { border-color: rgba(246, 241, 230, .6); color: #f6f1e6; }
+.family__acts .btn--line:hover { background: #f6f1e6; color: var(--ink); }
+.family.is-ended .tour__card { opacity: 0; pointer-events: none; }
+.plan.is-family .plan__ui, .plan.is-family .plan__note, .plan.is-family .plan__tools, .plan.is-family .plan__ctrl, .plan.is-family .evtag,
+.plan.is-family .ph3, .plan.is-family .split, .plan.is-family .ptip, .plan.is-family .parcels { opacity: 0; pointer-events: none; }
+.plan.is-family::before, .plan.is-family::after { opacity: 0; }
+.plan.is-family .plan__stage { cursor: default; }
+.famcta { display: inline-flex; align-items: center; gap: 14px; margin-top: 26px; padding: 8px 22px 8px 8px; border-radius: 999px; border: 1px solid rgba(236, 212, 156, .45); color: #f6f1e6; background: rgba(246, 241, 230, .06); transition: background .4s ease, border-color .4s ease, transform .4s var(--ease); }
+.famcta:hover { background: rgba(246, 241, 230, .12); border-color: var(--gold-2); transform: translateY(-1px); }
+.famcta .btn__play { width: 40px; height: 40px; background: var(--gold-2); color: var(--ink); }
+.famcta b { display: block; font-weight: 500; font-size: 15px; }
+.famcta small { display: block; font-size: 12.5px; color: rgba(246, 241, 230, .66); }
+@media (max-width: 900px) {
+  .family__concept { left: 12px; right: 12px; top: calc(5vh + 10px); max-width: none; font-size: 11.5px; padding: 10px 12px; }
+  .family__note { display: none; }
+  .family .tour__card { bottom: calc(5vh + 12px + env(safe-area-inset-bottom)); }
+  .fambtn { padding: 0 12px; }
+}

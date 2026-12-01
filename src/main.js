@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createScene, PHASE_COUNT } from './scene.js';
+import { STORY, STORY_END, CUTS } from './family.js';
 import { createCreek } from './creek.js';
 import { wireLeadForm } from './leads.js';
 import { initWow } from './wow.js';
@@ -185,6 +186,7 @@ const PLAN_VIEW = {
 const P = { ...PLAN_VIEW[''], plan: 1, build: 1, trees: 1, phase: 3, lRoads: 1, lNature: 1, lPlaces: 1, shift: 0, rise: 0 };
 let mode = 'journey', journeyOn = true, planOn = false, heroIdle = true;
 let nightOn = false, touring = false, tourPaused = false, startTour = null, walking = false, eventName = '', startWalkFn = null;
+let familyOn = false, familyFrame = null, startFamilyFn = null, famNight = 0;
 const planEl = $('#plan'), dayNight = $('#dayNight');
 const drag = { az: 0, el: 0, active: false, last: 0 };
 const PH = { v: 3 };
@@ -256,7 +258,7 @@ if (scene) {
   let px = 0, py = 0;
   stageEl.addEventListener('pointerdown', (e) => { drag.active = true; px = e.clientX; py = e.clientY; stageEl.classList.add('is-dragging'); stageEl.setPointerCapture(e.pointerId); });
   stageEl.addEventListener('pointermove', (e) => {
-    if (!drag.active) return;
+    if (!drag.active || familyOn) return;
     if (walking) {             // walk mode: drag to look around
       const W = scene.walk;
       W.yaw += (e.clientX - px) * 0.0045; W.pitch = Math.max(-0.5, Math.min(0.6, W.pitch + (e.clientY - py) * 0.003));
@@ -288,11 +290,11 @@ if (scene) {
     P.shift = desktop() ? (touring ? 0.1 : splitOn ? 0 : 0.2) : 0; P.rise = desktop() ? 0 : (touring ? 0.16 : 0.04);
     P.phase = PH.v;
     Object.assign(scene.goal, plan ? P : J);
-    scene.setNight(nightOn && plan);
-    scene.setEvent(plan ? eventName : '');
+    if (familyOn) familyFrame(dt);
+    else { scene.setNight(nightOn && plan); scene.setEvent(plan ? eventName : ''); }
     if (walking) walkFrame(now);
     if (plan) {
-      if (walking) { /* the walk owns the camera */ }
+      if (walking || familyOn) { /* the walk or the story owns the camera */ }
       else if (touring) { if (!tourPaused) drag.az += dt * 0.022; }             // slow orbit while the tour lingers
       else if (!drag.active && now - drag.last > 3500) drag.az += dt * 0.018;     // idle drift
       scene.extra.spin = drag.az;
@@ -309,7 +311,7 @@ if (scene) {
     if (planOn) compass.style.transform = `rotate(${az}rad)`;
     const nv = scene.night;
     if (Math.abs(nv - lastNight) > 0.002 || (nv !== lastNight && (nv === 0 || nv === 1))) { stage.style.setProperty('--nightk', nv.toFixed(3)); stage.classList.toggle('is-night', nv > 0.5); lastNight = nv; }
-    planEl.classList.toggle('is-night', nightOn && plan);
+    planEl.classList.toggle('is-night', familyOn ? famNight > 0.5 : nightOn && plan);
   });
   addEventListener('resize', () => scene.resize());
 
@@ -558,6 +560,7 @@ if (scene) {
   };
   const beginTour = () => {
     if (touring) return;
+    if (familyOn) endFamily();
     touring = true; tourStarted = performance.now();
     toggleSplit(false); stopPlay(); hideTip(); setParcels(false); if (PH.v < 3) pickPhase(3, true); ph3.classList.remove('is-open'); planEl.classList.remove('is-phasing');
     savedZone = currentZone; scene.setZone(null);
@@ -645,6 +648,7 @@ if (scene) {
   function beginWalk() {
     if (walking) return;
     if (touring) endTour();
+    if (familyOn) endFamily();
     walking = true;
     toggleSplit(false); stopPlay(); hideTip(); setParcels(false); if (PH.v < 3) pickPhase(3, true); ph3.classList.remove('is-open'); planEl.classList.remove('is-phasing');
     wSaved = currentZone; scene.setZone(null); zones.forEach((b) => b.classList.remove('is-active'));
@@ -706,6 +710,107 @@ if (scene) {
     e.preventDefault(); gsap.killTweensOf(W);
     W.d = Math.max(0, Math.min(W.LEN, W.d + e.deltaY * 0.0012)); W.ended = false;
   }, { passive: false });
+
+  /* ---------- a family day at Hilltop: a guided story at street level (family.js) ---------- */
+  const famEl = $('#family'), fTitle = $('#famTitle'), fText = $('#famText'), fNo = $('#famNo'), fSteps = $('#famSteps'), fPause = $('#famPause');
+  const fDip = $('#famDip'), fConcept = $('#famConcept'), fEnd = $('#famEnd');
+  $('#famAll').textContent = String(STORY.length).padStart(2, '0');
+  fSteps.innerHTML = STORY.map((c, i) => `<button type="button" aria-label="Chapter ${i + 1}: ${c.title.replace(/<[^>]+>/g, '')}"><i><b></b></i></button>`).join('');
+  const fBars = $$('button', fSteps), fFills = fBars.map((b) => $('b', b));
+  let famT = 0, famPaused = false, famCh = -1, famSaved = '', famStory = null, famEnded = false;
+  const famDip = { v: 0 };
+  const smoothK = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
+  const chapterOf = (T) => { let i = 0; for (let j = 0; j < STORY.length; j++) if (T >= STORY[j].t) i = j; return i; };
+  const setFamPaused = (p) => { famPaused = p; famEl.classList.toggle('is-paused', p); fPause.setAttribute('aria-label', p ? 'Play' : 'Pause'); };
+  familyFrame = (dt) => {
+    if (!famPaused && !famEnded) famT = Math.min(STORY_END, famT + dt);
+    const T = Math.max(0, famT);
+    famStory.st.T = T;
+    famNight = famStory.night(T);
+    scene.setNightK(famNight); scene.setEvent(famStory.event(T));
+    // the picture dips to black across a cut
+    let dip = famDip.v;
+    for (const c of CUTS) dip = Math.max(dip, 1 - smoothK(Math.abs(T - c) / 0.6));
+    fDip.style.opacity = dip.toFixed(3);
+    const i = chapterOf(T);
+    if (i !== famCh) {
+      famCh = i; const c = STORY[i];
+      gsap.timeline()
+        .to([fTitle, fText], { opacity: 0, y: -8, duration: 0.3, ease: 'power2.in' })
+        .add(() => { fTitle.innerHTML = c.title; fText.textContent = c.text; fNo.textContent = String(i + 1).padStart(2, '0'); })
+        .fromTo([fTitle, fText], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 });
+      fConcept.hidden = false; fConcept.classList.toggle('is-on', !!c.concept);
+    }
+    fFills.forEach((b, k) => { const c = STORY[k]; b.style.transform = `scaleX(${Math.min(1, Math.max(0, (T - c.t) / (c.end - c.t))).toFixed(4)})`; });
+    if (famT >= STORY_END - 1.5 && !famEnded) {
+      famEnded = true; famEl.classList.add('is-ended');
+      fEnd.hidden = false; requestAnimationFrame(() => fEnd.classList.add('is-on'));
+      $('#famReplay').focus({ preventScroll: true });
+    }
+  };
+  // jump to a chapter through a quick dip to black
+  const famGo = (i) => {
+    i = Math.max(0, Math.min(STORY.length - 1, i));
+    gsap.to(famDip, { v: 1, duration: 0.3, ease: 'power1.in', overwrite: true, onComplete: () => {
+      famT = STORY[i].t + 0.02; famEnded = false; famEl.classList.remove('is-ended'); fEnd.classList.remove('is-on'); fEnd.hidden = true;
+      gsap.to(famDip, { v: 0, duration: 0.6, delay: 0.15, ease: 'power1.out' });
+    } });
+  };
+  fBars.forEach((b, i) => b.addEventListener('click', () => famGo(i)));
+  $('#famPrev').addEventListener('click', () => { const i = chapterOf(Math.max(0, famT)); famGo(famT - STORY[i].t > 2.5 ? i : i - 1); });
+  $('#famNext').addEventListener('click', () => { const i = chapterOf(Math.max(0, famT)); if (i < STORY.length - 1) famGo(i + 1); else famT = STORY_END; });
+  fPause.addEventListener('click', () => setFamPaused(!famPaused));
+  $('#famReplay').addEventListener('click', () => { setFamPaused(false); famGo(0); });
+  function beginFamily() {
+    if (familyOn) return;
+    if (touring) endTour();
+    if (walking) endWalk();
+    familyOn = true;
+    toggleSplit(false); stopPlay(); hideTip(); setParcels(false); if (PH.v < 3) pickPhase(3, true); ph3.classList.remove('is-open'); planEl.classList.remove('is-phasing');
+    famSaved = currentZone; scene.setZone(null); zones.forEach((b) => b.classList.remove('is-active'));
+    root.classList.add('tour-on'); planEl.classList.add('is-family');
+    famEl.hidden = false; requestAnimationFrame(() => famEl.classList.add('is-on'));
+    if (lenis) lenis.stop();
+    P.az += drag.az; drag.az = 0; drag.el = 0;
+    famStory = scene.story(true);
+    famT = -1.6; famCh = -1; famEnded = false; famDip.v = 0; famEl.classList.remove('is-ended'); fEnd.hidden = true; fEnd.classList.remove('is-on');
+    setFamPaused(false);
+    fPause.focus({ preventScroll: true });
+  }
+  function endFamily() {
+    if (!familyOn) return;
+    familyOn = false;
+    scene.story(false); scene.setNightK(null); famNight = 0;
+    gsap.killTweensOf(famDip); fDip.style.opacity = '0';
+    famEl.classList.remove('is-on'); planEl.classList.remove('is-family'); root.classList.remove('tour-on');
+    fConcept.classList.remove('is-on'); fEnd.classList.remove('is-on');
+    setTimeout(() => { if (!familyOn) { famEl.hidden = true; fEnd.hidden = true; } }, 900);
+    if (lenis) lenis.start();
+    setZone(famSaved);
+    gsap.to(P, { lRoads: 1, lNature: 1, lPlaces: 1, duration: 1.2 });
+    $('#famStart').focus({ preventScroll: true });
+  }
+  const startFamily = () => {
+    if (familyOn) return;
+    const top = planEl.getBoundingClientRect().top;
+    if (Math.abs(top) < 4 && mode === 'plan') return beginFamily();
+    if (lenis) lenis.scrollTo(planEl, { offset: 0, duration: Math.min(2.6, 1.2 + Math.abs(top) / 4000), force: true, onComplete: () => setTimeout(beginFamily, 120) });
+    else { planEl.scrollIntoView(); setTimeout(beginFamily, 200); }
+  };
+  startFamilyFn = startFamily;
+  // for screenshots and checks: jump the story clock (seconds) and hold it there
+  window.hilltopFamily = { seek(t) { famT = t; famEnded = false; setFamPaused(true); }, play() { setFamPaused(false); } };
+  $('#famStart').addEventListener('click', startFamily);
+  $('#famExit').addEventListener('click', endFamily);
+  $('#famClose').addEventListener('click', endFamily);
+  $$('[data-family]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); startFamily(); }));
+  addEventListener('keydown', (e) => {
+    if (!familyOn) return;
+    if (e.key === 'Escape') endFamily();
+    else if (e.key === 'ArrowRight') { e.preventDefault(); $('#famNext').click(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); $('#famPrev').click(); }
+    else if (e.key === ' ' && (e.target === document.body || e.target === fPause)) { e.preventDefault(); setFamPaused(!famPaused); }
+  });
 }
 $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (startTour) startTour(); }));
 
@@ -967,3 +1072,5 @@ wireLeadForm($('#askForm'), {
 });
 // arriving at /#walk drops straight into the Main Street walk
 if (location.hash === '#walk' && startWalkFn) addEventListener('load', () => setTimeout(startWalkFn, 1600));
+// and /#familyday into the family day story
+if (location.hash === '#familyday' && startFamilyFn) addEventListener('load', () => setTimeout(startFamilyFn, 1600));
