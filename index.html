@@ -11,11 +11,13 @@
 <link rel="apple-touch-icon" href="assets/img/logo-sm.png">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:image" content="assets/img/og.jpg">
+<link rel="preload" as="image" href="assets/img/hero-district.webp" imagesrcset="assets/img/hero-district-sm.webp 1200w, assets/img/hero-district.webp 2400w" imagesizes="100vw">
 <meta name="theme-color" content="#eee8dc">
 <link rel="preload" href="assets/fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="polish.css">
+<link rel="stylesheet" href="wow.css">
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -124,7 +126,25 @@
 
       <!-- cinematic opening: a drone flight over the district that dissolves into the live 3D model on scroll -->
       <div class="cine" id="cine" aria-hidden="true">
-        <video class="cine__video" id="cineVideo" muted loop playsinline preload="none" poster="assets/img/aerial.webp"></video>
+        <video class="cine__video" id="cineVideo" muted loop playsinline preload="none" poster="assets/img/hero-district.webp"></video>
+        <!-- the hero still: a live sky over the district, then a scroll-driven dive from the clouds down to the square -->
+        <div class="dive" id="dive" data-sky="golden">
+          <div class="dive__cam" id="diveCam">
+            <div class="dive__drift"><img class="dive__img" src="assets/img/hero-district.webp" srcset="assets/img/hero-district-sm.webp 1200w, assets/img/hero-district.webp 2400w" sizes="100vw" alt="" width="2400" height="1357" fetchpriority="high"></div>
+            <canvas class="dive__lights" id="diveLights"></canvas>
+          </div>
+          <div class="dive__tint"></div>
+          <canvas class="dive__stars" id="diveStars"></canvas>
+          <i class="dive__shoot"></i>
+          <canvas class="dive__cloud dive__cloud--l" id="cloudL"></canvas>
+          <canvas class="dive__cloud dive__cloud--r" id="cloudR"></canvas>
+          <canvas class="dive__cloud dive__cloud--t" id="cloudT"></canvas>
+          <div class="dive__layers">
+            <p class="dive__layer"><span>1,500 feet</span>A hill above <em>the Inland Empire.</em></p>
+            <p class="dive__layer"><span>500 feet</span>A creek <em>through the blocks.</em></p>
+            <p class="dive__layer"><span>Street level</span>A town square, <em>full of life.</em></p>
+          </div>
+        </div>
         <div class="cine__shade"></div>
         <div class="cine__bars"><i></i><i></i></div>
       </div>
@@ -147,7 +167,11 @@
         <div class="hero__meta" aria-hidden="true">
           <span>33.65° N</span><span>117.18° W</span><span>Preferred master plan in 3D</span><span>In design · not approved</span>
         </div>
-        <div class="hero__cue" aria-hidden="true"><i></i><span>Scroll to enter the model</span></div>
+        <div class="hero__cue" aria-hidden="true"><i></i><span>Scroll to fly in</span></div>
+        <button class="skychip" id="skyChip" type="button" hidden aria-label="Live sky over Menifee. Click to preview other times of day.">
+          <span class="skychip__orb" aria-hidden="true"></span>
+          <span class="skychip__text"><b id="skyLabel">Live from Menifee</b><span id="skyTime"></span></span>
+        </button>
       </div>
 
       <article class="chapter" data-chapter="1">
@@ -180,6 +204,42 @@
 
       <div class="journey__progress" aria-hidden="true"><i id="journeyBar"></i></div>
     </div>
+  </section>
+
+
+  <!-- ============ STATS BAND ============ -->
+  <section class="band" id="numbers" aria-label="Hilltop District in numbers">
+    <div class="wrap">
+      <p class="band__line" data-gold>One hill. One creek. One town square, and twenty-one walkable blocks between them.</p>
+      <ul class="band__stats">
+        <li class="band__stat"><svg class="band__icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 38 L17 18 L25 28 L31 21 L44 38 Z"/><path d="M4 42 H44"/><circle cx="35" cy="11" r="4"/></svg><b class="odo" data-odo="106">106</b><span>Acres</span></li>
+        <li class="band__stat"><svg class="band__icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="15" height="15"/><rect x="27" y="6" width="15" height="15"/><rect x="6" y="27" width="15" height="15"/><rect x="27" y="27" width="15" height="15"/></svg><b class="odo" data-odo="21">21</b><span>Walkable blocks</span></li>
+        <li class="band__stat"><svg class="band__icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 L24 8 L42 22"/><path d="M11 18 V41 H37 V18"/><path d="M20 41 V29 H28 V41"/></svg><b class="odo" data-odo="2526" data-sep>2,526</b><span>Homes planned</span></li>
+        <li class="band__stat"><svg class="band__icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42 V18 L16 12 V42"/><path d="M16 42 V8 H30 V42"/><path d="M30 42 V20 H42 V42"/><path d="M3 42 H45"/><path d="M20 14 H26 M20 20 H26 M20 26 H26"/></svg><b class="odo" data-odo="1.02" data-prefix="≈" data-suffix="M">≈1.02M</b><span>Sq ft of shops, offices, hotel and civic</span></li>
+        <li class="band__stat"><svg class="band__icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40 H16 V32 H26 V22 H36 V12 H44"/><circle cx="16" cy="32" r="2"/><circle cx="26" cy="22" r="2"/><circle cx="36" cy="12" r="2"/></svg><b class="odo" data-odo="3">3</b><span>Phases, each one complete</span></li>
+        <li class="band__stat"><svg class="band__icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 13 V24 L32 29"/><path d="M24 3 V6 M24 42 V45"/></svg><b class="odo" data-odo="15" data-prefix="≈">≈15</b><span>Minutes to Temecula on I-215</span></li>
+      </ul>
+      <p class="band__note">Preferred master plan figures. In design, not approved.</p>
+    </div>
+  </section>
+
+  <!-- ============ LIFE AT HILLTOP REEL ============ -->
+  <section class="reel" id="life" aria-label="Life at Hilltop">
+    <div class="wrap reel__head">
+      <p class="eyebrow eyebrow--light"><span>Life at Hilltop</span><span>Hover to play</span></p>
+      <h2 class="reel__title" data-gold>Six ordinary days, <em>at Hilltop.</em></h2>
+    </div>
+    <div class="reel__viewport">
+      <ul class="reel__track" id="reelTrack">
+        <li class="reel__tile" data-xp-index="1"><img src="assets/img/exp-mainst-sm.webp" alt="" loading="lazy" width="1200" height="679"><video muted loop playsinline preload="none" data-src="assets/video/exp-mainst.mp4"></video><span class="reel__cap"><b>Main Street</b>Coffee, shops and homes above</span></li>
+        <li class="reel__tile" data-xp-index="2"><img src="assets/img/exp-square-sm.webp" alt="" loading="lazy" width="1200" height="679"><video muted loop playsinline preload="none" data-src="assets/video/exp-square.mp4"></video><span class="reel__cap"><b>The town square</b>Fountains, lawn and long afternoons</span></li>
+        <li class="reel__tile" data-xp-index="3"><img src="assets/img/exp-brewery-sm.webp" alt="" loading="lazy" width="1200" height="679"><video muted loop playsinline preload="none" data-src="assets/video/exp-brewery.mp4"></video><span class="reel__cap"><b>Dining and social</b>Patios, firepits and friends</span></li>
+        <li class="reel__tile" data-xp-index="4"><img src="assets/img/exp-grocery-sm.webp" alt="" loading="lazy" width="1200" height="679"><video muted loop playsinline preload="none" data-src="assets/video/exp-grocery.mp4"></video><span class="reel__cap"><b>The market</b>Fresh produce, steps from home</span></li>
+        <li class="reel__tile" data-xp-index="5"><img src="assets/img/exp-festival-sm.webp" alt="" loading="lazy" width="1200" height="679"><video muted loop playsinline preload="none" data-src="assets/video/exp-festival.mp4"></video><span class="reel__cap"><b>Festival night</b>Music on the square</span></li>
+        <li class="reel__tile" data-xp-index="0"><img src="assets/img/exp-aerial-sm.webp" alt="" loading="lazy" width="1200" height="679"><video muted loop playsinline preload="none" data-src="assets/video/exp-aerial.mp4"></video><span class="reel__cap"><b>From above</b>The whole district at golden hour</span></li>
+      </ul>
+    </div>
+    <div class="wrap reel__foot"><span class="tag tag--light">Conceptual illustrations</span><a class="reel__more" href="#experience">Experience Hilltop <span aria-hidden="true">&rarr;</span></a></div>
   </section>
 
   <!-- ============ MENIFEE ============ -->
@@ -238,7 +298,7 @@
       </figure>
       <div class="vision__copy">
         <p class="eyebrow" data-reveal><span>The vision</span></p>
-        <h2 class="display display--sm" data-split>More than real estate. A community cornerstone.</h2>
+        <h2 class="display display--sm" data-split data-gold>More than real estate. A community cornerstone.</h2>
         <p data-reveal>Hilltop District was designed from the ground up to be the place Menifee has always needed and never had: a destination where residents shop, dine, work, live and connect, all within walking distance of each other.</p>
         <p data-reveal>It is not a strip mall and it is not speculative infill. It is one cohesive plan, built in phases that each stand on their own and add value to the next.</p>
         <blockquote class="quote" data-reveal>
@@ -265,7 +325,7 @@
   <section class="xp" id="experience">
     <div class="wrap xp__head">
       <p class="eyebrow eyebrow--light" data-reveal><span>Experience Hilltop District</span></p>
-      <h2 class="display display--light" data-split>A Glimpse into the Future</h2>
+      <h2 class="display display--light" data-split data-gold>A Glimpse into the Future</h2>
       <p class="xp__lede" data-reveal>More than a destination. A place to live, work, shop, dine, celebrate and belong.</p>
     </div>
 
@@ -308,7 +368,7 @@
     </div>
 
     <div class="wrap xp__cta" data-reveal>
-      <p class="xp__ctaline">Discover the possibilities. <em>Experience the vision.</em></p>
+      <p class="xp__ctaline" data-gold>Discover the possibilities. <em>Experience the vision.</em></p>
       <div class="xp__ctabtns">
         <a class="btn xp__btn xp__btn--light" href="#plan">Explore Interactive 3D Master Plan</a>
         <a class="btn xp__btn xp__btn--line" href="#invest">Contact Us</a>
@@ -344,7 +404,7 @@
     <div class="wrap square__grid">
       <div>
         <p class="eyebrow" data-reveal><span>The town square</span><span>The heart of the district</span></p>
-        <h2 class="display display--sm" data-split>Where Menifee comes together.</h2>
+        <h2 class="display display--sm" data-split data-gold>Where Menifee comes together.</h2>
       </div>
       <div class="square__copy">
         <p data-reveal>Every town needs one place where everyone ends up. At Hilltop it is the square: a lawn and plaza with a permanent stage, built for festivals, concerts, holiday celebrations and weekend markets.</p>
@@ -363,7 +423,7 @@
   <section class="creeks" id="creeks">
     <div class="wrap creeks__head">
       <p class="eyebrow eyebrow--light" data-reveal><span>The creeks</span><span>Water and dry, one green spine</span></p>
-      <h2 class="display display--light" data-split>A creek runs through it.</h2>
+      <h2 class="display display--light" data-split data-gold>A creek runs through it.</h2>
       <p class="creeks__lede" data-reveal>Two kinds of creek thread through Hilltop. An active water creek of stepped pools, small falls and footbridges runs past restaurant terraces at the heart of the district. A dry creek, a bioswale of river rock and native planting, carries and cleans stormwater on its way through the neighborhoods. Together they form a continuous greenbelt for walking and cycling.</p>
     </div>
 
@@ -900,5 +960,6 @@
 <a class="dock" href="#invest">Request the investment deck</a>
 
 <script src="dist/app.js" defer></script>
+<div class="glow" id="glow" aria-hidden="true"></div>
 </body>
 </html>
