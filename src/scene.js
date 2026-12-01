@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { PLAN } from './plan-data.js';
 import { TODAY, PLANTEX } from './tex.js';
 import { createStreet } from './street.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const PAPER = new THREE.Color('#eee8dc');
 const FT = 250 / 72 / 100;                 // plan points -> world units
@@ -327,12 +328,27 @@ export function createScene(canvas, labelLayer) {
   crowd.castShadow = true; square.add(crowd);
   function o3t(mesh, i, x, y, z) { const o = new THREE.Object3D(); o.position.set(x, y, z); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }
 
-  /* freeway traffic on the 215 */
-  const CARS = mobile ? 20 : 34;
-  const cars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.085, 0.055, 0.2),
-    new THREE.MeshStandardMaterial({ color: 0x8d8778, roughness: 1 }), CARS);
+  /* freeway traffic on the 215: little cars and trucks with a body, glass cabin and wheels */
+  const CARS = mobile ? 26 : 48;
+  const carGeo = (() => {
+    const part = (g, x, y, z, shade) => { g.translate(x, y, z); const n = g.getAttribute('position').count, col = new Float32Array(n * 3).fill(shade); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; };
+    const body = part(new THREE.BoxGeometry(0.086, 0.028, 0.2), 0, 0.024, 0, 1);
+    const cabin = new THREE.BoxGeometry(0.074, 0.026, 0.1);
+    { const p = cabin.getAttribute('position'); for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setX(i, p.getX(i) * 0.86); p.setZ(i, p.getZ(i) * 0.78); } }
+    part(cabin, 0, 0.051, -0.012, 0.16);
+    const roof = part(new THREE.BoxGeometry(0.062, 0.004, 0.07), 0, 0.065, -0.014, 1);
+    const wheels = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => { const w = new THREE.CylinderGeometry(0.016, 0.016, 0.012, 8); w.rotateZ(Math.PI / 2); return part(w, sx * 0.041, 0.016, sz * 0.064, 0.06); });
+    return mergeGeometries([body, cabin, roof, ...wheels].map((g) => g.toNonIndexed()));
+  })();
+  const cars = new THREE.InstancedMesh(carGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.35 }), CARS);
+  const CAR_PAINT = [0xf2f2ef, 0xf2f2ef, 0x1d1e22, 0x1d1e22, 0xa9adb3, 0xa9adb3, 0x6d7178, 0x8e1f1f, 0x23406b, 0x4a5a4a, 0xc9b79a];
   const zA = wz(SHEET.y0) + 3, zB = wz(SHEET.y1) - 3, span = zB - zA;
-  const carData = Array.from({ length: CARS }, (_, i) => { const r = rng(900 + i); return { dir: i % 2 ? 1 : -1, off: r() * span, v: 2.0 + r() * 1.1, lane: (r() < 0.5 ? 0.07 : -0.07) }; });
+  const carData = Array.from({ length: CARS }, (_, i) => {
+    const r = rng(900 + i), truck = r() < 0.16;
+    cars.setColorAt(i, new THREE.Color(truck ? 0xe9e6df : CAR_PAINT[Math.floor(r() * CAR_PAINT.length)]));
+    return { dir: i % 2 ? 1 : -1, off: r() * span, v: (truck ? 1.6 : 2.0) + r() * 1.1, lane: [-0.09, -0.03, 0.03, 0.09][Math.floor(r() * 4)], truck };
+  });
+  cars.castShadow = true;
   scene.add(cars);
 
   /* night: string lights, street lights, lit creek paths, headlights (additive glow sprites) */
@@ -440,7 +456,9 @@ export function createScene(canvas, labelLayer) {
   const sqLight = new THREE.PointLight(0xffb066, 0, 3.2, 2); sqLight.position.set(0, 0.45, 0); square.add(sqLight);
 
   /* freeway headlights and tail lights */
-  const carGlow = glowPoints(Array.from({ length: CARS * 2 }, (_, i) => ({ x: 0, y: 0, z: 0, c: i % 2 ? '#ff3b2a' : '#fff1d2', s: i % 2 ? 0.07 : 0.1 })));
+  // per car: two headlights, two tail lights and a soft beam on the road ahead
+  const CAR_L = [{ c: '#fff6e2', s: 0.085 }, { c: '#fff6e2', s: 0.085 }, { c: '#ff2a1a', s: 0.07 }, { c: '#ff2a1a', s: 0.07 }, { c: '#9a8058', s: 0.3 }];
+  const carGlow = glowPoints(Array.from({ length: CARS * 5 }, (_, i) => ({ x: 0, y: 0, z: 0, ...CAR_L[i % 5] })));
   scene.add(carGlow);
   const carPos = carGlow.geometry.getAttribute('position');
 
@@ -618,12 +636,18 @@ export function createScene(canvas, labelLayer) {
       crowd.instanceMatrix.needsUpdate = true;
     }
     for (let i = 0; i < CARS; i++) {
-      const c = carData[i];
+      const c = carData[i], len = c.truck ? 2.1 : 1;
       const z = zA + ((c.off + time * c.v * c.dir + span * 40) % span);
       const x = FWY + c.dir * 0.2 + c.lane;
-      o3.position.set(x, H(x, z) + 0.05, z); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1);
+      const y0 = H(x, z) + 0.004;
+      o3.position.set(x, y0, z); o3.rotation.set(0, c.dir > 0 ? 0 : Math.PI, 0); o3.scale.set(1, c.truck ? 1.5 : 1, len);
       o3.updateMatrix(); cars.setMatrixAt(i, o3.matrix);
-      if (n > 0.002) { const y = H(x, z) + 0.06; carPos.setXYZ(i * 2, x, y, z + c.dir * 0.11); carPos.setXYZ(i * 2 + 1, x, y, z - c.dir * 0.11); }
+      if (n > 0.002) {
+        const y = y0 + 0.028, f = c.dir * 0.101 * len, k = i * 5;
+        carPos.setXYZ(k, x - 0.028, y, z + f); carPos.setXYZ(k + 1, x + 0.028, y, z + f);
+        carPos.setXYZ(k + 2, x - 0.03, y, z - f); carPos.setXYZ(k + 3, x + 0.03, y, z - f);
+        carPos.setXYZ(k + 4, x, y0 + 0.004, z + f + c.dir * 0.17);
+      }
     }
     if (n > 0.002) carPos.needsUpdate = true;
     cars.instanceMatrix.needsUpdate = true;

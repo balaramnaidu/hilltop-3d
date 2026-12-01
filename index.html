@@ -10,7 +10,13 @@
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/logo-sm.png">
 <meta name="format-detection" content="telephone=no">
-<meta property="og:image" content="assets/img/og.jpg">
+<meta property="og:image" content="https://hilltop-3d.pages.dev/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hilltop-3d.pages.dev/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hilltop-3d.pages.dev/assets/img/og.jpg">
 <link rel="preload" as="image" href="assets/img/hero-district.webp" imagesrcset="assets/img/hero-district-sm.webp 1200w, assets/img/hero-district.webp 2400w" imagesizes="100vw">
 <meta name="theme-color" content="#eee8dc">
 <link rel="preload" href="assets/fonts/libre-caslon-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -133,7 +139,7 @@
             <div class="dive__drift"><img class="dive__img" src="assets/img/hero-district.webp" srcset="assets/img/hero-district-sm.webp 1200w, assets/img/hero-district.webp 2400w" sizes="100vw" alt="" width="2400" height="1357" fetchpriority="high"></div>
             <canvas class="dive__lights" id="diveLights"></canvas>
           </div>
-          <div class="dive__tint"></div>
+          <div class="dive__tint" data-t="dawn"></div><div class="dive__tint" data-t="day"></div><div class="dive__tint" data-t="golden"></div><div class="dive__tint" data-t="dusk"></div><div class="dive__tint" data-t="night"></div>
           <canvas class="dive__stars" id="diveStars"></canvas>
           <i class="dive__shoot"></i>
           <canvas class="dive__cloud dive__cloud--l" id="cloudL"></canvas>
@@ -168,7 +174,7 @@
           <span>33.65° N</span><span>117.18° W</span><span>Preferred master plan in 3D</span><span>In design · not approved</span>
         </div>
         <div class="hero__cue" aria-hidden="true"><i></i><span>Scroll to fly in</span></div>
-        <button class="skychip" id="skyChip" type="button" hidden aria-label="Live sky over Menifee. Click to preview other times of day.">
+        <button class="skychip" id="skyChip" type="button" hidden aria-label="Sky over Menifee. Click to switch between the time-lapse and the live sky.">
           <span class="skychip__orb" aria-hidden="true"></span>
           <span class="skychip__text"><b id="skyLabel">Live from Menifee</b><span id="skyTime"></span></span>
         </button>
@@ -323,9 +329,11 @@
   <!-- Each [data-xp] item can take a cinematic video later: set data-video="assets/video/<name>.mp4".
        The video option only appears once the file actually loads. -->
   <section class="xp" id="experience">
-    <div class="wrap xp__head">
-      <p class="eyebrow eyebrow--light" data-reveal><span>Experience Hilltop District</span></p>
-      <h2 class="display display--light" data-split data-gold>A Glimpse into the Future</h2>
+    <div class="wrap xp__head headrow">
+      <div>
+        <p class="eyebrow eyebrow--light" data-reveal><span>Experience Hilltop District</span></p>
+        <h2 class="display display--light" data-split data-gold>A Glimpse into the Future</h2>
+      </div>
       <p class="xp__lede" data-reveal>More than a destination. A place to live, work, shop, dine, celebrate and belong.</p>
     </div>
 
@@ -422,9 +430,15 @@
   <!-- ============ CREEKS ============ -->
   <section class="creeks" id="creeks">
     <div class="wrap creeks__head">
+      <div class="creeks__intro">
       <p class="eyebrow eyebrow--light" data-reveal><span>The creeks</span><span>Water and dry, one green spine</span></p>
       <h2 class="display display--light" data-split data-gold>A creek runs through it.</h2>
       <p class="creeks__lede" data-reveal>Two kinds of creek thread through Hilltop. An active water creek of stepped pools, small falls and footbridges runs past restaurant terraces at the heart of the district. A dry creek, a bioswale of river rock and native planting, carries and cleans stormwater on its way through the neighborhoods. Together they form a continuous greenbelt for walking and cycling.</p>
+      </div>
+      <figure class="creeks__side" data-reveal>
+        <img src="assets/img/creek-hero.webp" alt="A natural creek with small falls and an arched footbridge, a walking path and restaurant terraces at golden hour" width="1200" height="1500" loading="lazy">
+        <figcaption class="tag tag--light">Conceptual illustration</figcaption>
+      </figure>
     </div>
 
     <figure class="creeks__hero" id="creeksHero">
@@ -516,7 +530,10 @@
   <section class="sec location" id="location">
     <div class="wrap">
       <p class="eyebrow" data-reveal><span>Location</span><span>Southwest Riverside County</span></p>
-      <h2 class="display" data-split>At the intersection of everything.</h2>
+      <div class="headrow">
+        <h2 class="display" data-split>At the intersection of everything.</h2>
+        <p class="headrow__lede" data-reveal>The site sits beside the Garbani Road interchange on Interstate 215 and straddles Haun Road. More than 100,000 vehicles pass within sight of it every day.</p>
+      </div>
       <div class="location__grid">
         <div class="map" data-reveal>
           <svg viewBox="0 0 600 640" role="img" aria-label="Schematic map of drive times from Hilltop District">
@@ -555,7 +572,6 @@
           <p class="map__note">Schematic, not to scale. Drive times are approximate.</p>
         </div>
         <div class="location__copy">
-          <p data-reveal>The site sits beside the Garbani Road interchange on Interstate 215 and straddles Haun Road. More than 100,000 vehicles pass within sight of it every day.</p>
           <ul class="callouts">
             <li data-reveal><h3>Interstate 215</h3><p>Direct frontage and freeway visibility along the full eastern edge.</p></li>
             <li data-reveal><h3>Garbani Road</h3><p>A planned interchange at the district's front door.</p></li>
@@ -748,7 +764,7 @@
       <div class="compass" id="compass"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M20 6 L24 22 L20 19 L16 22 Z"/></svg><span>N</span></div>
       <span class="plan__drag">Drag to rotate · hover a building</span>
     </div>
-    <p class="plan__note">Not an approved plan. The project is in design and planning; footprints and uses follow the preferred master plan, building heights and phasing are illustrative, and everything is subject to change and to City of Menifee approval.</p>
+    <p class="plan__note" tabindex="0"><b>Not an approved plan</b> <span>&middot; hover for details</span><em>The project is in design and planning; footprints and uses follow the preferred master plan, building heights and phasing are illustrative, and everything is subject to change and to City of Menifee approval.</em></p>
     <img class="plan__fallback" src="assets/img/aerial.webp" alt="Aerial concept view of the district" loading="lazy">
   </section>
 
@@ -756,20 +772,24 @@
   <section class="sec builds" id="buildings">
     <div class="wrap builds__grid">
       <div class="builds__copy">
-        <p class="eyebrow" data-reveal><span>Buildings</span><span>Character studies in 3D</span></p>
+        <p class="eyebrow" data-reveal><span>Buildings</span><span>Blocks and landscape</span></p>
         <h2 class="display display--sm" data-split>What gets built on those blocks.</h2>
-        <div class="btabs" role="tablist" aria-label="Building types">
-          <button class="btab is-active" role="tab" aria-selected="true" data-model="apartment"><i style="background:#ecd9a2"></i><b>Apartments over shops</b><p>Four and five stories of homes above an active ground floor, wrapped around mid-block parking.</p></button>
-          <button class="btab" role="tab" aria-selected="false" data-model="retail"><i style="background:#e8b3a4"></i><b>Retail and dining</b><p>Tall single-story shops and restaurants with terraces, along Haun Road and Garbani Road.</p></button>
-          <button class="btab" role="tab" aria-selected="false" data-model="hotel"><i style="background:#d6a5c8"></i><b>Hotel</b><p>A courtyard hotel with a tower and rooftop terrace, visible from the freeway.</p></button>
-          <button class="btab" role="tab" aria-selected="false" data-model="civic"><i style="background:#96648f"></i><b>Civic and town square</b><p>A community hall with a deep arcade facing the central green.</p></button>
+        <div class="btabs" role="tablist" aria-label="Block types">
+          <button class="btab is-active" role="tab" aria-selected="true" data-shot="0"><i style="background:#ecd9a2"></i><b>Homes around courtyards</b><p>Four and five stories of apartments wrapped around landscaped courtyards, with townhomes and gardens along the quieter streets.</p></button>
+          <button class="btab" role="tab" aria-selected="false" data-shot="1"><i style="background:#e8b3a4"></i><b>Main Street shops and dining</b><p>Arcades, balconies and cafe tables along wide, shaded sidewalks on Haun Road and Garbani Road.</p></button>
+          <button class="btab" role="tab" aria-selected="false" data-shot="2"><i style="background:#d6a5c8"></i><b>Hotel</b><p>A courtyard hotel with a tower and rooftop terrace at the freeway gateway.</p></button>
+          <button class="btab" role="tab" aria-selected="false" data-shot="3"><i style="background:#96648f"></i><b>Town square</b><p>A lawn, a stage and a plaza under string lights, ringed by restaurants and the community hall.</p></button>
+          <button class="btab" role="tab" aria-selected="false" data-shot="4"><i style="background:#c9d58f"></i><b>Parks and landscape</b><p>The hillside park, native gardens and shaded trails with views over the district and the hills.</p></button>
         </div>
       </div>
-      <div class="builds__stage">
-        <canvas id="showcase" aria-label="Rotating 3D building model"></canvas>
-        <span class="tag builds__hint">Drag to turn</span>
-        <span class="tag builds__note">Study models of architectural character. Not final designs.</span>
-      </div>
+      <figure class="builds__stage builds__show" id="buildShow">
+        <img class="is-on" src="assets/img/block-residential.webp" alt="Apartment buildings with tile roofs around a landscaped courtyard with a pool, and townhomes with gardens" width="1600" height="1062" loading="lazy">
+        <img src="assets/img/block-mainstreet.webp" alt="A Main Street block of shops and cafes with arcades, balconies and planted sidewalks" width="1600" height="1062" loading="lazy">
+        <img src="assets/img/hotel.webp" alt="A courtyard hotel with a tower and rooftop terrace beside the freeway" width="2200" height="1244" loading="lazy">
+        <img src="assets/img/block-townsquare.webp" alt="The town square at dusk with a lawn, a lit stage, string lights and restaurants" width="1600" height="1062" loading="lazy">
+        <img src="assets/img/block-hillside-park.webp" alt="The hillside park with native gardens, trails and a pergola overlooking the district" width="1600" height="1062" loading="lazy">
+        <figcaption class="tag builds__note">Conceptual illustrations. Not final designs.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -839,8 +859,10 @@
   <section class="sec corner" id="corner">
     <div class="wrap">
       <p class="eyebrow" data-reveal><span>Investor and leasing corner</span><span>Partner with Hilltop</span></p>
-      <h2 class="display" data-split>Build it with us.</h2>
-      <p class="corner__lede" data-reveal>Investors, retailers, restaurateurs and future neighbors: here is everything we can share today, and a direct line to the team.</p>
+      <div class="headrow">
+        <h2 class="display" data-split>Build it with us.</h2>
+        <p class="corner__lede headrow__lede" data-reveal>Investors, retailers, restaurateurs and future neighbors: here is everything we can share today, and a direct line to the team.</p>
+      </div>
       <div class="corner__cards">
         <a class="ccard ccard--brochure" href="assets/docs/hilltop-district-brochure.pdf" download data-reveal>
           <span class="ccard__img"><img src="assets/docs/brochure-cover.webp" alt="Cover of the Hilltop District brochure" width="880" height="680" loading="lazy"></span>

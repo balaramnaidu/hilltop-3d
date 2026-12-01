@@ -1117,3 +1117,103 @@ html.tour-on .dock { transform: translateY(140%) !important; }
   .events__menu { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(86px + env(safe-area-inset-bottom)); width: auto; z-index: 60; max-height: calc(100vh - 140px); overflow: auto; }
   .eventsbtn b { display: none; }
 }
+
+/* ============ Dec 2026 layout fixes ============ */
+/* master plan: everything starts clear of the nav bar */
+.plan { --plantop: 118px; }
+@media (min-width: 901px) {
+  .plan__ui, .plan__tools, .plan__ctrl { top: var(--plantop); }
+  .plan__ui { bottom: 40px; }
+}
+@media (max-height: 800px) and (min-width: 901px) {
+  .plan__head .display { font-size: clamp(34px, 3.6vw, 48px); margin-top: 8px; }
+  .zone { padding: 5px 0; }
+  .zone p { font-size: 13px; }
+}
+/* phasing timeline: small, in the left column under the heading */
+.ph3.ph3--side { position: relative; right: auto; bottom: auto; top: auto; width: 100%; margin-top: 18px; z-index: auto; }
+.ph3--side .ph3__bar { padding: 7px 12px 5px 7px; gap: 8px; }
+.ph3--side .ph3__play { width: 32px; height: 32px; }
+.ph3--side .ph3__play svg { width: 13px; height: 13px; }
+.ph3--side .ph3__track button { font-size: 11.5px; padding-top: 19px; }
+.ph3--side .ph3__track button::before { width: 10px; height: 10px; margin-left: -5px; top: 3px; }
+.ph3--side .ph3__rail { top: 7px; }
+.ph3--side .ph3__track button span { font-size: 8.5px; letter-spacing: .03em; }
+.ph3--side .ph3__card { display: none; }
+.plan__ui .ph3__card--side { margin-top: 18px; }
+/* the disclaimer folds to one line so it never sits on the freeway; full text on hover or focus */
+.plan__note { cursor: help; max-width: 46ch; padding: 6px 10px; border-radius: 4px; transition: background .3s ease, color 1.2s ease; }
+.plan__note b { font-weight: 500; }
+.plan__note em { display: none; font-style: normal; }
+.plan__note:hover, .plan__note:focus { background: rgba(238, 232, 220, .94); outline: none; }
+.plan__note:hover span, .plan__note:focus span { display: none; }
+.plan__note:hover em, .plan__note:focus em { display: block; margin-top: 4px; }
+.plan.is-night .plan__note:hover, .plan.is-night .plan__note:focus { background: rgba(14, 20, 36, .9); }
+.no-gl .plan__note em { display: inline; }
+.no-gl .plan__note span { display: none; }
+/* buildings: pictures of the blocks instead of rotating models */
+.builds__show { margin: 0; aspect-ratio: 3 / 2; min-height: 0; border-radius: 4px; overflow: hidden; background: #d9d0bf; box-shadow: 0 30px 70px rgba(20, 16, 8, .18); }
+.builds__show img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.05); transition: opacity 1s var(--ease), transform 7s ease-out; }
+.builds__show img.is-on { opacity: 1; transform: scale(1); }
+.builds__show .builds__note { right: 12px; bottom: 10px; padding: 4px 8px; border-radius: 3px; background: rgba(20, 20, 16, .45); color: #f4efe6; }
+.no-gl .builds__stage.builds__show { display: block; }
+/* section heads: headline left, short lede right, so the top of a section is never half empty */
+.sec { padding: clamp(72px, 9vw, 130px) 0; }
+.headrow { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 80px); align-items: end; }
+.headrow > .display, .headrow > div > .display { margin-bottom: 0; }
+.headrow__lede { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.55; color: var(--ink-2); max-width: 44ch; padding-bottom: 6px; }
+.location__grid { margin-top: clamp(36px, 4vw, 64px); }
+.corner .headrow__lede { margin-top: 0; }
+/* experience: headline on one line, the panorama fills the rest of the screen */
+.xp { padding-top: clamp(72px, 8vw, 120px); }
+.xp__head.headrow { grid-template-columns: auto minmax(0, 1fr); }
+.xp__head .display { max-width: none; white-space: nowrap; font-size: clamp(40px, 5vw, 84px); }
+.xp__head .xp__lede { margin-top: 0; padding-bottom: 8px; justify-self: end; max-width: 34ch; font-size: clamp(17px, 1.4vw, 23px); }
+.xp__pano { margin-top: clamp(28px, 3vw, 44px); }
+@media (min-width: 901px) {
+  .xp__pano .xp__open { aspect-ratio: auto; height: max(420px, calc(100svh - 330px)); }
+}
+/* creeks: heading and lede on the left, the new picture on the right */
+.creeks { padding-top: clamp(72px, 8vw, 120px); }
+.creeks__head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 90px); align-items: center; }
+.creeks__side { position: relative; margin: 0; aspect-ratio: 4 / 5; max-height: calc(100svh - 170px); justify-self: end; width: 100%; border-radius: 4px; overflow: hidden; box-shadow: 0 40px 90px rgba(0, 0, 0, .45); background: #2a2a22; }
+.creeks__side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.creeks__side figcaption { position: absolute; left: 14px; bottom: 12px; }
+@media (max-width: 900px) {
+  .headrow, .xp__head.headrow, .creeks__head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .xp__head .display { white-space: normal; }
+  .xp__head .xp__lede { justify-self: start; }
+  .creeks__side { aspect-ratio: 4 / 3; max-height: none; }
+}
+.vision__grid { align-items: start; }
+.creeks__head { align-items: start; }
+@media (max-width: 900px) { .plan__ui { top: 92px; } .plan__head .eyebrow { font-size: 9.5px; } }
+
+/* hero: the small lines stay readable over the bright daylight sky */
+.has-cine .hero__kicker, .has-cine .hero__eyebrow, .has-cine .hero > .hero__meta, .hero__cue { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 2px 14px rgba(0, 0, 0, .55); }
+.has-cine .hero__kicker { color: #f6dfa8; font-weight: 500; }
+.has-cine .hero__eyebrow, .has-cine .hero > .hero__meta { color: rgba(250, 246, 238, .94); }
+.has-cine .hero__lede { text-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 2px 18px rgba(0, 0, 0, .5); }
+
+/* phones: master plan buttons in two tidy rows under the heading, off the model */
+@media (max-width: 900px) {
+  .plan__ctrl { left: var(--gut); right: var(--gut); top: 176px; justify-content: flex-start; gap: 6px; }
+  .plan__ctrl > * { flex: none; }
+  .plan__ctrl .daynight, .plan__ctrl .thennow, .plan__ctrl .parcelsbtn, .plan__ctrl .tourbtn, .plan__ctrl .walkbtn, .plan__ctrl .eventsbtn { height: 34px; font-size: 12px; }
+  .plan__ctrl .daynight__opt { padding: 0 9px; }
+  .plan__ctrl .thennow, .plan__ctrl .parcelsbtn, .plan__ctrl .walkbtn, .plan__ctrl .eventsbtn { padding: 0 11px 0 9px; gap: 6px; }
+  .plan__ctrl .tourbtn { padding: 0 12px 0 4px; }
+  .plan__ctrl .tourbtn .btn__play { width: 24px; height: 24px; }
+  .plan__ctrl svg { width: 13px; height: 13px; }
+  .plan__ctrl .walkbtn__more { display: none; }
+  .plan__tools { top: 92px; }
+  .plan__head .display { font-size: 28px; max-width: 11ch; }
+  .ph3__bar { padding: 6px 10px 4px 6px; }
+  .ph3__play { width: 30px; height: 30px; }
+  .ph3__track button { font-size: 11px; padding-top: 18px; }
+  .ph3__track button span { display: none; }
+  .zone.is-active p { width: 60vw; font-size: 13px; }
+  .zones { padding-bottom: 20px; }
+}
+.has-cine .hero__kicker { justify-self: start; width: max-content; max-width: 100%; padding: 7px 14px 7px 12px; border-radius: 999px; background: rgba(12, 14, 12, .38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@media (max-width: 900px) { .plan__ctrl { top: 188px; } }

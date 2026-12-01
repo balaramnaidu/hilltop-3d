@@ -127,20 +127,26 @@ function liveSky(reduced) {
   const diveEl = $('#dive'), chip = $('#skyChip');
   const forced = new URLSearchParams(location.search).get('sky');
   const fmt = new Intl.DateTimeFormat('en-US', { timeZone: MENIFEE.tz, hour: 'numeric', minute: '2-digit' });
-  let manual = ORDER.includes(forced) ? forced : null;
+  // manual: a mood forced from the URL; otherwise the hero plays a time-lapse (sunrise, day,
+  // golden hour, dusk, night) until the visitor clicks the chip for the live Menifee sky
+  const manual = ORDER.includes(forced) ? forced : null;
+  let lapse = !manual && !reduced && !!diveEl, lapseAt = 0;
   const stars = $('#diveStars'), lights = $('#diveLights');
   let mood = null;
 
   const apply = () => {
     const now = new Date();
-    const m = manual || moodFor(now);
+    const m = manual || (lapse ? ORDER[lapseAt] : moodFor(now));
     const timeTxt = fmt.format(now);
     if (chip) {
-      $('#skyLabel', chip).textContent = manual ? MOODS[m].label.replace(' in Menifee', '') + ' · preview' : 'Live · ' + MOODS[m].label;
-      $('#skyTime', chip).textContent = manual ? 'Click to keep exploring' : `${timeTxt} local time`;
+      const name = MOODS[m].label.replace(' in Menifee', '').replace(' over Menifee', '');
+      $('#skyLabel', chip).textContent = manual ? name + ' · preview' : lapse ? 'Time-lapse · ' + name : 'Live · ' + MOODS[m].label;
+      $('#skyTime', chip).textContent = manual ? 'Fixed by the page link' : lapse ? 'Click for the live Menifee sky' : `${timeTxt} local time · click for time-lapse`;
       chip.dataset.orb = MOODS[m].orb;
       chip.dataset.sky = m;
+      chip.classList.toggle('is-lapse', lapse);
     }
+    if (diveEl) diveEl.classList.toggle('is-lapse', lapse);
     if (m === mood) return;
     mood = m;
     if (diveEl) diveEl.dataset.sky = m;
@@ -148,14 +154,15 @@ function liveSky(reduced) {
     if (m === 'night' || m === 'dusk') { paintStars(stars, m === 'night' ? 1 : 0.45); paintLights(lights); }
   };
   apply();
-  setInterval(apply, 60000);
+  setInterval(() => { if (!lapse) apply(); }, 60000);
+  // advance the time-lapse only while the hero is on screen and the tab is visible
+  setInterval(() => {
+    if (!lapse || document.hidden || scrollY > innerHeight * 1.2) return;
+    lapseAt = (lapseAt + 1) % ORDER.length; apply();
+  }, 5200);
   if (chip && diveEl) {
     chip.hidden = false;
-    chip.addEventListener('click', () => {
-      const cur = manual || mood;
-      manual = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
-      apply();
-    });
+    chip.addEventListener('click', () => { if (manual) return; lapse = !lapse; apply(); });
   }
   addEventListener('resize', () => { if (mood === 'night' || mood === 'dusk') { paintStars(stars, mood === 'night' ? 1 : 0.45); paintLights(lights); } });
   return {
