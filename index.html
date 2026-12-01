@@ -89,6 +89,7 @@
     <a href="#location">Location</a>
     <a href="#plan">Master plan</a>
     <a href="#path">Path</a>
+    <a href="#corner">Partner</a>
   </nav>
   <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="Play ambient sound" title="Ambient sound">
     <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label">Sound</span>
@@ -109,6 +110,8 @@
   <a href="#buildings">Buildings</a>
   <a href="#principles">Principles</a>
   <a href="#path">Path</a>
+  <a href="#corner">Partner with us</a>
+  <a href="leasing.html">Lease space</a>
   <a href="#invest">Invest</a>
 </div>
 
@@ -573,6 +576,45 @@
       <button class="thennow" id="thenNow" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M10 2v16"/></svg>Then &amp; now</button>
       <button class="parcelsbtn" id="parcelsBtn" type="button" aria-expanded="false" aria-controls="parcels"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v9h-6zM3 11h6v6H3zM11 14h6v3h-6z"/></svg>Parcels</button>
       <button class="tourbtn" id="tourStart" type="button"><span class="btn__play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.5 2.2 9.8 6 3.5 9.8Z"/></svg></span>Take the guided tour</button>
+      <button class="walkbtn" id="walkStart" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="11" cy="3.4" r="1.6"/><path d="M8.2 18.2 10 12.6l2.6 2.2v3.4M10 12.6l.9-4.6M7 10.6l1.4-3.1 2.5-.5 1.8 2.6 2.3.9"/></svg>Walk<span class="walkbtn__more"> Main Street</span></button>
+      <div class="events" id="events">
+        <button class="eventsbtn" id="eventsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="eventsMenu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2v3.2M10 14.6v3.2M2.2 10h3.2M14.6 10h3.2M4.5 4.5l2.2 2.2M13.3 13.3l2.2 2.2M4.5 15.5l2.2-2.2M13.3 6.7l2.2-2.2"/></svg><span>Events</span><b id="eventsNow"></b></button>
+        <div class="events__menu" id="eventsMenu" role="menu" aria-label="Seasons and events" hidden>
+          <p class="events__head">Seasons and events</p>
+          <button type="button" role="menuitemradio" aria-checked="true" data-event=""><i class="ev-dot ev-dot--day"></i><b>Everyday</b><span>The district as planned</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-event="market"><i class="ev-dot ev-dot--market"></i><b>Market day</b><span>Stalls and a crowd fill Main Street</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-event="festival"><i class="ev-dot ev-dot--festival"></i><b>Festival night</b><span>Lanterns, stage lights and fireworks</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-event="holiday"><i class="ev-dot ev-dot--holiday"></i><b>Holiday lights</b><span>Lit rooflines, trees and a tree on the square</span></button>
+          <p class="events__note">Illustrative. These show ways the square and Main Street could be used; no events are scheduled.</p>
+        </div>
+      </div>
+    </div>
+    <p class="evtag" id="evTag" aria-live="polite" hidden></p>
+    <!-- walk mode: an eye-level stroll down Main Street -->
+    <div class="walk" id="walk" hidden>
+      <div class="tour__card walk__card" role="region" aria-label="Walk down Main Street">
+        <p class="tour__no"><span>Walk mode · Main Street</span><span id="walkFt">0 ft</span></p>
+        <div aria-live="polite">
+          <h3 class="tour__title walk__title" id="walkTitle"></h3>
+          <p class="tour__text walk__text" id="walkText"></p>
+        </div>
+        <dl class="walk__sides">
+          <div><dt>On your left</dt><dd id="walkL">&mdash;</dd></div>
+          <div><dt>On your right</dt><dd id="walkR">&mdash;</dd></div>
+        </dl>
+        <div class="walk__track">
+          <i class="walk__rail" aria-hidden="true"><b id="walkFill"></b></i>
+          <div class="walk__stops" id="walkStops"></div>
+          <input type="range" id="walkRange" min="0" max="1000" value="0" step="1" aria-label="Position along Main Street">
+        </div>
+        <div class="tour__nav">
+          <button type="button" class="tour__btn" id="walkBack" aria-label="Back to the previous stop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+          <button type="button" class="tour__btn" id="walkPause" aria-label="Pause walk"><svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11M13 4.5v11"/></svg><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.2 15.5 10l-9 5.8Z"/></svg></button>
+          <button type="button" class="tour__btn" id="walkFwd" aria-label="Ahead to the next stop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+          <button type="button" class="tour__exit" id="walkExit">Exit walk <kbd>Esc</kbd></button>
+        </div>
+      </div>
+      <p class="walk__hint" aria-hidden="true">Drag to look around · <kbd>↑</kbd> <kbd>↓</kbd> or scroll to walk</p>
     </div>
     <div class="tour" id="tour" hidden>
       <div class="tour__bars" aria-hidden="true"><i></i><i></i></div>
@@ -733,6 +775,77 @@
     </div>
   </section>
 
+  <!-- ============ INVESTOR AND LEASING CORNER ============ -->
+  <section class="sec corner" id="corner">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal><span>Investor and leasing corner</span><span>Partner with Hilltop</span></p>
+      <h2 class="display" data-split>Build it with us.</h2>
+      <p class="corner__lede" data-reveal>Investors, retailers, restaurateurs and future neighbors: here is everything we can share today, and a direct line to the team.</p>
+      <div class="corner__cards">
+        <a class="ccard ccard--brochure" href="assets/docs/hilltop-district-brochure.pdf" download data-reveal>
+          <span class="ccard__img"><img src="assets/docs/brochure-cover.webp" alt="Cover of the Hilltop District brochure" width="880" height="680" loading="lazy"></span>
+          <span class="ccard__tag">PDF · 8 pages · 3 MB</span>
+          <b class="ccard__title">Download the brochure</b>
+          <span class="ccard__text">The vision, the city, the location, the master plan, Main Street and the path to opening, in eight pages to read or share.</span>
+          <span class="ccard__go">Download <i aria-hidden="true">&darr;</i></span>
+        </a>
+        <a class="ccard" href="leasing.html" data-reveal>
+          <span class="ccard__img"><img src="assets/img/exp-mainst-sm.webp" alt="Concept rendering of shops and restaurants along Main Street" width="900" height="506" loading="lazy"></span>
+          <span class="ccard__tag">Retail · restaurants · services</span>
+          <b class="ccard__title">Lease space on Main Street</b>
+          <span class="ccard__text">Shopfronts on Main Street and around the town square, with Haun Road and freeway frontage. Early conversations help shape Phase 1.</span>
+          <span class="ccard__go">See leasing <i aria-hidden="true">&rarr;</i></span>
+        </a>
+        <a class="ccard" href="#invest" data-reveal>
+          <span class="ccard__img"><img src="assets/img/exp-aerial-sm.webp" alt="Concept aerial of the district" width="900" height="506" loading="lazy"></span>
+          <span class="ccard__tag">Accredited investors · Rule 506(c)</span>
+          <b class="ccard__title">Request the investment deck</b>
+          <span class="ccard__text">Entitlement-stage participation in a 106-acre district, for accredited investors only.</span>
+          <span class="ccard__go">Request the deck <i aria-hidden="true">&rarr;</i></span>
+        </a>
+      </div>
+
+      <div class="corner__ask">
+        <div data-reveal>
+          <h3 class="corner__h3">Ask the team.</h3>
+          <p>Questions about investing, leasing, living at Hilltop or the planning process go straight to the development team at Legacy Asset Developers.</p>
+          <ul class="corner__facts">
+            <li><span>Email</span><a href="mailto:invest@hilltopdistrict.com">invest@hilltopdistrict.com</a></li>
+            <li><span>Site</span>Garbani Road at Interstate 215, Menifee, California</li>
+            <li><span>Status</span>In design and planning. Not yet approved.</li>
+          </ul>
+          <a class="btn btn--line corner__walk" href="#plan" data-walk>Walk Main Street in 3D</a>
+        </div>
+        <form class="form form--light" id="askForm" novalidate data-reveal>
+          <label>I'm interested in
+            <select name="interest" required>
+              <option value="">Choose one</option>
+              <option>Investing</option>
+              <option>Leasing retail or restaurant space</option>
+              <option>Office or medical office space</option>
+              <option>Living at Hilltop</option>
+              <option>Press or partnerships</option>
+              <option>Something else</option>
+            </select>
+          </label>
+          <div class="form__row">
+            <label>Name<input type="text" name="name" autocomplete="name" required></label>
+            <label>Email<input type="email" name="email" autocomplete="email" required></label>
+          </div>
+          <div class="form__row">
+            <label>Phone <i>(optional)</i><input type="tel" name="phone" autocomplete="tel"></label>
+            <label>Company <i>(optional)</i><input type="text" name="company" autocomplete="organization"></label>
+          </div>
+          <label>Message<textarea name="message" rows="3" required></textarea></label>
+          <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+          <button class="btn btn--clay" type="submit">Send inquiry</button>
+          <p class="form__status" role="status"></p>
+          <p class="form__alt">Goes to invest@hilltopdistrict.com.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ DISCLAIMER ============ -->
   <section class="notice" id="disclaimer" aria-label="Disclaimer">
     <div class="wrap notice__grid">
@@ -774,7 +887,7 @@
     <footer class="foot wrap">
       <div class="foot__row">
         <div class="foot__brand"><img src="assets/img/logo.png" alt="Hilltop District logo" width="112" height="112" loading="lazy"><div><span class="nav__name">Hilltop District</span><span class="nav__place">A project of Legacy Asset Developers</span></div></div>
-        <nav aria-label="Footer"><a href="#menifee">Menifee</a><a href="#vision">Vision</a><a href="#location">Location</a><a href="#plan">Master plan</a><a href="#path">Path</a></nav>
+        <nav aria-label="Footer"><a href="#menifee">Menifee</a><a href="#vision">Vision</a><a href="#location">Location</a><a href="#plan">Master plan</a><a href="#path">Path</a><a href="leasing.html">Lease space</a><a href="assets/docs/hilltop-district-brochure.pdf" download>Brochure (PDF)</a></nav>
       </div>
       <p class="foot__legal">This is not an offer to sell or a solicitation of an offer to buy any security. Investments are available to accredited investors only, as defined by Rule 501 of Regulation D. Past performance is not indicative of future results. Consult your financial and legal advisor before investing.</p>
       <p class="foot__legal">Hilltop District is a proposed project in design and planning. The plans shown on this site have not been approved by the City of Menifee or any other agency. Plans, programs, acreages, unit counts, square footages, phasing and timing are conceptual and subject to change. Renderings and 3D models are illustrative and do not depict approved or final designs.</p>

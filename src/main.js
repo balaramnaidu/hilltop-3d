@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { createScene, PHASE_COUNT } from './scene.js';
 import { createShowcase } from './showcase.js';
 import { createCreek } from './creek.js';
+import { wireLeadForm } from './leads.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s);
@@ -162,7 +163,7 @@ const PLAN_VIEW = {
 };
 const P = { ...PLAN_VIEW[''], plan: 1, build: 1, trees: 1, phase: 3, lRoads: 1, lNature: 1, lPlaces: 1, shift: 0, rise: 0 };
 let mode = 'journey', journeyOn = true, planOn = false, heroIdle = true;
-let nightOn = false, touring = false, tourPaused = false, startTour = null;
+let nightOn = false, touring = false, tourPaused = false, startTour = null, walking = false, eventName = '', startWalkFn = null;
 const planEl = $('#plan'), dayNight = $('#dayNight');
 const drag = { az: 0, el: 0, active: false, last: 0 };
 const PH = { v: 3 };
@@ -225,6 +226,11 @@ if (scene) {
   stageEl.addEventListener('pointerdown', (e) => { drag.active = true; px = e.clientX; py = e.clientY; stageEl.classList.add('is-dragging'); stageEl.setPointerCapture(e.pointerId); });
   stageEl.addEventListener('pointermove', (e) => {
     if (!drag.active) return;
+    if (walking) {             // walk mode: drag to look around
+      const W = scene.walk;
+      W.yaw += (e.clientX - px) * 0.0045; W.pitch = Math.max(-0.5, Math.min(0.6, W.pitch + (e.clientY - py) * 0.003));
+      W.lastLook = performance.now(); px = e.clientX; py = e.clientY; return;
+    }
     drag.az -= (e.clientX - px) * 0.006; drag.el = Math.max(-0.3, Math.min(0.6, drag.el + (e.clientY - py) * 0.004));
     px = e.clientX; py = e.clientY; drag.last = performance.now();
   });
@@ -252,8 +258,11 @@ if (scene) {
     P.phase = PH.v;
     Object.assign(scene.goal, plan ? P : J);
     scene.setNight(nightOn && plan);
+    scene.setEvent(plan ? eventName : '');
+    if (walking) walkFrame(now);
     if (plan) {
-      if (touring) { if (!tourPaused) drag.az += dt * 0.022; }             // slow orbit while the tour lingers
+      if (walking) { /* the walk owns the camera */ }
+      else if (touring) { if (!tourPaused) drag.az += dt * 0.022; }             // slow orbit while the tour lingers
       else if (!drag.active && now - drag.last > 3500) drag.az += dt * 0.018;     // idle drift
       scene.extra.spin = drag.az;
       scene.extra.el += (drag.el - scene.extra.el) * 0.1;
@@ -274,10 +283,37 @@ if (scene) {
   addEventListener('resize', () => scene.resize());
 
   /* day / night */
+  const setNightOn = (v) => { nightOn = v; dayNight.setAttribute('aria-checked', String(nightOn)); };
   dayNight.addEventListener('click', () => {
-    nightOn = !nightOn;
-    dayNight.setAttribute('aria-checked', String(nightOn));
+    setNightOn(!nightOn);
+    // an event belongs to its time of day: switching away ends it
+    if ((eventName === 'market' && nightOn) || ((eventName === 'festival' || eventName === 'holiday') && !nightOn)) setEvent('');
   });
+
+  /* ---------- seasons and events ---------- */
+  const evBtn = $('#eventsBtn'), evMenu = $('#eventsMenu'), evNow = $('#eventsNow'), evTag = $('#evTag'), evItems = $$('[data-event]', evMenu);
+  const EV_NAME = { '': '', market: 'Market day', festival: 'Festival night', holiday: 'Holiday lights' };
+  function setEvent(name) {
+    eventName = name;
+    evItems.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.event === name)));
+    evNow.textContent = EV_NAME[name] ? '· ' + EV_NAME[name] : '';
+    planEl.classList.toggle('has-event', !!name);
+    evTag.hidden = !name; evTag.textContent = name ? `${EV_NAME[name]} · illustrative` : '';
+    if (name === 'festival' || name === 'holiday') setNightOn(true);
+    else if (name === 'market') setNightOn(false);
+  }
+  const openEvents = (on) => {
+    evMenu.hidden = !on; evBtn.setAttribute('aria-expanded', String(on));
+    if (on) (evItems.find((b) => b.getAttribute('aria-checked') === 'true') || evItems[0]).focus({ preventScroll: true });
+  };
+  evBtn.addEventListener('click', (e) => { e.stopPropagation(); openEvents(evMenu.hidden); });
+  evItems.forEach((b) => b.addEventListener('click', () => { setEvent(b.dataset.event); openEvents(false); evBtn.focus({ preventScroll: true }); }));
+  evMenu.addEventListener('keydown', (e) => {
+    const i = evItems.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); evItems[(i + (e.key === 'ArrowDown' ? 1 : evItems.length - 1)) % evItems.length].focus(); }
+    else if (e.key === 'Escape') { e.stopPropagation(); openEvents(false); evBtn.focus({ preventScroll: true }); }
+  });
+  addEventListener('click', (e) => { if (!evMenu.hidden && !e.target.closest('#events')) openEvents(false); });
 
   /* ---------- then and now: one camera, today's land left of the line, the build-out right of it ---------- */
   const splitEl = $('#split'), splitLine = $('#splitLine'), thenBtn = $('#thenNow');
@@ -517,6 +553,110 @@ if (scene) {
   const scrollAway = () => { if (touring && performance.now() - tourStarted > 1200) endTour(); };
   addEventListener('wheel', scrollAway, { passive: true });
   addEventListener('touchmove', (e) => { if (!e.target.closest || !e.target.closest('.tour__card, .plan__ctrl')) scrollAway(); }, { passive: true });
+
+  /* ---------- walk mode: stroll down Main Street at eye level ---------- */
+  const walkEl = $('#walk'), wTitle = $('#walkTitle'), wText = $('#walkText'), wFt = $('#walkFt'), wL = $('#walkL'), wR = $('#walkR');
+  const wRange = $('#walkRange'), wFill = $('#walkFill'), wPause = $('#walkPause'), wStops = $('#walkStops');
+  const W = scene.walk;
+  // stops along the way: plan point, heading and caption
+  const WALK_STOPS = [
+    { p: [787, 404], t: 'Main Street <em>begins</em>', x: 'Garbani Road, the district’s northern front door. Main Street runs about a thousand feet south from here to the creek.' },
+    { p: [801, 462], t: 'Under the <em>string lights</em>', x: 'Shopfronts face each other along a tree-lined street, with cafés and restaurants at street level and homes above.' },
+    { p: [805, 505], t: 'The town square, <em>just east</em>', x: 'A block to your left: a plaza and lawn with a stage for festivals, concerts and markets, ringed by shops and restaurants.' },
+    { p: [798, 578], t: 'The <em>civic heart</em>', x: 'Civic buildings sit at the center of the plan, a short walk from every block.' },
+    { p: [772, 637], t: 'Homes on <em>the street</em>', x: 'Apartments and townhomes line the southern blocks, each a short walk from the square.' },
+    { p: [764, 684], t: 'Down to <em>the creek</em>', x: 'Main Street meets the creek corridor: shaded paths, little bridges and greens beside the water.' },
+  ].map((s) => ({ ...s, d: scene.walkNearest(s.p[0], s.p[1]) }));
+  wStops.innerHTML = WALK_STOPS.map((s, i) => `<button type="button" style="left:${(s.d / W.LEN * 100).toFixed(2)}%" aria-label="Go to stop ${i + 1}: ${s.t.replace(/<[^>]+>/g, '')}"></button>`).join('');
+  $$('button', wStops).forEach((b, i) => b.addEventListener('click', () => { W.d = WALK_STOPS[i].d; W.ended = false; }));
+  const USE_NAME = { housing: 'Homes', retail: 'Shops and restaurants', office: 'Offices', hotel: 'Hotel', civic: 'Civic building' };
+  const siteText = (s) => (s ? `${USE_NAME[s.use]} <span>${s.name} · Phase ${s.phase}</span>` : 'Open space');
+  let wStop = -1, wSideT = 0, wSaved = '', wKeys = 0;
+  const setWalkPaused = (p) => {
+    W.auto = !p; if (!p && W.d >= W.LEN - 0.01) { W.d = 0; }
+    W.ended = false; walkEl.classList.toggle('is-paused', p);
+    wPause.setAttribute('aria-label', p ? 'Resume walk' : 'Pause walk');
+  };
+  function walkFrame(now) {
+    const k = W.d / W.LEN;
+    wFill.style.transform = `scaleX(${k.toFixed(4)})`;
+    if (document.activeElement !== wRange) wRange.value = String(Math.round(k * 1000));
+    wFt.textContent = `${Math.round(W.d * 100).toLocaleString()} ft of ${Math.round(W.LEN * 100).toLocaleString()}`;
+    let i = 0; for (let j = 0; j < WALK_STOPS.length; j++) if (W.d >= WALK_STOPS[j].d - 0.25) i = j;
+    if (i !== wStop) {
+      wStop = i; const s = WALK_STOPS[i];
+      gsap.timeline()
+        .to([wTitle, wText], { opacity: 0, y: -6, duration: 0.25, ease: 'power2.in' })
+        .add(() => { wTitle.innerHTML = s.t; wText.textContent = s.x; })
+        .fromTo([wTitle, wText], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.06 });
+    }
+    if (now - wSideT > 300) { wSideT = now; const s = scene.walkSides(W.d); wL.innerHTML = siteText(s.L); wR.innerHTML = siteText(s.R); }
+    if (W.ended && !walkEl.classList.contains('is-paused')) setWalkPaused(true);
+  }
+  function beginWalk() {
+    if (walking) return;
+    if (touring) endTour();
+    walking = true;
+    toggleSplit(false); stopPlay(); hideTip(); setParcels(false); if (PH.v < 3) pickPhase(3, true); ph3.classList.remove('is-open'); planEl.classList.remove('is-phasing');
+    wSaved = currentZone; scene.setZone(null); zones.forEach((b) => b.classList.remove('is-active'));
+    root.classList.add('tour-on'); planEl.classList.add('is-walking');
+    walkEl.hidden = false; requestAnimationFrame(() => walkEl.classList.add('is-on'));
+    if (lenis) lenis.stop();
+    P.az += drag.az; drag.az = 0; drag.el = 0;
+    // swing round to look down Main Street from the north, then step down into it
+    gsap.to(P, { az: Math.PI - 0.12, el: 0.3, dist: 7.5, tx: -0.05, ty: 0.12, tz: -3.6, lRoads: 0, lNature: 0, lPlaces: 0, duration: 1.3, ease: 'power2.inOut', overwrite: true });
+    wStop = -1; scene.setWalk(true); setWalkPaused(false);
+    wPause.focus({ preventScroll: true });
+  }
+  function endWalk() {
+    if (!walking) return;
+    walking = false; W.input = 0; wKeys = 0;
+    scene.setWalk(false);
+    walkEl.classList.remove('is-on'); planEl.classList.remove('is-walking'); root.classList.remove('tour-on');
+    setTimeout(() => { if (!walking) walkEl.hidden = true; }, 900);
+    if (lenis) lenis.start();
+    setZone(wSaved);
+    gsap.to(P, { lRoads: 1, lNature: 1, lPlaces: 1, duration: 1.2 });
+    $('#walkStart').focus({ preventScroll: true });
+  }
+  const startWalk = () => {
+    if (walking) return;
+    const top = planEl.getBoundingClientRect().top;
+    if (Math.abs(top) < 4 && mode === 'plan') return beginWalk();
+    if (lenis) lenis.scrollTo(planEl, { offset: 0, duration: Math.min(2.6, 1.2 + Math.abs(top) / 4000), force: true, onComplete: () => setTimeout(beginWalk, 120) });
+    else { planEl.scrollIntoView(); setTimeout(beginWalk, 200); }
+  };
+  startWalkFn = startWalk;
+  $('#walkStart').addEventListener('click', startWalk);
+  $$('[data-walk]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); startWalk(); }));
+  $('#walkExit').addEventListener('click', endWalk);
+  wPause.addEventListener('click', () => setWalkPaused(W.auto));
+  const jumpStop = (dir) => {
+    let i = wStop + dir;
+    if (dir < 0 && W.d - WALK_STOPS[Math.max(0, wStop)].d > 0.4) i = wStop;   // first go back to the start of this stop
+    i = Math.max(0, Math.min(WALK_STOPS.length - 1, i));
+    gsap.to(W, { d: WALK_STOPS[i].d, duration: 1.6, ease: 'power2.inOut', overwrite: true });
+    W.ended = false;
+  };
+  $('#walkBack').addEventListener('click', () => jumpStop(-1));
+  $('#walkFwd').addEventListener('click', () => jumpStop(1));
+  wRange.addEventListener('input', () => { gsap.killTweensOf(W); W.d = (Number(wRange.value) / 1000) * W.LEN; W.ended = false; });
+  const KEYF = { ArrowUp: 1, w: 1, W: 1, ArrowDown: -1, s: -1, S: -1 };
+  addEventListener('keydown', (e) => {
+    if (!walking) return;
+    if (e.key === 'Escape') { if (evMenu.hidden) endWalk(); return; }
+    if (e.target === wRange || e.target.closest('#eventsMenu')) return;
+    if (KEYF[e.key]) { e.preventDefault(); W.input = KEYF[e.key]; wKeys = e.key; }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); W.yaw += e.key === 'ArrowLeft' ? 0.12 : -0.12; W.lastLook = performance.now(); }
+    else if (e.key === ' ' && (e.target === document.body || e.target === wPause)) { e.preventDefault(); setWalkPaused(W.auto); }
+  });
+  addEventListener('keyup', (e) => { if (walking && e.key === wKeys) { W.input = 0; wKeys = 0; } });
+  // the wheel walks you along the street instead of scrolling the page
+  stageEl.addEventListener('wheel', (e) => {
+    if (!walking) return;
+    e.preventDefault(); gsap.killTweensOf(W);
+    W.d = Math.max(0, Math.min(W.LEN, W.d + e.deltaY * 0.0012)); W.ended = false;
+  }, { passive: false });
 }
 $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (startTour) startTour(); }));
 
@@ -768,3 +908,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { Sc
 /* ---------- premium polish: scroll progress, photo depth, ambient sound ---------- */
 import { initPolish } from './polish.js';
 initPolish({ reduced });
+
+/* ---------- investor and leasing corner ---------- */
+wireLeadForm($('#askForm'), {
+  subject: (d) => `Hilltop District — inquiry: ${d.interest || 'general'}`,
+  okText: 'Thank you. Your inquiry has been sent to the Hilltop District team.',
+});
+// arriving at /#walk drops straight into the Main Street walk
+if (location.hash === '#walk' && startWalkFn) addEventListener('load', () => setTimeout(startWalkFn, 1600));
