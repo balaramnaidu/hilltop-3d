@@ -47,8 +47,8 @@
 .dive[data-sky="dusk"] .dive__tint[data-t="dusk"] { opacity: 1; }
 .dive__tint[data-t="night"] { mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(10, 18, 52, .97) 0%, rgba(30, 44, 100, .78) 38%, rgba(70, 70, 120, .42) 70%, rgba(90, 80, 110, .3) 100%); }
 .dive[data-sky="night"] .dive__tint[data-t="night"] { opacity: 1; }
-.dive.is-lapse .dive__img, .dive.is-lapse .dive__tint, .dive.is-lapse .dive__lights, .dive.is-lapse .dive__stars { transition-duration: 3.2s; transition-timing-function: ease-in-out; }
-.skychip__text b { transition: color .4s; }
+.skychip__text b { transition: color .4s; font-variant-numeric: tabular-nums; }
+.skychip.is-lapse { min-width: min(300px, calc(100vw - 2 * var(--gut))); }
 .skychip.is-lapse .skychip__orb::after { animation-duration: 1.4s; }
 
 .dive[data-sky="dawn"] .dive__img { filter: saturate(1.02) brightness(1.02) hue-rotate(-6deg); }
@@ -64,6 +64,21 @@
 .dive[data-sky="night"] .dive__cloud { filter: blur(2px) brightness(.42) sepia(.2) hue-rotate(190deg); }
 .dive[data-sky="dawn"] .dive__cloud { filter: blur(2px) sepia(.35) hue-rotate(-25deg) saturate(1.6); }
 .dive[data-sky="golden"] .dive__cloud { filter: blur(2px) sepia(.4) saturate(1.4); }
+/* the small hero captions stay crisp when a cloud passes behind them */
+.has-cine .hero > .hero__eyebrow, .has-cine .hero > .hero__meta { text-shadow: 0 1px 10px rgba(8, 10, 9, .55), 0 0 2px rgba(8, 10, 9, .35); }
+/* drifting clouds over the sky band, and their soft shadows sliding over the land */
+.dive__skyband { position: absolute; left: 0; top: 0; width: 100%; height: 32%; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%); }
+.dive__sky { position: absolute; left: 0; top: 0; width: 200%; height: 100%; will-change: transform; opacity: .8; transform: translate3d(-50%, 0, 0); }
+.dive__sky--far { top: -6%; opacity: .7; }
+.dive__shadow { position: absolute; left: 0; top: 0; width: 200%; height: 100%; pointer-events: none; mix-blend-mode: multiply; opacity: .16; will-change: transform; transform: translate3d(-50%, 0, 0); -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 30%, #000 48%); mask-image: linear-gradient(180deg, transparent 0%, transparent 30%, #000 48%); }
+.dive:not(.is-lapse) .dive__sky, .dive:not(.is-lapse) .dive__shadow { transition: opacity 2.4s var(--ease), filter 2.4s var(--ease); }
+.dive.is-lapse .dive__img, .dive.is-lapse .dive__tint, .dive.is-lapse .dive__lights, .dive.is-lapse .dive__stars { transition: none; }
+.dive[data-sky="dawn"]:not(.is-lapse) .dive__sky { filter: sepia(.4) hue-rotate(-25deg); }
+.dive[data-sky="golden"]:not(.is-lapse) .dive__sky { filter: sepia(.45); }
+.dive[data-sky="golden"]:not(.is-lapse) .dive__shadow { opacity: .12; }
+.dive[data-sky="dusk"]:not(.is-lapse) .dive__sky { filter: brightness(.6) sepia(.3) hue-rotate(210deg); opacity: .65; }
+.dive[data-sky="night"]:not(.is-lapse) .dive__sky { filter: brightness(.36) sepia(.2) hue-rotate(190deg); opacity: .45; }
+.dive[data-sky="dusk"]:not(.is-lapse) .dive__shadow, .dive[data-sky="night"]:not(.is-lapse) .dive__shadow, .dive[data-sky="dawn"]:not(.is-lapse) .dive__shadow { opacity: 0; }
 /* a shooting star, now and then, on clear nights */
 .dive__shoot { position: absolute; top: 12%; left: 62%; width: 140px; height: 1px; opacity: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .9)); transform: rotate(-16deg); pointer-events: none; }
 .dive[data-sky="night"] .dive__shoot { animation: shoot 11s 3s linear infinite; }
