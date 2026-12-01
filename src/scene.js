@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { PLAN } from './plan-data.js';
 import { TODAY, PLANTEX } from './tex.js';
 import { createStreet } from './street.js';
+import { createFamily } from './family.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const PAPER = new THREE.Color('#eee8dc');
@@ -346,7 +347,10 @@ export function createScene(canvas, labelLayer) {
   const carData = Array.from({ length: CARS }, (_, i) => {
     const r = rng(900 + i), truck = r() < 0.16;
     cars.setColorAt(i, new THREE.Color(truck ? 0xe9e6df : CAR_PAINT[Math.floor(r() * CAR_PAINT.length)]));
-    return { dir: i % 2 ? 1 : -1, off: r() * span, v: (truck ? 1.6 : 2.0) + r() * 1.1, lane: [-0.09, -0.03, 0.03, 0.09][Math.floor(r() * 4)], truck };
+    const dir = i % 2 ? 1 : -1;
+    // right-hand traffic, three lanes each way (lane centres 16, 28 and 40 ft from the median);
+    // northbound keeps its outer lane clear for the family day story's car
+    return { dir, off: r() * span, v: (truck ? 1.6 : 2.0) + r() * 1.1, lane: (dir > 0 ? [0.16, 0.28, 0.4] : [0.16, 0.28])[Math.floor(r() * (dir > 0 ? 3 : 2))], truck };
   });
   cars.castShadow = true;
   scene.add(cars);
@@ -465,6 +469,14 @@ export function createScene(canvas, labelLayer) {
   /* street level (walk mode) and events */
   const street = createStreet({ scene, square, H, wx, wz, rng, mobile, SITES, LAMPS, FEST_ENDS, ROOFS, T, MAIN_ST, glowPoints, makeGlowMat });
 
+  /* a family day at Hilltop: a story told at street level (family.js), built the first time it plays */
+  let fam = null, storyOn = false, storyExit = false, nightK = null, trafT = 0;
+  const famCtx = { scene, H, wx, wz, rng, mobile, street, SQ, FWY: wx(1318), FZ: [zA, zB] };
+  // plain earth beyond the edges of the aerial, so the horizon reads at street level
+  const farGround = new THREE.Mesh(new THREE.CircleGeometry(140, 48), new THREE.MeshStandardMaterial({ color: 0xcdbf9f, roughness: 1 }));
+  farGround.rotation.x = -Math.PI / 2; farGround.position.set(0, -0.02, 0); farGround.renderOrder = -2; farGround.receiveShadow = true; farGround.visible = false;
+  scene.add(farGround);
+
   /* sky and haze, only at eye level */
   const SKYC = { dayHor: new THREE.Color(0.93, 0.89, 0.81), nightHor: new THREE.Color(0.08, 0.1, 0.17) };
   const skyU = { uK: { value: 0 }, uNight: uNightShared };
@@ -478,6 +490,7 @@ export function createScene(canvas, labelLayer) {
         vec3 day = mix(vec3(0.93, 0.89, 0.81), vec3(0.47, 0.64, 0.83), t);
         vec3 ngt = mix(vec3(0.08, 0.1, 0.17), vec3(0.012, 0.02, 0.055), t);
         vec3 c = mix(day, ngt, uNight);
+        c += vec3(0.95, 0.45, 0.18) * (1.0 - smoothstep(-0.05, 0.35, y)) * sin(clamp(uNight, 0.0, 1.0) * 3.14159) * 0.55;
         vec3 sd = normalize(vec3(16.0, 20.0, -13.0));
         c += vec3(1.0, 0.86, 0.62) * pow(max(dot(vD, sd), 0.0), 18.0) * 0.32 * (1.0 - uNight);
         vec3 g = floor(vD * 280.0);
@@ -559,6 +572,7 @@ export function createScene(canvas, labelLayer) {
   const clock = new THREE.Clock();
   const v3 = new THREE.Vector3();
   const FWY = wx(1318);
+  const aimD = new THREE.Vector3(), aimR = new THREE.Vector3();
   function frame() {
     const dt = Math.min(0.05, clock.getDelta()), time = clock.elapsedTime;
     const k = 1 - Math.pow(0.0018, dt);
@@ -566,6 +580,8 @@ export function createScene(canvas, labelLayer) {
     zoneMix += ((zone ? 1 : 0) - zoneMix) * k;
     night += (nightGoal - night) * (1 - Math.pow(0.14, dt));
     if (Math.abs(nightGoal - night) < 0.0005) night = nightGoal;
+    if (nightK !== null) night = nightK;
+    trafT += dt * (storyOn ? 0.45 : 1);       // traffic slows to a believable pace at street level
     const n = smooth(night);
     uNightShared.value = n; glowU.uTime.value = time;
     amb.intensity = lerp(0.42, 0.2, n); amb.color.lerpColors(DAY.amb, MOON.amb, n);
@@ -586,9 +602,16 @@ export function createScene(canvas, labelLayer) {
     // walk mode: glide from the orbit down to eye level on Main Street
     walkP = clamp01(walkP + (walkGoal ? 1 : -1) * dt / 2.6);
     walkK = walkP < 0.5 ? 4 * walkP ** 3 : 1 - (-2 * walkP + 2) ** 3 / 2;
+    let fogK = 1;
+    if (fam) fam.root.visible = storyOn && walkK > 0.002;
     if (walkK > 0) {
-      if (walkGoal && walkP >= 1) street.step(dt, performance.now());
-      const fp = street.computePose();
+      if (walkGoal && walkP >= 1 && !storyOn) street.step(dt, performance.now());
+      let fp;
+      if (storyOn) {
+        fp = fam.frame(dt, time); fogK = fp.fog;
+        // on wide screens the caption card sits bottom left: aim a little left so the subject lands right of centre
+        if (w / h > 1.1) { aimD.subVectors(fp.target, fp.pos); const d = aimD.length(); aimR.crossVectors(aimD, THREE.Object3D.DEFAULT_UP).normalize(); fp.target.addScaledVector(aimR, -d * 0.2); }
+      } else fp = street.computePose();
       camera.position.lerpVectors(camO, fp.pos, walkK);
       // look at the street before arriving, so the descent reads as one move
       const lk = smooth(walkK * 1.25);
@@ -601,13 +624,15 @@ export function createScene(canvas, labelLayer) {
       camera.near = lerp(0.5, 0.006, smooth(walkK * 1.6)); camera.far = lerp(300, 140, walkK);
       camera.updateProjectionMatrix();
       glowU.uScale.value = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-      scene.fog.near = lerp(5000, 3.5, sk); scene.fog.far = lerp(6000, 24, sk);
+      scene.fog.near = lerp(5000, 3.5 * fogK, sk); scene.fog.far = lerp(6000, 24 * fogK, sk);
       if (Math.abs(walkK - lastWalkK) > 0.004 || (walkK !== lastWalkK && (walkK === 0 || walkK === 1))) { lastTrees = -1; }
       lastWalkK = walkK;
     }
     scene.fog.color.lerpColors(SKYC.dayHor, SKYC.nightHor, n);
     sky.visible = sk > 0.002; skyU.uK.value = sk; sky.position.copy(camera.position);
     trunks.visible = walkK > 0.001;
+    farGround.visible = sk > 0.01;
+    if (storyExit && walkK === 0) { storyOn = false; storyExit = false; }
     camera.setViewOffset(w, h, -cur.shift * w * (1 - walkK), cur.rise * h * (1 - walkK), w, h);
 
     // events fade in and out
@@ -631,14 +656,14 @@ export function createScene(canvas, labelLayer) {
     const sqK = Math.min(smooth((cur.build - 0.55) / 0.4), smooth((cur.phase - 0.35) / 0.55));
     square.visible = sqK > 0.01; square.scale.setScalar(Math.max(0.001, sqK * 1.25));
     if (square.visible) {
-      crowd.count = Math.max(EV.market, EV.festival) > 0.5 ? crowdN : crowdBase;
+      crowd.count = Math.max(EV.market, EV.festival) > 0.5 ? crowdN : storyOn ? 14 : crowdBase;   // a quiet morning in the story
       for (let i = 0; i < crowd.count; i++) { const c = crowdData[i]; o3.position.set(c.x, 0.03 + Math.abs(Math.sin(time * c.sp + c.ph)) * 0.008, c.z); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); crowd.setMatrixAt(i, o3.matrix); }
       crowd.instanceMatrix.needsUpdate = true;
     }
     for (let i = 0; i < CARS; i++) {
       const c = carData[i], len = c.truck ? 2.1 : 1;
-      const z = zA + ((c.off + time * c.v * c.dir + span * 40) % span);
-      const x = FWY + c.dir * 0.2 + c.lane;
+      const z = zA + ((c.off + trafT * c.v * c.dir + span * 400) % span);
+      const x = FWY - c.dir * c.lane;
       const y0 = H(x, z) + 0.004;
       o3.position.set(x, y0, z); o3.rotation.set(0, c.dir > 0 ? 0 : Math.PI, 0); o3.scale.set(1, c.truck ? 1.5 : 1, len);
       o3.updateMatrix(); cars.setMatrixAt(i, o3.matrix);
@@ -701,6 +726,13 @@ export function createScene(canvas, labelLayer) {
     // walk mode
     walk: street.W, walkSides: street.sides, walkNearest: street.nearest,
     setWalk(on) { if (on && !walkGoal && walkP === 0) street.reset(); walkGoal = on ? 1 : 0; },
+    // the family day story: the caller drives its clock (story.T) and its night and event
+    story(on) {
+      if (on) { if (!fam) fam = createFamily(famCtx); storyOn = true; storyExit = false; walkGoal = 1; }
+      else if (storyOn) { storyExit = true; walkGoal = 0; nightK = null; }
+      return fam;
+    },
+    setNightK(v) { nightK = v == null ? null : v; },
     get walkK() { return walkK; },
     // events: '', 'market', 'festival', 'holiday'
     setEvent(name) { for (const key in evGoal) evGoal[key] = key === name ? 1 : 0; } };
