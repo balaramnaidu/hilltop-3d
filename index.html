@@ -533,6 +533,45 @@
       <button class="thennow" id="thenNow" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M10 2v16"/></svg>Then &amp; now</button>
       <button class="parcelsbtn" id="parcelsBtn" type="button" aria-expanded="false" aria-controls="parcels"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v9h-6zM3 11h6v6H3zM11 14h6v3h-6z"/></svg>Parcels</button>
       <button class="tourbtn" id="tourStart" type="button"><span class="btn__play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.5 2.2 9.8 6 3.5 9.8Z"/></svg></span>Take the guided tour</button>
+      <button class="walkbtn" id="walkStart" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="11" cy="3.4" r="1.6"/><path d="M8.2 18.2 10 12.6l2.6 2.2v3.4M10 12.6l.9-4.6M7 10.6l1.4-3.1 2.5-.5 1.8 2.6 2.3.9"/></svg>Walk Main Street</button>
+      <div class="events" id="events">
+        <button class="eventsbtn" id="eventsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="eventsMenu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2v3.2M10 14.6v3.2M2.2 10h3.2M14.6 10h3.2M4.5 4.5l2.2 2.2M13.3 13.3l2.2 2.2M4.5 15.5l2.2-2.2M13.3 6.7l2.2-2.2"/></svg><span>Events</span><b id="eventsNow"></b></button>
+        <div class="events__menu" id="eventsMenu" role="menu" aria-label="Seasons and events" hidden>
+          <p class="events__head">Seasons and events</p>
+          <button type="button" role="menuitemradio" aria-checked="true" data-event=""><i class="ev-dot ev-dot--day"></i><b>Everyday</b><span>The district as planned</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-event="market"><i class="ev-dot ev-dot--market"></i><b>Market day</b><span>Stalls and a crowd fill Main Street</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-event="festival"><i class="ev-dot ev-dot--festival"></i><b>Festival night</b><span>Lanterns, stage lights and fireworks</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-event="holiday"><i class="ev-dot ev-dot--holiday"></i><b>Holiday lights</b><span>Lit rooflines, trees and a tree on the square</span></button>
+          <p class="events__note">Illustrative. These show ways the square and Main Street could be used; no events are scheduled.</p>
+        </div>
+      </div>
+    </div>
+    <p class="evtag" id="evTag" aria-live="polite" hidden></p>
+    <!-- walk mode: an eye-level stroll down Main Street -->
+    <div class="walk" id="walk" hidden>
+      <div class="tour__card walk__card" role="region" aria-label="Walk down Main Street">
+        <p class="tour__no"><span>Walk mode · Main Street</span><span id="walkFt">0 ft</span></p>
+        <div aria-live="polite">
+          <h3 class="tour__title walk__title" id="walkTitle"></h3>
+          <p class="tour__text walk__text" id="walkText"></p>
+        </div>
+        <dl class="walk__sides">
+          <div><dt>On your left</dt><dd id="walkL">&mdash;</dd></div>
+          <div><dt>On your right</dt><dd id="walkR">&mdash;</dd></div>
+        </dl>
+        <div class="walk__track">
+          <i class="walk__rail" aria-hidden="true"><b id="walkFill"></b></i>
+          <div class="walk__stops" id="walkStops"></div>
+          <input type="range" id="walkRange" min="0" max="1000" value="0" step="1" aria-label="Position along Main Street">
+        </div>
+        <div class="tour__nav">
+          <button type="button" class="tour__btn" id="walkBack" aria-label="Back to the previous stop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+          <button type="button" class="tour__btn" id="walkPause" aria-label="Pause walk"><svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11M13 4.5v11"/></svg><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.2 15.5 10l-9 5.8Z"/></svg></button>
+          <button type="button" class="tour__btn" id="walkFwd" aria-label="Ahead to the next stop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+          <button type="button" class="tour__exit" id="walkExit">Exit walk <kbd>Esc</kbd></button>
+        </div>
+      </div>
+      <p class="walk__hint" aria-hidden="true">Drag to look around · <kbd>↑</kbd> <kbd>↓</kbd> or scroll to walk</p>
     </div>
     <div class="tour" id="tour" hidden>
       <div class="tour__bars" aria-hidden="true"><i></i><i></i></div>

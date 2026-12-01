@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { PLAN } from './plan-data.js';
 import { TODAY, PLANTEX } from './tex.js';
+import { createStreet } from './street.js';
 
 const PAPER = new THREE.Color('#eee8dc');
 const FT = 250 / 72 / 100;                 // plan points -> world units
@@ -13,6 +14,9 @@ const wx = (px) => (px - C0.x) * FT;
 const wz = (py) => (py - C0.y) * FT;
 // extent of the aerial on the plan sheet (points)
 const SHEET = { x0: 0, x1: 1583.8, y0: 65.28, y1: 1099.13 };
+
+// Main Street, north (Garbani Road) to south (the creek), centred between the shopfronts (plan points)
+const MAIN_ST = [[787, 404], [797, 440], [803, 472], [805, 500], [803, 540], [798, 575], [792, 600], [781, 620], [770, 641], [763, 663], [764, 688]];
 
 const USES = {
   housing: { color: '#ecd9a2', floor: 0.115 },
@@ -36,18 +40,19 @@ const WINDOWS = {
 // Lit windows, drawn in the shader from world position: bays along each wall, rows by floor.
 // Far away the pattern averages out to a soft glow instead of shimmering.
 const uNightShared = { value: 0 };
+const uWalkS = { value: 0 };               // 0 aerial, 1 eye level (walk mode): adds daytime glass and floor lines
 function injectWindows(s, u) {
-  Object.assign(s.uniforms, { uNight: uNightShared, uFloor: u.uFloor, uWin: u.uWin, uLit: u.uLit, uShop: u.uShop });
+  Object.assign(s.uniforms, { uNight: uNightShared, uWalk: uWalkS, uFloor: u.uFloor, uWin: u.uWin, uLit: u.uLit, uShop: u.uShop });
   s.vertexShader = s.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\nvarying float vHt;')
     .replace('#include <project_vertex>', 'vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normal; vHt = transformed.y - aBase;\n#include <project_vertex>');
   s.fragmentShader = s.fragmentShader
     .replace('#include <common>', `#include <common>
-      uniform float uNight; uniform float uFloor; uniform vec3 uWin; uniform float uLit; uniform float uShop;
+      uniform float uNight; uniform float uWalk; uniform float uFloor; uniform vec3 uWin; uniform float uLit; uniform float uShop;
       varying vec3 vWP; varying vec3 vWN; varying float vHt;
       float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }`)
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      if (uNight > 0.001) {
+      if (uNight > 0.001 || uWalk > 0.001) {
         vec3 n = normalize(vWN);
         float side = 1.0 - smoothstep(0.3, 0.6, abs(n.y));
         vec2 tg = normalize(vec2(-n.z, n.x) + 1e-5);
@@ -61,10 +66,21 @@ function injectWindows(s, u) {
         float win = smoothstep(0.1, 0.18, q.x) * smoothstep(0.9, 0.82, q.x) * smoothstep(0.16, 0.26, q.y) * smoothstep(0.84, 0.74, q.y);
         float far = smoothstep(0.3, 0.85, max(fwidth(s), fwidth(f)));
         float shop = uShop * (1.0 - step(1.0, f));
-        float pat = mix(win * lit * (0.7 + 0.6 * h21(cell + 9.1)), 0.42 * uLit, far);
-        pat = max(pat, shop * mix(0.35 + 0.9 * win, 0.7, far));
         float on = side * step(0.004, vHt);
-        totalEmissiveRadiance += uWin * pat * on * uNight * 2.1;
+        // daylight at eye level: glazing, tall shopfronts on the ground floor, a line at each floor
+        float dayK = uWalk * (1.0 - uNight) * on * (1.0 - far);
+        if (dayK > 0.001) {
+          float sg = smoothstep(0.05, 0.1, q.x) * smoothstep(0.95, 0.9, q.x) * smoothstep(0.04, 0.1, q.y) * smoothstep(0.86, 0.78, q.y);
+          float glass = clamp(win * (1.0 - shop) * 0.78 + sg * shop * 0.9, 0.0, 1.0);
+          vec3 gc = vec3(0.28, 0.33, 0.38) + 0.07 * h21(cell + 3.3) + vec3(0.1, 0.09, 0.06) * smoothstep(0.5, 1.0, q.y);
+          diffuseColor.rgb = mix(diffuseColor.rgb, gc, glass * dayK);
+          diffuseColor.rgb *= 1.0 - (1.0 - smoothstep(0.0, 0.045, q.y)) * 0.16 * dayK;
+        }
+        if (uNight > 0.001) {
+          float pat = mix(win * lit * (0.7 + 0.6 * h21(cell + 9.1)), 0.42 * uLit, far);
+          pat = max(pat, shop * mix(0.35 + 0.9 * win, 0.7, far));
+          totalEmissiveRadiance += uWin * pat * on * uNight * 2.1;
+        }
       }`);
 }
 
@@ -190,7 +206,7 @@ export function createScene(canvas, labelLayer) {
 
   /* buildings: every footprint in the plan, extruded */
   const R = rng(261022);
-  const groups = {};
+  const groups = {}, ROOFS = [];
   const baseColor = {}, WHITE = new THREE.Color('#f4f0e7');
   for (const use of ORDER) {
     const list = PLAN.polys[use] || [];
@@ -214,6 +230,7 @@ export function createScene(canvas, labelLayer) {
       g.setAttribute('aId', new THREE.BufferAttribute(new Float32Array(pos.count).fill(site.id), 1));
       g.setAttribute('aPhase', new THREE.BufferAttribute(new Float32Array(pos.count).fill(site.phase), 1));
       geos.push(g.toNonIndexed());
+      if (use !== 'parking') ROOFS.push({ o: p.o, top: base + height, phase: site.phase });
     }
     if (!geos.length) continue;
     // merge
@@ -276,6 +293,10 @@ export function createScene(canvas, labelLayer) {
     new THREE.MeshStandardMaterial({ color: 0xb9c79a, roughness: 1, flatShading: true }), T.length);
   trees.castShadow = true; trees.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(trees);
+  // trunks show at eye level, where the canopies lift off the ground
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0045, 0.007, 1, 5).translate(0, 0.5, 0),
+    new THREE.MeshStandardMaterial({ color: 0x6b5a48, roughness: 1 }), T.length);
+  trunks.castShadow = true; trunks.visible = false; scene.add(trunks);
 
   /* town square: plaza, stage, festoon lights, market stalls and a crowd */
   const SQ = { x: wx(862), z: wz(494) };
@@ -295,7 +316,8 @@ export function createScene(canvas, labelLayer) {
   { let bi = 0; for (let s = 0; s < 6; s++) { const a = (s / 6) * Math.PI * 2 + 0.3; for (let j = 1; j <= 12; j++) { const t = j / 12, sag = Math.sin(t * Math.PI) * 0.05;
       o3t(bulbs, bi++, Math.sin(a) * 0.58 * t, 0.36 - 0.16 * t - sag, 0.12 + Math.cos(a) * 0.58 * t); } } }
   square.add(bulbs);
-  const crowdN = mobile ? 90 : 150, crowd = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0085, 0.022, 2, 6), new THREE.MeshStandardMaterial({ roughness: 1 }), crowdN);
+  // a bigger crowd turns out for markets and festivals
+  const crowdBase = mobile ? 90 : 150, crowdN = mobile ? 160 : 270, crowd = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0085, 0.022, 2, 6), new THREE.MeshStandardMaterial({ roughness: 1 }), crowdN);
   const CR = rng(4242), crowdData = [], pal = [0xb5532b, 0x3f5d57, 0xe2c26a, 0xf4efe6, 0x6b7a54, 0x35363a, 0xc98aa5, 0x7c8fb0];
   for (let i = 0; i < crowdN; i++) {
     const near = CR() < 0.72, a = (CR() - 0.5) * (near ? 1.9 : 6.28), r = near ? 0.1 + Math.pow(CR(), 0.7) * 0.34 : 0.2 + CR() * 0.36;
@@ -314,19 +336,20 @@ export function createScene(canvas, labelLayer) {
   scene.add(cars);
 
   /* night: string lights, street lights, lit creek paths, headlights (additive glow sprites) */
-  const glowU = { uNight: uNightShared, uScale: { value: 800 }, uTime: { value: 0 } };
-  const glowMat = new THREE.ShaderMaterial({
-    uniforms: glowU, transparent: true, depthWrite: false,
+  const glowU = { uNight: uNightShared, uScale: { value: 800 }, uTime: { value: 0 }, uWalk: uWalkS };
+  // k: the uniform that fades a set of lights in (night for the everyday lights, an event for its own)
+  const makeGlowMat = (k) => new THREE.ShaderMaterial({
+    uniforms: { ...glowU, uNight: k }, transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: `attribute float aSize; attribute vec3 aColor; attribute float aTw;
-      uniform float uNight; uniform float uScale; uniform float uTime;
+      uniform float uNight; uniform float uScale; uniform float uTime; uniform float uWalk;
       varying vec3 vC; varying float vA;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
-        float s = aSize * uScale / -mv.z;
-        gl_PointSize = clamp(s, 2.0, 120.0);
+        float s = aSize * uScale / -mv.z * (1.0 - 0.45 * uWalk);
+        gl_PointSize = clamp(s, 2.0, 120.0 - 60.0 * uWalk);
         float tw = 1.0 - aTw * (0.5 + 0.5 * sin(uTime * (1.3 + aTw * 2.0) + position.x * 37.0 + position.z * 23.0));
         vA = uNight * tw * clamp(s / 2.0, 0.3, 1.0);
         vC = aColor;
@@ -341,7 +364,8 @@ export function createScene(canvas, labelLayer) {
         gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)));
       }`,
   });
-  function glowPoints(list) {
+  const glowMat = makeGlowMat(uNightShared);
+  function glowPoints(list, mat = glowMat) {
     const g = new THREE.BufferGeometry();
     const P3 = new Float32Array(list.length * 3), C3 = new Float32Array(list.length * 3), S = new Float32Array(list.length), Tw = new Float32Array(list.length);
     const c = new THREE.Color();
@@ -350,7 +374,7 @@ export function createScene(canvas, labelLayer) {
     g.setAttribute('aColor', new THREE.BufferAttribute(C3, 3));
     g.setAttribute('aSize', new THREE.BufferAttribute(S, 1));
     g.setAttribute('aTw', new THREE.BufferAttribute(Tw, 1));
-    const pts = new THREE.Points(g, glowMat); pts.frustumCulled = false; pts.renderOrder = 5;
+    const pts = new THREE.Points(g, mat); pts.frustumCulled = false; pts.renderOrder = 5;
     return pts;
   }
   // walk a polyline given in plan points; f(x, z, dirX, dirZ, distanceAlong)
@@ -374,20 +398,22 @@ export function createScene(canvas, labelLayer) {
     [[474, 686], [923, 686]],
     [[572, 457], [784, 408], [928, 365]],                                   // Garbani Rd
     [[559, 251], [572, 385], [588, 488], [583, 591], [562, 668], [545, 769]], // Sherman Rd
-    [[784, 410], [797, 488], [794, 565], [778, 642], [770, 700]],           // Main Street
+    MAIN_ST,                                                                // Main Street (centred between the shopfronts)
   ];
-  for (const r of ROADS) walk(r, 0.62, (x, z, dx, dz) => {
-    for (const sd of [-1, 1]) { const ox = x - dz * 0.17 * sd, oz = z + dx * 0.17 * sd; at(ox, oz, 0.14, '#ffc985', 0.26); at(ox, oz, 0.03, '#b0702e', 0.8); }
-  });
+  const LAMPS = [];
+  for (const r of ROADS) { const off = r === MAIN_ST ? 0.24 : 0.17; walk(r, 0.62, (x, z, dx, dz) => {
+    for (const sd of [-1, 1]) { const ox = x - dz * off * sd, oz = z + dx * off * sd; at(ox, oz, 0.14, '#ffc985', 0.26); at(ox, oz, 0.03, '#b0702e', 0.8); LAMPS.push([ox, oz]); }
+  }); }
   // Main Street and the paseo: festoon strings zig-zagging across the street
-  const FESTOON = [[[784, 410], [797, 488], [794, 565]], [[686, 352], [686, 684]]];
+  const FESTOON = [MAIN_ST.slice(0, 6), [[686, 352], [686, 684]]];
+  const FEST_ENDS = [];
   for (const r of FESTOON) {
     const ends = [];
     walk(r, 0.24, (x, z, dx, dz) => ends.push({ x, z, nx: -dz, nz: dx }));
     for (let i = 0; i < ends.length - 1; i++) {
-      const a = ends[i], b = ends[i + 1], sa = i % 2 ? 1 : -1, w = 0.13;
+      const main = r === FESTOON[0], a = ends[i], b = ends[i + 1], sa = i % 2 ? 1 : -1, w = main ? 0.27 : 0.13, top = main ? 0.16 : 0.13;
       const ax = a.x + a.nx * w * sa, az = a.z + a.nz * w * sa, bx = b.x - b.nx * w * sa, bz = b.z - b.nz * w * sa;
-      for (let j = 0; j <= 9; j++) { const t = j / 9, x = ax + (bx - ax) * t, z = az + (bz - az) * t; at(x, z, 0.13 - Math.sin(t * Math.PI) * 0.035, '#ffd59c', 0.09, 0.35); }
+      for (let j = 0; j <= 9; j++) { const t = j / 9, x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = top - Math.sin(t * Math.PI) * 0.035; at(x, z, y, '#ffd59c', 0.09, 0.35); FEST_ENDS.push({ x, z, y: H(x, z) + y }); }
       at(ax, az, 0.02, '#8a5a28', 0.7);
     }
   }
@@ -417,6 +443,32 @@ export function createScene(canvas, labelLayer) {
   const carGlow = glowPoints(Array.from({ length: CARS * 2 }, (_, i) => ({ x: 0, y: 0, z: 0, c: i % 2 ? '#ff3b2a' : '#fff1d2', s: i % 2 ? 0.07 : 0.1 })));
   scene.add(carGlow);
   const carPos = carGlow.geometry.getAttribute('position');
+
+  /* street level (walk mode) and events */
+  const street = createStreet({ scene, square, H, wx, wz, rng, mobile, SITES, LAMPS, FEST_ENDS, ROOFS, T, MAIN_ST, glowPoints, makeGlowMat });
+
+  /* sky and haze, only at eye level */
+  const SKYC = { dayHor: new THREE.Color(0.93, 0.89, 0.81), nightHor: new THREE.Color(0.08, 0.1, 0.17) };
+  const skyU = { uK: { value: 0 }, uNight: uNightShared };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({
+    uniforms: skyU, side: THREE.BackSide, depthWrite: false, depthTest: false, transparent: true, fog: false,
+    vertexShader: `varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uK; uniform float uNight; varying vec3 vD;
+      float hh(vec3 p) { p = fract(p * vec3(443.8, 441.4, 437.2)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
+      void main() {
+        float y = vD.y, t = smoothstep(-0.02, 0.5, y);
+        vec3 day = mix(vec3(0.93, 0.89, 0.81), vec3(0.47, 0.64, 0.83), t);
+        vec3 ngt = mix(vec3(0.08, 0.1, 0.17), vec3(0.012, 0.02, 0.055), t);
+        vec3 c = mix(day, ngt, uNight);
+        vec3 sd = normalize(vec3(16.0, 20.0, -13.0));
+        c += vec3(1.0, 0.86, 0.62) * pow(max(dot(vD, sd), 0.0), 18.0) * 0.32 * (1.0 - uNight);
+        vec3 g = floor(vD * 280.0);
+        c += vec3(0.85, 0.9, 1.0) * step(0.9972, hh(g)) * smoothstep(0.06, 0.35, y) * uNight * (0.6 + 0.4 * hh(g + 3.0));
+        gl_FragColor = vec4(c, uK);
+      }`,
+  }));
+  sky.renderOrder = -3; sky.frustumCulled = false; sky.visible = false; scene.add(sky);
+  scene.fog = new THREE.Fog(SKYC.dayHor.clone(), 5000, 6000);
 
   /* labels (positions in plan points) */
   const LABELS = [
@@ -453,6 +505,9 @@ export function createScene(canvas, labelLayer) {
   const cur = { ...goal };
   const extra = { az: 0, el: 0, spin: 0 };
   let zone = null, zoneMix = 0, lastTrees = -1, lastPhase = -1, split = null, nightGoal = 0, night = 0;
+  let walkGoal = 0, walkP = 0, walkK = 0, lastWalkK = 0, baseFov = 28;
+  const EV = { market: 0, festival: 0, holiday: 0 }, evGoal = { market: 0, festival: 0, holiday: 0 };
+  const camO = new THREE.Vector3(), tgtO = new THREE.Vector3();
   const DAY = { amb: new THREE.Color(0xfff8ee), sky: new THREE.Color(0xffffff), gnd: new THREE.Color(0xe6dccb), sun: new THREE.Color(0xfff3e2) };
   const MOON = { amb: new THREE.Color(0x6a7cc0), sky: new THREE.Color(0x7088c8), gnd: new THREE.Color(0x2a2438), sun: new THREE.Color(0xb4c4f2) };
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -463,10 +518,13 @@ export function createScene(canvas, labelLayer) {
       const t = T[i];
       const k = Math.max(0.0005, Math.min(smooth(cur.trees * 1.5 - t.t * 0.5), smooth((cur.phase - t.p + 0.8 - t.t * 0.3) / 0.5)));
       const s = t.s * k;
-      o3.position.set(t.x, H(t.x, t.z) + s * 0.95, t.z); o3.scale.set(s, s * 1.15, s); o3.rotation.set(0, t.x * 3.1, 0);
+      const lift = walkK * s * 0.9;
+      o3.position.set(t.x, H(t.x, t.z) + s * 0.95 + lift, t.z); o3.scale.set(s, s * 1.15, s); o3.rotation.set(0, t.x * 3.1, 0);
       o3.updateMatrix(); trees.setMatrixAt(i, o3.matrix);
+      if (walkK > 0.001) { o3.position.y = H(t.x, t.z); o3.scale.set(k, Math.max(0.001, lift + s * 0.1), k); o3.rotation.set(0, 0, 0); o3.updateMatrix(); trunks.setMatrixAt(i, o3.matrix); }
     }
     trees.instanceMatrix.needsUpdate = true;
+    if (walkK > 0.001) trunks.instanceMatrix.needsUpdate = true;
   }
 
   let w = 0, h = 0;
@@ -475,7 +533,7 @@ export function createScene(canvas, labelLayer) {
     w = Math.max(1, r.width); h = Math.max(1, r.height);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w / h < 0.8 ? 46 : w / h < 1.25 ? 36 : 28;
+    baseFov = camera.fov = w / h < 0.8 ? 46 : w / h < 1.25 ? 36 : 28;
     camera.updateProjectionMatrix();
     glowU.uScale.value = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   }
@@ -501,12 +559,42 @@ export function createScene(canvas, labelLayer) {
     glow.visible = carGlow.visible = n > 0.002;
 
     const az = cur.az + extra.az + extra.spin, el = Math.min(1.5, Math.max(0.12, cur.el + extra.el));
-    camera.position.set(
+    camO.set(
       cur.tx + cur.dist * Math.sin(az) * Math.cos(el),
       cur.ty + cur.dist * Math.sin(el),
       cur.tz + cur.dist * Math.cos(az) * Math.cos(el));
-    camera.lookAt(cur.tx, cur.ty, cur.tz);
-    camera.setViewOffset(w, h, -cur.shift * w, cur.rise * h, w, h);
+    tgtO.set(cur.tx, cur.ty, cur.tz);
+
+    // walk mode: glide from the orbit down to eye level on Main Street
+    walkP = clamp01(walkP + (walkGoal ? 1 : -1) * dt / 2.6);
+    walkK = walkP < 0.5 ? 4 * walkP ** 3 : 1 - (-2 * walkP + 2) ** 3 / 2;
+    if (walkK > 0) {
+      if (walkGoal && walkP >= 1) street.step(dt, performance.now());
+      const fp = street.computePose();
+      camera.position.lerpVectors(camO, fp.pos, walkK);
+      // look at the street before arriving, so the descent reads as one move
+      const lk = smooth(walkK * 1.25);
+      camera.lookAt(tgtO.lerp(fp.target, lk));
+    } else { camera.position.copy(camO); camera.lookAt(tgtO); }
+    const sk = smooth((walkK - 0.45) / 0.55);
+    uWalkS.value = sk;
+    if (walkK !== lastWalkK || walkK > 0) {
+      camera.fov = lerp(baseFov, w / h < 0.8 ? 70 : 58, walkK);
+      camera.near = lerp(0.5, 0.006, smooth(walkK * 1.6)); camera.far = lerp(300, 140, walkK);
+      camera.updateProjectionMatrix();
+      glowU.uScale.value = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+      scene.fog.near = lerp(5000, 3.5, sk); scene.fog.far = lerp(6000, 24, sk);
+      if (Math.abs(walkK - lastWalkK) > 0.004 || (walkK !== lastWalkK && (walkK === 0 || walkK === 1))) { lastTrees = -1; }
+      lastWalkK = walkK;
+    }
+    scene.fog.color.lerpColors(SKYC.dayHor, SKYC.nightHor, n);
+    sky.visible = sk > 0.002; skyU.uK.value = sk; sky.position.copy(camera.position);
+    trunks.visible = walkK > 0.001;
+    camera.setViewOffset(w, h, -cur.shift * w * (1 - walkK), cur.rise * h * (1 - walkK), w, h);
+
+    // events fade in and out
+    for (const key in EV) { EV[key] += (evGoal[key] - EV[key]) * (1 - Math.pow(0.2, dt)); if (Math.abs(evGoal[key] - EV[key]) < 0.001) EV[key] = evGoal[key]; }
+    street.update({ walkK, night: n, ev: EV, time, dt, phase: cur.phase });
 
     const phase0 = smooth(cur.phase / 0.55);            // today -> plan drawing, creek appears
     gU.uPlan.value = smooth(cur.plan) * phase0;
@@ -525,7 +613,8 @@ export function createScene(canvas, labelLayer) {
     const sqK = Math.min(smooth((cur.build - 0.55) / 0.4), smooth((cur.phase - 0.35) / 0.55));
     square.visible = sqK > 0.01; square.scale.setScalar(Math.max(0.001, sqK * 1.25));
     if (square.visible) {
-      for (let i = 0; i < crowdN; i++) { const c = crowdData[i]; o3.position.set(c.x, 0.03 + Math.abs(Math.sin(time * c.sp + c.ph)) * 0.008, c.z); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); crowd.setMatrixAt(i, o3.matrix); }
+      crowd.count = Math.max(EV.market, EV.festival) > 0.5 ? crowdN : crowdBase;
+      for (let i = 0; i < crowd.count; i++) { const c = crowdData[i]; o3.position.set(c.x, 0.03 + Math.abs(Math.sin(time * c.sp + c.ph)) * 0.008, c.z); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); crowd.setMatrixAt(i, o3.matrix); }
       crowd.instanceMatrix.needsUpdate = true;
     }
     for (let i = 0; i < CARS; i++) {
@@ -556,7 +645,7 @@ export function createScene(canvas, labelLayer) {
 
     for (const l of LABELS) {
       const pl = smooth(cur.plan) * phase0;
-      const op = l.g === 'roads' ? cur.lRoads : l.g === 'proads' ? cur.lRoads * pl : l.g === 'today' ? cur.lRoads * (1 - pl) : l.g === 'nature' ? cur.lNature : cur.lPlaces * smooth((cur.phase - 0.3) / 0.6);
+      const op = (1 - walkK) * (l.g === 'roads' ? cur.lRoads : l.g === 'proads' ? cur.lRoads * pl : l.g === 'today' ? cur.lRoads * (1 - pl) : l.g === 'nature' ? cur.lNature : cur.lPlaces * smooth((cur.phase - 0.3) / 0.6));
       v3.copy(l.v).project(camera);
       const vis = op > 0.02 && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
       l.el.style.opacity = vis ? op.toFixed(3) : '0';
@@ -568,7 +657,7 @@ export function createScene(canvas, labelLayer) {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   // the building under a screen point (only ones standing at the current phase)
   function pick(clientX, clientY) {
-    if (cur.build < 0.9) return null;
+    if (cur.build < 0.9 || walkK > 0) return null;
     const r = canvas.getBoundingClientRect();
     ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     if (split !== null && (clientX - r.left) / r.width < split) return null;   // nothing built on the "today" side
@@ -584,5 +673,11 @@ export function createScene(canvas, labelLayer) {
   resize();
   return { goal, cur, extra, frame, resize, pick, setZone(z) { zone = z; }, snap() { Object.assign(cur, goal); },
     setHover(id) { uHoverS.value = id == null ? -1 : id; }, setPhaseHi(p) { uHiS.value = p || 0; }, setSplit(v) { split = v == null ? null : clamp01(v); },
-    setNight(v) { nightGoal = v ? 1 : 0; }, get night() { return night; } };
+    setNight(v) { nightGoal = v ? 1 : 0; }, get night() { return night; },
+    // walk mode
+    walk: street.W, walkSides: street.sides, walkNearest: street.nearest,
+    setWalk(on) { if (on && !walkGoal && walkP === 0) street.reset(); walkGoal = on ? 1 : 0; },
+    get walkK() { return walkK; },
+    // events: '', 'market', 'festival', 'holiday'
+    setEvent(name) { for (const key in evGoal) evGoal[key] = key === name ? 1 : 0; } };
 }

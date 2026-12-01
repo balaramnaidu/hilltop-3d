@@ -978,3 +978,89 @@ html.tour-on .dock { transform: translateY(140%) !important; }
   .plan.is-phasing .ph3__cap { display: block; flex: 0 0 100%; order: -1; padding: 2px 4px 4px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--clay); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .plan.is-night .ph3__cap { color: var(--gold-2); }
 }
+
+/* =====================================================================
+   Walk mode and events (master plan)
+   ===================================================================== */
+.walkbtn, .eventsbtn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 13px; border-radius: 999px; border: 1px solid var(--rule); background: rgba(238, 232, 220, .8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 13.5px; font-weight: 500; white-space: nowrap; transition: background .5s ease, color .5s ease, border-color .5s ease, opacity .6s ease; }
+.walkbtn svg, .eventsbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.walkbtn svg circle { fill: currentColor; stroke: none; }
+.walkbtn:hover, .eventsbtn:hover, .eventsbtn[aria-expanded="true"] { border-color: var(--ink); }
+.eventsbtn b { font-weight: 500; color: var(--clay); }
+.eventsbtn b:empty { display: none; }
+.plan.is-night .walkbtn, .plan.is-night .eventsbtn { background: rgba(14, 20, 36, .72); border-color: rgba(238, 240, 245, .16); color: #e9ebf2; }
+.plan.is-night .eventsbtn b { color: var(--gold-2); }
+.plan__ctrl { flex-wrap: wrap; justify-content: flex-end; max-width: min(1040px, calc(100vw - var(--gut) * 2 - 76px)); }
+.events { position: relative; }
+.events__menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 6; width: 300px; padding: 14px 8px 10px; border-radius: 8px; background: rgba(247, 242, 233, .96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(195, 154, 82, .45); box-shadow: 0 24px 60px rgba(20, 16, 8, .24); }
+.events__menu[hidden] { display: none; }
+.events__head { margin: 0 10px 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-3); }
+.events__menu [role="menuitemradio"] { display: grid; grid-template-columns: 16px 1fr; gap: 0 10px; width: 100%; padding: 9px 10px; border-radius: 6px; text-align: left; transition: background .25s; }
+.events__menu [role="menuitemradio"]:hover, .events__menu [role="menuitemradio"]:focus-visible { background: rgba(27, 28, 25, .06); outline: none; }
+.events__menu [role="menuitemradio"][aria-checked="true"] { background: rgba(181, 83, 43, .1); }
+.events__menu b { font-weight: 500; font-size: 14.5px; }
+.events__menu span { grid-column: 2; font-size: 12.5px; color: var(--ink-2); }
+.ev-dot { grid-row: span 2; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; }
+.ev-dot--day { background: #e2c26a; }
+.ev-dot--market { background: conic-gradient(#b5532b 0 25%, #f6f1e6 0 50%, #6f8b78 0 75%, #e2c26a 0); }
+.ev-dot--festival { background: conic-gradient(#ff6b5a, #ffc94a, #5ad1c8, #c78bff, #ff6b5a); box-shadow: 0 0 10px rgba(255, 150, 90, .6); }
+.ev-dot--holiday { background: radial-gradient(circle, #fff3d6 0 30%, #ffc061 31% 60%, #2c4a35 61%); }
+.events__note { margin: 8px 10px 0; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 11.5px; line-height: 1.45; color: var(--ink-3); }
+.plan.is-night .events__menu { background: rgba(12, 18, 33, .94); color: #eef0f5; border-color: rgba(236, 212, 156, .3); }
+.plan.is-night .events__menu span, .plan.is-night .events__note { color: rgba(238, 240, 245, .62); }
+.plan.is-night .events__head { color: var(--gold-2); }
+.plan.is-night .events__menu [role="menuitemradio"]:hover, .plan.is-night .events__menu [role="menuitemradio"]:focus-visible { background: rgba(238, 240, 245, .08); }
+.plan.is-night .events__menu [role="menuitemradio"][aria-checked="true"] { background: rgba(236, 212, 156, .14); }
+.plan.is-night .events__note { border-color: rgba(238, 240, 245, .14); }
+.evtag { position: absolute; z-index: 3; left: 50%; bottom: clamp(26px, 5vh, 48px); transform: translateX(-50%); margin: 0; padding: 7px 14px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: rgba(238, 232, 220, .82); border: 1px solid var(--rule); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); pointer-events: none; }
+.evtag[hidden] { display: none; }
+.plan.is-night .evtag { color: var(--gold-2); background: rgba(12, 18, 33, .7); border-color: rgba(236, 212, 156, .25); }
+.plan:not(.is-walking) .evtag { bottom: auto; top: clamp(140px, 18vh, 190px); left: auto; right: calc(var(--gut) + 76px); transform: none; }
+
+/* walk mode */
+.walk { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.walk[hidden] { display: none; }
+.walk.is-on .tour__card { opacity: 1; transform: none; }
+.walk .tour__card { bottom: clamp(24px, 5vh, 48px); width: min(430px, calc(100vw - var(--gut) * 2)); }
+.walk__title { font-size: clamp(28px, 2.5vw, 38px); }
+.walk__text { min-height: 3.1em; font-size: 15px; }
+.walk.is-paused .tour__btn .i-pause { display: none; }
+.walk.is-paused .tour__btn .i-play { display: block; }
+.walk__sides { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid rgba(27, 28, 25, .12); }
+.walk__sides dt { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.walk__sides dd { margin: 3px 0 0; font-size: 14px; line-height: 1.35; }
+.walk__sides dd span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--ink-3); }
+.walk__track { position: relative; height: 26px; margin: 12px 0 8px; }
+.walk__rail { position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: rgba(27, 28, 25, .14); overflow: hidden; }
+.walk__rail b { position: absolute; inset: 0; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+.walk__stops button { position: absolute; top: 8px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--paper-3); border: 1.5px solid var(--gold-3); z-index: 2; transition: transform .25s var(--ease); }
+.walk__stops button:hover { transform: scale(1.3); }
+.walk__track input { position: absolute; inset: 0; width: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.walk__track input:focus-visible + * , .walk__track:focus-within .walk__rail { outline: 2px solid var(--clay); outline-offset: 4px; }
+.walk__hint { position: absolute; left: 50%; top: clamp(18px, 3vh, 28px); transform: translateX(-50%); margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(20, 22, 26, .42); color: #f5f1e8; font-size: 12.5px; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .8s ease 1.6s; }
+.walk__hint kbd { font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 3px; }
+.walk.is-on .walk__hint { opacity: 1; }
+.plan.is-night .walk__sides { border-color: rgba(238, 240, 245, .14); }
+.plan.is-night .walk__sides dt, .plan.is-night .walk__sides dd span { color: rgba(238, 240, 245, .55); }
+.plan.is-night .walk__rail { background: rgba(238, 240, 245, .16); }
+.plan.is-night .walk__stops button { background: #0c1221; border-color: var(--gold-2); }
+.plan.is-walking .plan__ui, .plan.is-walking .plan__note, .plan.is-walking .plan__tools, .plan.is-walking .tourbtn, .plan.is-walking .walkbtn,
+.plan.is-walking .thennow, .plan.is-walking .parcelsbtn, .plan.is-walking .ph3, .plan.is-walking .split, .plan.is-walking .ptip { opacity: 0; pointer-events: none; }
+.plan.is-walking::before, .plan.is-walking::after { opacity: 0; }
+.plan.is-walking .plan__stage { cursor: grab; touch-action: none; }
+.plan.is-walking .plan__ctrl { top: clamp(18px, 3vh, 28px); }
+.plan.is-walking .plan__ctrl .tourbtn, .plan.is-walking .plan__ctrl .walkbtn, .plan.is-walking .plan__ctrl .thennow, .plan.is-walking .plan__ctrl .parcelsbtn { display: none; }
+.plan.is-touring .walkbtn { opacity: 0; pointer-events: none; }
+@media (max-width: 900px) {
+  .walkbtn, .eventsbtn { height: 38px; font-size: 12.5px; padding: 0 13px 0 11px; }
+  .walk .tour__card { left: 12px; right: 12px; width: auto; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 16px 16px 12px; }
+  .walk__text { min-height: 0; font-size: 14px; }
+  .walk__title { font-size: 26px; margin: 6px 0 4px; }
+  .walk__hint { display: none; }
+  .walk .tour__exit kbd { display: none; }
+  .events__menu { right: auto; left: 0; width: min(300px, calc(100vw - 40px)); }
+  .plan.is-walking .plan__ctrl { top: 12px; left: 12px; right: auto; }
+  .plan:not(.is-walking) .evtag { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .walkbtn { display: none; } }
+.no-gl .walkbtn, .no-gl .events { display: none; }
