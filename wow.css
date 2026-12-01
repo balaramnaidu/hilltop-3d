@@ -36,18 +36,28 @@
 .no-gl .hero { background: linear-gradient(180deg, rgba(238,232,220,.9), rgba(238,232,220,.55) 45%, rgba(238,232,220,.96)), url("assets/img/hero-district.webp") center / cover; }
 
 /* ---------- live sky moods ---------- */
+/* one tint layer per mood, so the time-lapse cross-fades instead of jumping */
+.dive__tint[data-t="dawn"] { mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255, 170, 190, .75) 0%, rgba(255, 196, 160, .45) 40%, rgba(120, 140, 200, .25) 100%); }
+.dive[data-sky="dawn"] .dive__tint[data-t="dawn"] { opacity: 1; }
+.dive__tint[data-t="day"] { mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(140, 190, 255, .55) 0%, rgba(255, 255, 255, 0) 55%); }
+.dive[data-sky="day"] .dive__tint[data-t="day"] { opacity: 1; }
+.dive__tint[data-t="golden"] { mix-blend-mode: soft-light; background: radial-gradient(70% 70% at 8% 30%, rgba(255, 190, 110, .7) 0%, rgba(255, 160, 80, .2) 60%, rgba(0, 0, 0, 0) 100%); }
+.dive[data-sky="golden"] .dive__tint[data-t="golden"] { opacity: 1; }
+.dive__tint[data-t="dusk"] { mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(70, 60, 130, .85) 0%, rgba(150, 90, 120, .55) 45%, rgba(60, 50, 90, .5) 100%); }
+.dive[data-sky="dusk"] .dive__tint[data-t="dusk"] { opacity: 1; }
+.dive__tint[data-t="night"] { mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(10, 18, 52, .97) 0%, rgba(30, 44, 100, .78) 38%, rgba(70, 70, 120, .42) 70%, rgba(90, 80, 110, .3) 100%); }
+.dive[data-sky="night"] .dive__tint[data-t="night"] { opacity: 1; }
+.dive.is-lapse .dive__img, .dive.is-lapse .dive__tint, .dive.is-lapse .dive__lights, .dive.is-lapse .dive__stars { transition-duration: 3.2s; transition-timing-function: ease-in-out; }
+.skychip__text b { transition: color .4s; }
+.skychip.is-lapse .skychip__orb::after { animation-duration: 1.4s; }
+
 .dive[data-sky="dawn"] .dive__img { filter: saturate(1.02) brightness(1.02) hue-rotate(-6deg); }
-.dive[data-sky="dawn"] .dive__tint { opacity: 1; mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255, 170, 190, .75) 0%, rgba(255, 196, 160, .45) 40%, rgba(120, 140, 200, .25) 100%); }
 .dive[data-sky="day"] .dive__img { filter: saturate(1.05) brightness(1.06) contrast(1.02) hue-rotate(4deg); }
-.dive[data-sky="day"] .dive__tint { opacity: 1; mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(140, 190, 255, .55) 0%, rgba(255, 255, 255, 0) 55%); }
 .dive[data-sky="golden"] .dive__img { filter: saturate(1.08) contrast(1.03); }
-.dive[data-sky="golden"] .dive__tint { opacity: 1; mix-blend-mode: soft-light; background: radial-gradient(70% 70% at 8% 30%, rgba(255, 190, 110, .7) 0%, rgba(255, 160, 80, .2) 60%, rgba(0, 0, 0, 0) 100%); }
 .dive[data-sky="dusk"] .dive__img { filter: brightness(.62) saturate(.9) contrast(1.06) hue-rotate(-8deg); }
-.dive[data-sky="dusk"] .dive__tint { opacity: 1; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(70, 60, 130, .85) 0%, rgba(150, 90, 120, .55) 45%, rgba(60, 50, 90, .5) 100%); }
 .dive[data-sky="dusk"] .dive__lights { opacity: .7; }
 .dive[data-sky="dusk"] .dive__stars { opacity: .5; }
 .dive[data-sky="night"] .dive__img { filter: brightness(.58) saturate(.75) contrast(1.15) hue-rotate(-14deg); }
-.dive[data-sky="night"] .dive__tint { opacity: 1; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(10, 18, 52, .97) 0%, rgba(30, 44, 100, .78) 38%, rgba(70, 70, 120, .42) 70%, rgba(90, 80, 110, .3) 100%); }
 .dive[data-sky="night"] .dive__lights { opacity: 1; }
 .dive[data-sky="night"] .dive__stars { opacity: 1; }
 .dive[data-sky="dusk"] .dive__cloud { filter: blur(2px) brightness(.6) sepia(.3) hue-rotate(210deg); }

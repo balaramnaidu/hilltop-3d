@@ -2,7 +2,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createScene, PHASE_COUNT } from './scene.js';
-import { createShowcase } from './showcase.js';
 import { createCreek } from './creek.js';
 import { wireLeadForm } from './leads.js';
 import { initWow } from './wow.js';
@@ -41,9 +40,20 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   if (!target) return;
   e.preventDefault();
   closeMenu();
-  if (lenis) lenis.scrollTo(target, { offset: id === '#plan' ? 0 : -10, duration: 1.6 });
-  else target.scrollIntoView();
+  const off = jumpOffset(target);
+  navLock = Date.now() + 2400;
+  if (lenis) lenis.scrollTo(target, { offset: off, duration: 1.6 });
+  else window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY + off);
 }));
+
+/* land a section's first line of content just under the nav, not its top padding */
+let navLock = 0;
+function jumpOffset(t) {
+  if (t.id === 'plan') return 0;
+  const navH = (document.getElementById('nav') || {}).offsetHeight || 0;
+  const pad = parseFloat(getComputedStyle(t).paddingTop) || 0;
+  return Math.round(pad - navH - (innerWidth < 760 ? 18 : 40));
+}
 
 /* ---------- nav ---------- */
 const nav = $('#nav'), burger = $('#burger'), menu = $('#menu'), dock = $('.dock');
@@ -57,7 +67,7 @@ let lastY = 0;
 function onScroll() {
   const y = window.scrollY, jEl = $('#journey'), journeyEnd = jEl.offsetTop + jEl.offsetHeight - 80;
   nav.classList.toggle('is-solid', y > journeyEnd);
-  nav.classList.toggle('is-hidden', y > lastY && y > journeyEnd + 300 && !menu.classList.contains('is-open'));
+  nav.classList.toggle('is-hidden', Date.now() > navLock && y > lastY && y > journeyEnd + 300 && !menu.classList.contains('is-open'));
   const inv = $('#invest').getBoundingClientRect().top;
   dock.classList.toggle('is-on', y > window.innerHeight * 0.6 && inv > window.innerHeight * 0.7);
   spy();
@@ -418,14 +428,32 @@ if (scene) {
   phText.textContent = PHASES[3].text;
   // phones: the timeline sits just under the control row, however it wraps
   const ctrlEl = $('.plan__ctrl');
-  const placePh = () => { ph3.style.top = desktop() ? '' : (ctrlEl.offsetTop + ctrlEl.offsetHeight + 10) + 'px'; };
+  // desktop: the timeline lives small in the left column, under the heading, never over the model
+  const phHome = ph3.parentNode, phAfter = ph3.nextSibling, planHead = $('.plan__head');
+  const placePh = () => {
+    const side = desktop();
+    if (side && ph3.parentNode !== planHead.parentNode) planHead.after(ph3);
+    else if (!side && ph3.parentNode !== phHome) phHome.insertBefore(ph3, phAfter);
+    ph3.classList.toggle('ph3--side', side);
+    ph3.style.top = side ? '' : (ctrlEl.offsetTop + ctrlEl.offsetHeight + 10) + 'px';
+  };
   placePh(); addEventListener('resize', placePh);
 
   /* ---------- land assembly: the parcel list ---------- */
   const parcelsEl = $('#parcels'), parcelsBtn = $('#parcelsBtn');
+  // open the list right under the Parcels button, wherever the control row puts it
+  const placeParcels = () => {
+    const pr = planEl.getBoundingClientRect(), br = parcelsBtn.getBoundingClientRect();
+    const w = parcelsEl.offsetWidth || 340;
+    const left = Math.max(12, Math.min(br.left - pr.left, pr.width - w - 12));
+    parcelsEl.style.left = left + 'px'; parcelsEl.style.right = 'auto';
+    const top = br.bottom - pr.top + 10;
+    parcelsEl.style.top = top + 'px'; parcelsEl.style.maxHeight = Math.max(220, pr.height - top - 24) + 'px';
+  };
+  addEventListener('resize', () => { if (!parcelsEl.hidden) placeParcels(); });
   const setParcels = (on) => {
     parcelsBtn.setAttribute('aria-expanded', String(on));
-    if (on) { parcelsEl.hidden = false; requestAnimationFrame(() => parcelsEl.classList.add('is-on')); }
+    if (on) { parcelsEl.hidden = false; placeParcels(); requestAnimationFrame(() => parcelsEl.classList.add('is-on')); }
     else { parcelsEl.classList.remove('is-on'); setTimeout(() => { if (parcelsBtn.getAttribute('aria-expanded') === 'false') parcelsEl.hidden = true; }, 350); }
   };
   parcelsBtn.addEventListener('click', () => setParcels(parcelsBtn.getAttribute('aria-expanded') !== 'true'));
@@ -675,18 +703,20 @@ if (scene) {
 }
 $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (startTour) startTour(); }));
 
-/* ---------- buildings showcase (models load only when the section is near) ---------- */
-if (scene) {
-  let sc = null, on = false, asked = false;
-  const tabs = $$('.btab');
-  const pick = (name) => { tabs.forEach((t) => { const a = t.dataset.model === name; t.classList.toggle('is-active', a); t.setAttribute('aria-selected', String(a)); }); if (sc) sc.show(name).catch(() => {}); };
-  tabs.forEach((t) => t.addEventListener('click', () => pick(t.dataset.model)));
-  const start = () => { if (sc || !window.__HILLTOP_MODELS) return; sc = createShowcase($('#showcase')); sc.show(($('.btab.is-active') || tabs[0]).dataset.model).catch(() => {}); addEventListener('resize', () => sc.resize()); };
-  ScrollTrigger.create({ trigger: '#buildings', start: 'top 250%', end: 'bottom -50%', onToggle: (s) => {
-    if (s.isActive && !asked) { asked = true; const el = document.createElement('script'); el.src = 'dist/models.js'; el.onload = start; document.head.appendChild(el); }
-  } });
-  ScrollTrigger.create({ trigger: '#buildings', start: 'top bottom', end: 'bottom top', onToggle: (s) => { on = s.isActive; if (on) start(); } });
-  gsap.ticker.add(() => { if (on && sc) sc.frame(); });
+/* ---------- buildings: block and landscape pictures, one per tab, auto-advancing ---------- */
+{
+  const tabs = $$('.btab'), shots = $$('#buildShow img');
+  let k = 0, timer = null;
+  const pick = (n) => {
+    k = (n + shots.length) % shots.length;
+    tabs.forEach((t, i) => { t.classList.toggle('is-active', i === k); t.setAttribute('aria-selected', String(i === k)); });
+    shots.forEach((im, i) => im.classList.toggle('is-on', i === k));
+  };
+  const auto = () => { clearInterval(timer); if (!reduced) timer = setInterval(() => pick(k + 1), 6500); };
+  tabs.forEach((t) => t.addEventListener('click', () => { pick(+t.dataset.shot); auto(); }));
+  const show = $('#buildShow');
+  if (show) { show.addEventListener('mouseenter', () => clearInterval(timer)); show.addEventListener('mouseleave', auto); }
+  auto();
 }
 
 /* ---------- vision slideshow ---------- */
