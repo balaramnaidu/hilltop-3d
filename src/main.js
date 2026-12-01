@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { createScene, PHASE_COUNT } from './scene.js';
 import { createShowcase } from './showcase.js';
 import { createCreek } from './creek.js';
+import { wireLeadForm } from './leads.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s);
@@ -162,7 +163,7 @@ const PLAN_VIEW = {
 };
 const P = { ...PLAN_VIEW[''], plan: 1, build: 1, trees: 1, phase: 3, lRoads: 1, lNature: 1, lPlaces: 1, shift: 0, rise: 0 };
 let mode = 'journey', journeyOn = true, planOn = false, heroIdle = true;
-let nightOn = false, touring = false, tourPaused = false, startTour = null, walking = false, eventName = '';
+let nightOn = false, touring = false, tourPaused = false, startTour = null, walking = false, eventName = '', startWalkFn = null;
 const planEl = $('#plan'), dayNight = $('#dayNight');
 const drag = { az: 0, el: 0, active: false, last: 0 };
 const PH = { v: 3 };
@@ -625,6 +626,7 @@ if (scene) {
     if (lenis) lenis.scrollTo(planEl, { offset: 0, duration: Math.min(2.6, 1.2 + Math.abs(top) / 4000), force: true, onComplete: () => setTimeout(beginWalk, 120) });
     else { planEl.scrollIntoView(); setTimeout(beginWalk, 200); }
   };
+  startWalkFn = startWalk;
   $('#walkStart').addEventListener('click', startWalk);
   $$('[data-walk]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); startWalk(); }));
   $('#walkExit').addEventListener('click', endWalk);
@@ -906,3 +908,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { Sc
 /* ---------- premium polish: scroll progress, photo depth, ambient sound ---------- */
 import { initPolish } from './polish.js';
 initPolish({ reduced });
+
+/* ---------- investor and leasing corner ---------- */
+wireLeadForm($('#askForm'), {
+  subject: (d) => `Hilltop District — inquiry: ${d.interest || 'general'}`,
+  okText: 'Thank you. Your inquiry has been sent to the Hilltop District team.',
+});
+// arriving at /#walk drops straight into the Main Street walk
+if (location.hash === '#walk' && startWalkFn) addEventListener('load', () => setTimeout(startWalkFn, 1600));
