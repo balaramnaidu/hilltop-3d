@@ -5,6 +5,7 @@ import { createScene, PHASE_COUNT } from './scene.js';
 import { createShowcase } from './showcase.js';
 import { createCreek } from './creek.js';
 import { wireLeadForm } from './leads.js';
+import { initWow } from './wow.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s);
@@ -54,7 +55,7 @@ burger.addEventListener('click', () => {
 });
 let lastY = 0;
 function onScroll() {
-  const y = window.scrollY, journeyEnd = $('#menifee').offsetTop - 80;
+  const y = window.scrollY, jEl = $('#journey'), journeyEnd = jEl.offsetTop + jEl.offsetHeight - 80;
   nav.classList.toggle('is-solid', y > journeyEnd);
   nav.classList.toggle('is-hidden', y > lastY && y > journeyEnd + 300 && !menu.classList.contains('is-open'));
   const inv = $('#invest').getBoundingClientRect().top;
@@ -138,6 +139,10 @@ mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
   });
 });
 
+/* ---------- home page wow: live sky, dive, stats band, reel, gold headlines, cursor ---------- */
+const wow = initWow({ reduced, useCine, lenis });
+let cineEnd = 0.075;
+
 /* ---------- journey: scroll builds the district ---------- */
 const VIEW = {
   hero:     { az: 1.15, el: 0.46, dist: 52, tx: 0,     ty: 0.2, tz: 0.5 },
@@ -174,33 +179,43 @@ if (scene) {
     onUpdate: (st) => {
       $('#journeyBar').style.transform = `scaleY(${st.progress})`; heroIdle = st.progress < 0.02;
       if (useCine) {
-        nav.classList.toggle('is-dark', st.progress < 0.05);
-        const vis = st.progress < 0.1;
+        nav.classList.toggle('is-dark', st.progress < cineEnd);
+        const vis = st.progress < cineEnd * 1.4;
+        if (wow) wow.dive(st.progress);
         if (vis !== cineVis) { cineVis = vis; if (vis) cineVideo.play().catch(() => {}); else cineVideo.pause(); }
       }
     },
   } });
   let cineVis = true;
+  // with the hero still, the first stretch of scroll is a dive from the clouds down to the square (wow.js);
+  // everything after it is pushed back by D so the film and the model keep their timing
+  const D = useCine && wow ? 1.5 : 0;
+  if (D) {
+    tl.to('#hero', { autoAlpha: 0, y: -40, duration: 0.3, ease: 'power2.in' }, 0.03)
+      .to('#dive', { autoAlpha: 0, duration: 0.35, ease: 'power1.inOut' }, D - 0.3);
+  }
   // the film closes into a window and dissolves, leaving the live model underneath
-  if (useCine) tl.fromTo(cine, { clipPath: 'inset(0% 0% 0% 0% round 0px)', autoAlpha: 1 }, { clipPath: 'inset(10% 12% 18% 12% round 22px)', duration: 0.55, ease: 'power2.in' }, 0.02)
-    .to(cine, { autoAlpha: 0, duration: 0.42, ease: 'power1.in' }, 0.36);
+  if (useCine) tl.fromTo(cine, { clipPath: 'inset(0% 0% 0% 0% round 0px)', autoAlpha: 1 }, { clipPath: 'inset(10% 12% 18% 12% round 22px)', duration: 0.55, ease: 'power2.in' }, D + 0.02)
+    .to(cine, { autoAlpha: 0, duration: 0.42, ease: 'power1.in' }, D + 0.36);
   const show = (n, at, until) => {
     const el = $(`.chapter[data-chapter="${n}"]`);
-    tl.fromTo(el, { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, at);
-    if (until) tl.to(el, { autoAlpha: 0, y: -24, duration: 0.4, ease: 'power2.in' }, until);
+    tl.fromTo(el, { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, D + at);
+    if (until) tl.to(el, { autoAlpha: 0, y: -24, duration: 0.4, ease: 'power2.in' }, D + until);
   };
-  tl.to('#hero', { autoAlpha: 0, y: -40, duration: 0.7, ease: 'power2.in' }, 0.15)
-    // 01 land
-    .to(J, { ...VIEW.land, build: 0, trees: 0, plan: 0, lRoads: 1, shift: SIDE, rise: CH_RISE, duration: 1.6 }, 0.25)
-    .to('.journey__scrim', { opacity: 1, duration: 0.8, ease: 'none' }, 0.5)
+  if (!D) tl.to('#hero', { autoAlpha: 0, y: -40, duration: 0.7, ease: 'power2.in' }, 0.15);
+  // 01 land
+  tl.to(J, { ...VIEW.land, build: 0, trees: 0, plan: 0, lRoads: 1, shift: SIDE, rise: CH_RISE, duration: 1.6 }, D + 0.25)
+    .to('.journey__scrim', { opacity: 1, duration: 0.8, ease: 'none' }, D + 0.5)
     // 02 creek
-    .to(J, { ...VIEW.open, plan: 1, trees: 1, lRoads: 0, lNature: 1, duration: 1.5 }, 3.0)
+    .to(J, { ...VIEW.open, plan: 1, trees: 1, lRoads: 0, lNature: 1, duration: 1.5 }, D + 3.0)
     // 03 streets
-    .to(J, { ...VIEW.blocks, lRoads: 1, lNature: 0, duration: 1.4 }, 5.1)
+    .to(J, { ...VIEW.blocks, lRoads: 1, lNature: 0, duration: 1.4 }, D + 5.1)
     // 04 district
-    .to(J, { ...VIEW.district, build: 1, lRoads: 0, lPlaces: 1, duration: 2.0 }, 7.2)
-    .to({}, { duration: 0.6 }, 9.6);
+    .to(J, { ...VIEW.district, build: 1, lRoads: 0, lPlaces: 1, duration: 2.0 }, D + 7.2)
+    .to({}, { duration: 0.6 }, D + 9.6);
   show(1, 1.1, 2.9); show(2, 3.5, 5.0); show(3, 5.6, 7.1); show(4, 7.9, null);
+  cineEnd = (D + 0.6) / tl.duration();
+  if (wow) wow.setDiveSpan(D / tl.duration());
 
   ScrollTrigger.create({ trigger: '#journey', start: 'top bottom', end: 'bottom top', onToggle: (s) => { journeyOn = s.isActive; } });
   ScrollTrigger.create({ trigger: '#plan', start: 'top bottom', end: 'bottom top', onToggle: (s) => { planOn = s.isActive; } });
