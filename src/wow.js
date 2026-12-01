@@ -123,25 +123,66 @@ export function moodFor(date) {
   return 'day';
 }
 
+// The time-lapse runs a continuous clock: daylight hours pass at about one hour every
+// 0.9 seconds, the night at about three hours a second, so a full day takes ~18 seconds.
+// Each look (tints, photo grading, lights, stars, cloud colour) is keyed to the hour and
+// blended smoothly between keys, so the light shifts minute by minute with no holds.
+const LAPSE_KEYS = [
+  // hour, tints [dawn, day, golden, dusk, night], photo [brightness, saturate, contrast, hue], lights, stars, clouds [brightness, sepia, hue, opacity], cloud shadows
+  [0,    [0, 0, 0, 0, 1],      [0.58, 0.75, 1.15, -14], 1,    1,   [0.36, 0.2, 190, 0.45], 0],
+  [4.6,  [0, 0, 0, 0, 1],      [0.58, 0.75, 1.15, -14], 1,    1,   [0.36, 0.2, 190, 0.45], 0],
+  [5.6,  [0.25, 0, 0, 0.8, 0.35], [0.68, 0.85, 1.1, -10], 0.65, 0.45, [0.6, 0.35, 230, 0.6], 0],
+  [6.6,  [1, 0, 0, 0, 0],      [1.02, 1.02, 1, -6],     0.08, 0,   [1, 0.4, -25, 0.8], 0.05],
+  [8.2,  [0.2, 0.8, 0, 0, 0],  [1.05, 1.04, 1.01, 2],   0,    0,   [1.05, 0.08, 0, 0.82], 0.16],
+  [10,   [0, 1, 0, 0, 0],      [1.06, 1.05, 1.02, 4],   0,    0,   [1.08, 0, 0, 0.85], 0.2],
+  [15,   [0, 1, 0, 0, 0],      [1.06, 1.05, 1.02, 4],   0,    0,   [1.08, 0, 0, 0.85], 0.2],
+  [17,   [0, 0.1, 1, 0, 0],    [1, 1.08, 1.03, 0],      0,    0,   [1, 0.45, 0, 0.85], 0.14],
+  [18.4, [0, 0, 0.6, 0.55, 0], [0.82, 1, 1.04, -4],     0.3,  0.08, [0.85, 0.4, -20, 0.8], 0.04],
+  [19.5, [0, 0, 0, 1, 0],      [0.62, 0.9, 1.06, -8],   0.7,  0.5, [0.6, 0.3, 210, 0.7], 0],
+  [21,   [0, 0, 0, 0.2, 0.9],  [0.58, 0.78, 1.13, -13], 0.95, 0.9, [0.42, 0.22, 195, 0.5], 0],
+  [24,   [0, 0, 0, 0, 1],      [0.58, 0.75, 1.15, -14], 1,    1,   [0.36, 0.2, 190, 0.45], 0],
+];
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], t)) : lerp(a, b, t));
+function lapseLook(h) {
+  let i = 0;
+  while (i < LAPSE_KEYS.length - 2 && h >= LAPSE_KEYS[i + 1][0]) i++;
+  const A = LAPSE_KEYS[i], B = LAPSE_KEYS[i + 1];
+  let t = clamp((h - A[0]) / (B[0] - A[0]));
+  t = t * t * (3 - 2 * t);
+  return { tints: mix(A[1], B[1], t), photo: mix(A[2], B[2], t), lights: mix(A[3], B[3], t), stars: mix(A[4], B[4], t), clouds: mix(A[5], B[5], t), shadows: mix(A[6], B[6], t) };
+}
+const moodAtHour = (h) => (h < 5.2 || h >= 20.6 ? 'night' : h < 8 ? 'dawn' : h < 16.2 ? 'day' : h < 18.8 ? 'golden' : 'dusk');
+// hours advanced per second of real time: brisk through the day, quicker through the night
+const lapseRate = (h) => (h >= 5 && h < 21 ? 1.1 : 3);
+const LAPSE_START = 5.4;
+const clockTxt = (h) => {
+  const m = Math.floor((h % 24) * 6) * 10, hr = Math.floor(m / 60) % 24, mm = m % 60;
+  return `${hr % 12 || 12}:${String(mm).padStart(2, '0')} ${hr < 12 ? 'AM' : 'PM'}`;
+};
+
 function liveSky(reduced) {
   const diveEl = $('#dive'), chip = $('#skyChip');
   const forced = new URLSearchParams(location.search).get('sky');
   const fmt = new Intl.DateTimeFormat('en-US', { timeZone: MENIFEE.tz, hour: 'numeric', minute: '2-digit' });
-  // manual: a mood forced from the URL; otherwise the hero plays a time-lapse (sunrise, day,
-  // golden hour, dusk, night) until the visitor clicks the chip for the live Menifee sky
+  // manual: a mood forced from the URL; otherwise the hero plays a time-lapse (a whole day,
+  // hour by hour, with clouds racing over) until the visitor clicks the chip for the live sky
   const manual = ORDER.includes(forced) ? forced : null;
-  let lapse = !manual && !reduced && !!diveEl, lapseAt = 0;
+  let lapse = !manual && !reduced && !!diveEl;
+  let hour = LAPSE_START;
   const stars = $('#diveStars'), lights = $('#diveLights');
-  let mood = null;
+  const img = diveEl && $('.dive__img', diveEl), tints = diveEl ? $$('.dive__tint', diveEl) : [];
+  const cloudCvs = diveEl ? $$('.dive__sky', diveEl) : [], shadowCv = diveEl && $('.dive__shadow', diveEl);
+  let mood = null, painted = false;
+  const paintNight = () => { paintStars(stars, 1); paintLights(lights); painted = true; };
 
+  const label = (m) => MOODS[m].label.replace(' in Menifee', '').replace(' over Menifee', '');
   const apply = () => {
     const now = new Date();
-    const m = manual || (lapse ? ORDER[lapseAt] : moodFor(now));
-    const timeTxt = fmt.format(now);
+    const m = manual || (lapse ? moodAtHour(hour) : moodFor(now));
     if (chip) {
-      const name = MOODS[m].label.replace(' in Menifee', '').replace(' over Menifee', '');
-      $('#skyLabel', chip).textContent = manual ? name + ' · preview' : lapse ? 'Time-lapse · ' + name : 'Live · ' + MOODS[m].label;
-      $('#skyTime', chip).textContent = manual ? 'Fixed by the page link' : lapse ? 'Click for the live Menifee sky' : `${timeTxt} local time · click for time-lapse`;
+      $('#skyLabel', chip).textContent = manual ? label(m) + ' · preview' : lapse ? `Time-lapse · ${clockTxt(hour)} · ${label(m)}` : 'Live · ' + MOODS[m].label;
+      $('#skyTime', chip).textContent = manual ? 'Fixed by the page link' : lapse ? 'Click for the live Menifee sky' : `${fmt.format(now)} local time · click for time-lapse`;
       chip.dataset.orb = MOODS[m].orb;
       chip.dataset.sky = m;
       chip.classList.toggle('is-lapse', lapse);
@@ -151,22 +192,123 @@ function liveSky(reduced) {
     mood = m;
     if (diveEl) diveEl.dataset.sky = m;
     document.documentElement.dataset.sky = m;
-    if (m === 'night' || m === 'dusk') { paintStars(stars, m === 'night' ? 1 : 0.45); paintLights(lights); }
+    if (!lapse && (m === 'night' || m === 'dusk')) { paintStars(stars, m === 'night' ? 1 : 0.45); paintLights(lights); }
   };
+
+  // in the time-lapse every layer is driven frame by frame; outside it, the CSS moods take over again
+  const drive = (h) => {
+    const L = lapseLook(h);
+    tints.forEach((el, i) => { el.style.opacity = L.tints[i].toFixed(3); });
+    const [b, sa, c, hu] = L.photo;
+    if (img) img.style.filter = `brightness(${b.toFixed(3)}) saturate(${sa.toFixed(3)}) contrast(${c.toFixed(3)}) hue-rotate(${hu.toFixed(1)}deg)`;
+    if (lights) lights.style.opacity = L.lights.toFixed(3);
+    if (stars) stars.style.opacity = L.stars.toFixed(3);
+    const [cb, cs, ch, co] = L.clouds;
+    cloudCvs.forEach((el) => { el.style.filter = `brightness(${cb.toFixed(3)}) sepia(${cs.toFixed(3)}) hue-rotate(${ch.toFixed(1)}deg)`; el.style.opacity = co.toFixed(3); });
+    if (shadowCv) shadowCv.style.opacity = L.shadows.toFixed(3);
+  };
+  const release = () => {
+    tints.forEach((el) => { el.style.opacity = ''; });
+    [img, lights, stars, shadowCv, ...cloudCvs].forEach((el) => { if (el) { el.style.filter = ''; el.style.opacity = ''; } });
+    mood = null;
+  };
+
+  // drifting clouds: two banks at different heights and speeds, plus their shadows on the ground
+  const sky = diveEl ? cloudSky(cloudCvs, shadowCv) : null;
+  let last = performance.now(), lastChip = 0;
+  const tick = (t) => {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.25, (t - last) / 1000); last = t;
+    if (document.hidden || scrollY > innerHeight * 1.2) return;
+    if (sky && !reduced) sky.move(dt, lapse ? 1 : 0.12);
+    if (!lapse) return;
+    hour = (hour + dt * lapseRate(hour)) % 24;
+    if (!painted) paintNight();
+    drive(hour);
+    if (t - lastChip > 120) { lastChip = t; apply(); }
+  };
+
   apply();
+  if (lapse) { paintNight(); drive(hour); }
+  if (diveEl) requestAnimationFrame(tick);
   setInterval(() => { if (!lapse) apply(); }, 60000);
-  // advance the time-lapse only while the hero is on screen and the tab is visible
-  setInterval(() => {
-    if (!lapse || document.hidden || scrollY > innerHeight * 1.2) return;
-    lapseAt = (lapseAt + 1) % ORDER.length; apply();
-  }, 5200);
   if (chip && diveEl) {
     chip.hidden = false;
-    chip.addEventListener('click', () => { if (manual) return; lapse = !lapse; apply(); });
+    chip.addEventListener('click', () => {
+      if (manual) return;
+      lapse = !lapse;
+      if (lapse) { hour = LAPSE_START; drive(hour); } else release();
+      apply();
+    });
   }
-  addEventListener('resize', () => { if (mood === 'night' || mood === 'dusk') { paintStars(stars, mood === 'night' ? 1 : 0.45); paintLights(lights); } });
+  addEventListener('resize', () => {
+    sky?.paint();
+    if (lapse || mood === 'night' || mood === 'dusk') { paintStars(stars, lapse || mood === 'night' ? 1 : 0.45); paintLights(lights); }
+  });
   return {
     dim(k) { if (diveEl) diveEl.style.setProperty('--dive', k.toFixed(3)); },
+  };
+}
+
+// Cloud banks for the sky band. Each canvas holds a strip twice the screen width whose two
+// halves match, so sliding it by half its width loops seamlessly.
+function cloudSky(cvs, shadow) {
+  const banks = cvs.map((cv, i) => ({ cv, x: 0, speed: i === 0 ? 0.045 : 0.075, seed: i === 0 ? 311 : 577, far: i === 0 }));
+  const sh = shadow ? { cv: shadow, x: 0, speed: 0.1, seed: 913 } : null;
+  const strip = (cv, seed, w, h, count, puff) => {
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    cv.width = Math.round(w * 2 * dpr); cv.height = Math.round(h * dpr);
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w * 2, h);
+    let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let c = 0; c < count; c++) {
+      // one cloud = a cluster of soft puffs; drawn twice, a screen width apart, so the strip tiles
+      const cx = rnd() * w, cy = h * (0.2 + rnd() * 0.45), size = 0.6 + rnd() * 0.8, n = 34 + Math.floor(rnd() * 24);
+      // draw from the bottom of the cloud up, so the bright tops sit over the shaded base
+      const puffs = Array.from({ length: n }, () => puff(rnd, cx, cy, size)).sort((a, b) => b.y - a.y);
+      for (const p of puffs) {
+        for (const off of [-w, 0, w, 2 * w]) {
+          const x = p.x + off;
+          const grd = g.createRadialGradient(x, p.y, 0, x, p.y, p.r);
+          grd.addColorStop(0, `rgba(${p.c},${p.a})`); grd.addColorStop(0.5, `rgba(${p.c},${p.a * 0.9})`); grd.addColorStop(0.82, `rgba(${p.c},${p.a * 0.3})`); grd.addColorStop(1, `rgba(${p.c},0)`);
+          g.fillStyle = grd; g.beginPath(); g.arc(x, p.y, p.r, 0, Math.PI * 2); g.fill();
+        }
+      }
+    }
+  };
+  const paint = () => {
+    const W = innerWidth, H = innerHeight;
+    banks.forEach((b) => {
+      const scale = b.far ? 0.7 : 1;
+      strip(b.cv, b.seed, W, H * 0.32, b.far ? 7 : 5, (rnd, cx, cy, size) => {
+        // the lower puffs of each cloud are a little grey, the tops bright, which gives them body
+        const dx = (rnd() - 0.5) * 2, dy = (rnd() - 0.5) * 44 * size * scale * (1 - Math.abs(dx) * 0.45);
+        const lower = dy > 0;
+        return {
+          x: cx + dx * 110 * size * scale,
+          y: cy + dy,
+          r: (14 + rnd() * 26) * size * scale * (1.15 - Math.abs(dx) * 0.4),
+          a: lower ? 0.55 + rnd() * 0.2 : 0.78 + rnd() * 0.2,
+          c: lower ? '206,211,222' : rnd() < 0.6 ? '255,255,255' : '250,247,240',
+        };
+      });
+    });
+    if (sh) strip(sh.cv, sh.seed, W, H, 6, (rnd, cx, cy, size) => ({
+      x: cx + (rnd() - 0.5) * 380 * size, y: H * 0.35 + cy * 1.3 + (rnd() - 0.5) * 90 * size,
+      r: (90 + rnd() * 120) * size, a: 0.35 + rnd() * 0.25, c: '20,24,34',
+    }));
+  };
+  paint();
+  const all = sh ? [...banks, sh] : banks;
+  return {
+    paint,
+    // speed is a share of the screen width per second, scaled by the time-lapse
+    move(dt, k) {
+      const W = innerWidth;
+      all.forEach((b) => {
+        b.x = (b.x + b.speed * k * dt * W) % W;
+        b.cv.style.transform = `translate3d(${(-W + b.x).toFixed(1)}px, 0, 0)`;
+      });
+    },
   };
 }
 
