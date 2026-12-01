@@ -28,7 +28,7 @@ if (!scene) root.classList.add('no-gl');
 /* ---------- smooth scroll ---------- */
 let lenis = null;
 if (!reduced) {
-  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -602,3 +602,7 @@ $('#year').textContent = new Date().getFullYear();
 ScrollTrigger.sort();
 addEventListener('load', () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
+
+/* ---------- premium polish: scroll progress, photo depth, ambient sound ---------- */
+import { initPolish } from './polish.js';
+initPolish({ reduced });
