@@ -23,6 +23,50 @@ const USES = {
   parking: { color: '#d9d5cb', floor: 0.105 },
 };
 const ORDER = ['parking', 'housing', 'retail', 'civic', 'office', 'hotel'];
+// night: window colour, share of windows lit, and how bright the shopfront floor is
+const WINDOWS = {
+  housing: { c: '#ffc477', lit: 0.5,  shop: 0 },
+  retail:  { c: '#ffcf8c', lit: 0.6,  shop: 1 },
+  office:  { c: '#dbe6ff', lit: 0.62, shop: 0.2 },
+  hotel:   { c: '#ffc27e', lit: 0.66, shop: 0.7 },
+  civic:   { c: '#ffe0a8', lit: 0.7,  shop: 0.6 },
+  parking: { c: '#8ea6c8', lit: 0.3,  shop: 0 },
+};
+
+// Lit windows, drawn in the shader from world position: bays along each wall, rows by floor.
+// Far away the pattern averages out to a soft glow instead of shimmering.
+const uNightShared = { value: 0 };
+function injectWindows(s, u) {
+  Object.assign(s.uniforms, { uNight: uNightShared, uFloor: u.uFloor, uWin: u.uWin, uLit: u.uLit, uShop: u.uShop });
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\nvarying float vHt;')
+    .replace('#include <project_vertex>', 'vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normal; vHt = transformed.y - aBase;\n#include <project_vertex>');
+  s.fragmentShader = s.fragmentShader
+    .replace('#include <common>', `#include <common>
+      uniform float uNight; uniform float uFloor; uniform vec3 uWin; uniform float uLit; uniform float uShop;
+      varying vec3 vWP; varying vec3 vWN; varying float vHt;
+      float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }`)
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if (uNight > 0.001) {
+        vec3 n = normalize(vWN);
+        float side = 1.0 - smoothstep(0.3, 0.6, abs(n.y));
+        vec2 tg = normalize(vec2(-n.z, n.x) + 1e-5);
+        float s = dot(vWP.xz, tg) / 0.085;
+        float f = vHt / uFloor;
+        vec2 cell = vec2(floor(s), floor(f));
+        vec2 q = fract(vec2(s, f));
+        float wall = floor(dot(vWP.xz, normalize(n.xz + 1e-5)) * 3.0) + floor(atan(n.z, n.x) * 3.0) * 7.0;
+        float r = h21(cell + vec2(wall * 1.7, wall * 0.31));
+        float lit = step(1.0 - uLit, r);
+        float win = smoothstep(0.1, 0.18, q.x) * smoothstep(0.9, 0.82, q.x) * smoothstep(0.16, 0.26, q.y) * smoothstep(0.84, 0.74, q.y);
+        float far = smoothstep(0.3, 0.85, max(fwidth(s), fwidth(f)));
+        float shop = uShop * (1.0 - step(1.0, f));
+        float pat = mix(win * lit * (0.7 + 0.6 * h21(cell + 9.1)), 0.42 * uLit, far);
+        pat = max(pat, shop * mix(0.35 + 0.9 * win, 0.7, far));
+        float on = side * step(0.004, vHt);
+        totalEmissiveRadiance += uWin * pat * on * uNight * 2.1;
+      }`);
+}
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
@@ -52,8 +96,8 @@ export function createScene(canvas, labelLayer) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.5, 300);
 
-  scene.add(new THREE.AmbientLight(0xfff8ee, 0.42));
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe6dccb, 0.95));
+  const amb = new THREE.AmbientLight(0xfff8ee, 0.42); scene.add(amb);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xe6dccb, 0.95); scene.add(hemi);
   const fill = new THREE.DirectionalLight(0xf3ecdf, 0.4);
   fill.position.set(-10, 6, 12); scene.add(fill);
   const sun = new THREE.DirectionalLight(0xfff3e2, 2.2);
@@ -75,16 +119,18 @@ export function createScene(canvas, labelLayer) {
   const gp = ggeo.getAttribute('position');
   for (let i = 0; i < gp.count; i++) gp.setY(i, H(gp.getX(i), gp.getZ(i)));
   ggeo.computeVertexNormals();
-  const gU = { uPlan: { value: 1 }, tPlan: { value: texPlan } };
+  const gU = { uPlan: { value: 1 }, tPlan: { value: texPlan }, uNight: { value: 0 } };
   const gmat = new THREE.MeshStandardMaterial({ map: texToday, roughness: 1, metalness: 0, transparent: true });
   gmat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, gU);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uPlan;\nuniform sampler2D tPlan;')
+      .replace('#include <common>', '#include <common>\nuniform float uPlan;\nuniform float uNight;\nuniform sampler2D tPlan;')
       .replace('#include <map_fragment>', `
         vec4 texA = texture2D(map, vMapUv);
         vec4 texB = texture2D(tPlan, vMapUv);
-        diffuseColor.rgb *= mix(texA.rgb, texB.rgb, uPlan);
+        vec3 base = mix(texA.rgb, texB.rgb, uPlan);
+        float lum = dot(base, vec3(0.3, 0.59, 0.11));
+        diffuseColor.rgb *= mix(base, lum * vec3(0.42, 0.55, 1.0) * 0.62, uNight * 0.85);
         vec2 e = min(vMapUv, 1.0 - vMapUv);
         diffuseColor.a *= smoothstep(0.0, 0.16, e.x) * smoothstep(0.0, 0.2, e.y);`);
   };
@@ -146,7 +192,9 @@ export function createScene(canvas, labelLayer) {
           if (k <= 0.0) transformed = vec3(0.0, -60.0, 0.0);   // not built yet: keep the footprint out of sight`);
     };
     const mat = new THREE.MeshStandardMaterial({ color: USES[use].color, roughness: 0.9 });
-    mat.onBeforeCompile = inject2;
+    const W = WINDOWS[use];
+    Object.assign(u, { uFloor: { value: USES[use].floor }, uWin: { value: new THREE.Color(W.c) }, uLit: { value: W.lit }, uShop: { value: W.shop } });
+    mat.onBeforeCompile = (s) => { inject2(s); injectWindows(s, u); };
     const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = inject2;
     const mesh = new THREE.Mesh(merged, mat);
@@ -201,6 +249,111 @@ export function createScene(canvas, labelLayer) {
   const carData = Array.from({ length: CARS }, (_, i) => { const r = rng(900 + i); return { dir: i % 2 ? 1 : -1, off: r() * span, v: 2.0 + r() * 1.1, lane: (r() < 0.5 ? 0.07 : -0.07) }; });
   scene.add(cars);
 
+  /* night: string lights, street lights, lit creek paths, headlights (additive glow sprites) */
+  const glowU = { uNight: uNightShared, uScale: { value: 800 }, uTime: { value: 0 } };
+  const glowMat = new THREE.ShaderMaterial({
+    uniforms: glowU, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
+    vertexShader: `attribute float aSize; attribute vec3 aColor; attribute float aTw;
+      uniform float uNight; uniform float uScale; uniform float uTime;
+      varying vec3 vC; varying float vA;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float s = aSize * uScale / -mv.z;
+        gl_PointSize = clamp(s, 2.0, 120.0);
+        float tw = 1.0 - aTw * (0.5 + 0.5 * sin(uTime * (1.3 + aTw * 2.0) + position.x * 37.0 + position.z * 23.0));
+        vA = uNight * tw * clamp(s / 2.0, 0.3, 1.0);
+        vC = aColor;
+      }`,
+    fragmentShader: `varying vec3 vC; varying float vA;
+      void main() {
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        if (d > 1.0) discard;
+        float halo = pow(1.0 - d, 2.6);
+        float core = smoothstep(0.32, 0.0, d);
+        vec3 c = vC * (halo * 1.1 + core * 1.5) * vA;
+        gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)));
+      }`,
+  });
+  function glowPoints(list) {
+    const g = new THREE.BufferGeometry();
+    const P3 = new Float32Array(list.length * 3), C3 = new Float32Array(list.length * 3), S = new Float32Array(list.length), Tw = new Float32Array(list.length);
+    const c = new THREE.Color();
+    list.forEach((p, i) => { P3.set([p.x, p.y, p.z], i * 3); c.set(p.c); C3.set([c.r, c.g, c.b], i * 3); S[i] = p.s; Tw[i] = p.tw || 0; });
+    g.setAttribute('position', new THREE.BufferAttribute(P3, 3));
+    g.setAttribute('aColor', new THREE.BufferAttribute(C3, 3));
+    g.setAttribute('aSize', new THREE.BufferAttribute(S, 1));
+    g.setAttribute('aTw', new THREE.BufferAttribute(Tw, 1));
+    const pts = new THREE.Points(g, glowMat); pts.frustumCulled = false; pts.renderOrder = 5;
+    return pts;
+  }
+  // walk a polyline given in plan points; f(x, z, dirX, dirZ, distanceAlong)
+  function walk(line, step, f) {
+    const pts = line.map(([x, y]) => [wx(x), wz(y)]);
+    let carry = 0, along = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
+      for (let d = carry; d <= L; d += step) f(ax + dx * d, az + dz * d, dx, dz, along + d);
+      carry = step - ((L - carry) % step); along += L;
+    }
+  }
+  const lights = [];
+  const at = (x, z, lift, c, s, tw) => lights.push({ x, y: H(x, z) + lift, z, c, s, tw });
+  // street lights along the main roads (both sides), each with a soft pool of light under it
+  const ROADS = [
+    [[933, 252], [933, 850]],                                               // Haun Rd
+    [[352, 253], [928, 253]],
+    [[362, 769], [928, 769]],
+    [[588, 567], [923, 567]],
+    [[474, 686], [923, 686]],
+    [[572, 457], [784, 408], [928, 365]],                                   // Garbani Rd
+    [[559, 251], [572, 385], [588, 488], [583, 591], [562, 668], [545, 769]], // Sherman Rd
+    [[784, 410], [797, 488], [794, 565], [778, 642], [770, 700]],           // Main Street
+  ];
+  for (const r of ROADS) walk(r, 0.62, (x, z, dx, dz) => {
+    for (const sd of [-1, 1]) { const ox = x - dz * 0.17 * sd, oz = z + dx * 0.17 * sd; at(ox, oz, 0.14, '#ffc985', 0.26); at(ox, oz, 0.03, '#b0702e', 0.8); }
+  });
+  // Main Street and the paseo: festoon strings zig-zagging across the street
+  const FESTOON = [[[784, 410], [797, 488], [794, 565]], [[686, 352], [686, 684]]];
+  for (const r of FESTOON) {
+    const ends = [];
+    walk(r, 0.24, (x, z, dx, dz) => ends.push({ x, z, nx: -dz, nz: dx }));
+    for (let i = 0; i < ends.length - 1; i++) {
+      const a = ends[i], b = ends[i + 1], sa = i % 2 ? 1 : -1, w = 0.13;
+      const ax = a.x + a.nx * w * sa, az = a.z + a.nz * w * sa, bx = b.x - b.nx * w * sa, bz = b.z - b.nz * w * sa;
+      for (let j = 0; j <= 9; j++) { const t = j / 9, x = ax + (bx - ax) * t, z = az + (bz - az) * t; at(x, z, 0.13 - Math.sin(t * Math.PI) * 0.035, '#ffd59c', 0.09, 0.35); }
+      at(ax, az, 0.02, '#8a5a28', 0.7);
+    }
+  }
+  // the creek: lit path bollards on one bank, a faint shimmer on the water
+  const CREEK = [[1025, 181], [998, 251], [975, 297], [940, 380], [907, 431], [871, 446], [861, 472], [866, 503], [851, 550], [861, 586], [827, 642], [784, 678], [732, 697], [711, 725], [681, 761], [650, 792], [626, 833], [611, 877], [603, 946]];
+  walk(CREEK, 0.3, (x, z, dx, dz, d) => {
+    const sd = Math.sin(d * 0.9) > -0.2 ? 1 : -1, ox = x - dz * 0.1 * sd, oz = z + dx * 0.1 * sd;
+    at(ox, oz, 0.03, '#ffe6b8', 0.11); at(ox, oz, 0.01, '#5a4222', 0.42);
+  });
+  walk(CREEK, 0.07, (x, z) => at(x, z, 0.015, '#5fb0e0', 0.1, 0.8));
+  // the creek itself, as a ribbon of water laid on the ground (day and night)
+  { const pos = [], idx = []; const half = 0.045;
+    walk(CREEK, 0.08, (x, z, dx, dz) => { for (const sd of [-1, 1]) { const px = x - dz * half * sd, pz = z + dx * half * sd; pos.push(px, H(px, pz) + 0.014, pz); } });
+    for (let i = 0; i < pos.length / 6 - 1; i++) { const a0 = i * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const water = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x6aa7c4, roughness: 0.35, metalness: 0.1, emissive: 0x1d4f73, emissiveIntensity: 0, side: THREE.DoubleSide }));
+    water.receiveShadow = true; scene.add(water); var waterMat = water.material; }
+  const glow = glowPoints(lights); scene.add(glow);
+
+  /* town square at night: the festoon bulbs glow and warm the plaza */
+  { const b = [], m = new THREE.Matrix4(), p = new THREE.Vector3();
+    for (let i = 0; i < bulbsN; i++) { bulbs.getMatrixAt(i, m); p.setFromMatrixPosition(m); b.push({ x: p.x, y: p.y, z: p.z, c: '#ffd08a', s: 0.07, tw: 0.3 }); }
+    square.add(glowPoints(b)); }
+  const sqLight = new THREE.PointLight(0xffb066, 0, 3.2, 2); sqLight.position.set(0, 0.45, 0); square.add(sqLight);
+
+  /* freeway headlights and tail lights */
+  const carGlow = glowPoints(Array.from({ length: CARS * 2 }, (_, i) => ({ x: 0, y: 0, z: 0, c: i % 2 ? '#ff3b2a' : '#fff1d2', s: i % 2 ? 0.07 : 0.1 })));
+  scene.add(carGlow);
+  const carPos = carGlow.geometry.getAttribute('position');
+
   /* labels (positions in plan points) */
   const LABELS = [
     { t: '215 Freeway', p: [1322, 470], g: 'roads', big: true },
@@ -235,7 +388,10 @@ export function createScene(canvas, labelLayer) {
   };
   const cur = { ...goal };
   const extra = { az: 0, el: 0, spin: 0 };
-  let zone = null, zoneMix = 0, lastTrees = -1;
+  let zone = null, zoneMix = 0, lastTrees = -1, nightGoal = 0, night = 0;
+  const DAY = { amb: new THREE.Color(0xfff8ee), sky: new THREE.Color(0xffffff), gnd: new THREE.Color(0xe6dccb), sun: new THREE.Color(0xfff3e2) };
+  const MOON = { amb: new THREE.Color(0x6a7cc0), sky: new THREE.Color(0x7088c8), gnd: new THREE.Color(0x2a2438), sun: new THREE.Color(0xb4c4f2) };
+  const lerp = (a, b, t) => a + (b - a) * t;
   const o3 = new THREE.Object3D(), tmpC = new THREE.Color();
 
   function applyTrees() {
@@ -257,6 +413,7 @@ export function createScene(canvas, labelLayer) {
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 46 : w / h < 1.25 ? 36 : 28;
     camera.updateProjectionMatrix();
+    glowU.uScale.value = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   }
 
   const clock = new THREE.Clock();
@@ -267,6 +424,17 @@ export function createScene(canvas, labelLayer) {
     const k = 1 - Math.pow(0.0018, dt);
     for (const key in goal) cur[key] += (goal[key] - cur[key]) * k;
     zoneMix += ((zone ? 1 : 0) - zoneMix) * k;
+    night += (nightGoal - night) * (1 - Math.pow(0.14, dt));
+    if (Math.abs(nightGoal - night) < 0.0005) night = nightGoal;
+    const n = smooth(night);
+    uNightShared.value = n; glowU.uTime.value = time;
+    amb.intensity = lerp(0.42, 0.2, n); amb.color.lerpColors(DAY.amb, MOON.amb, n);
+    hemi.intensity = lerp(0.95, 0.42, n); hemi.color.lerpColors(DAY.sky, MOON.sky, n); hemi.groundColor.lerpColors(DAY.gnd, MOON.gnd, n);
+    fill.intensity = lerp(0.4, 0.08, n);
+    sun.intensity = lerp(2.2, 0.75, n); sun.color.lerpColors(DAY.sun, MOON.sun, n);
+    sqLight.intensity = n * 2.4;
+    waterMat.emissiveIntensity = n * 0.9;
+    glow.visible = carGlow.visible = n > 0.002;
 
     const az = cur.az + extra.az + extra.spin, el = Math.min(1.5, Math.max(0.12, cur.el + extra.el));
     camera.position.set(
@@ -299,7 +467,9 @@ export function createScene(canvas, labelLayer) {
       const x = FWY + c.dir * 0.2 + c.lane;
       o3.position.set(x, H(x, z) + 0.05, z); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1);
       o3.updateMatrix(); cars.setMatrixAt(i, o3.matrix);
+      if (n > 0.002) { const y = H(x, z) + 0.06; carPos.setXYZ(i * 2, x, y, z + c.dir * 0.11); carPos.setXYZ(i * 2 + 1, x, y, z - c.dir * 0.11); }
     }
+    if (n > 0.002) carPos.needsUpdate = true;
     cars.instanceMatrix.needsUpdate = true;
 
     renderer.render(scene, camera);
@@ -316,5 +486,6 @@ export function createScene(canvas, labelLayer) {
   }
 
   resize();
-  return { goal, cur, extra, frame, resize, setZone(z) { zone = z; }, snap() { Object.assign(cur, goal); } };
+  return { goal, cur, extra, frame, resize, setZone(z) { zone = z; }, snap() { Object.assign(cur, goal); },
+    setNight(v) { nightGoal = v ? 1 : 0; }, get night() { return night; } };
 }
