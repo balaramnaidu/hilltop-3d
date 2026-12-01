@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { createScene } from './scene.js';
+import { createScene, PHASE_COUNT } from './scene.js';
 import { createShowcase } from './showcase.js';
 import { createCreek } from './creek.js';
 
@@ -149,7 +149,7 @@ const wide = matchMedia('(min-width: 901px)').matches;
 const HERO_RISE = wide ? 0.17 : 0.2, SIDE = wide ? 0.19 : 0, CH_RISE = wide ? 0 : 0.17;
 // with the film, the model waits at a low drone-like angle so the dissolve feels continuous
 const CINE_VIEW = { az: 1.0, el: 0.3, dist: 30, tx: 1.2, ty: 0.2, tz: -0.6 };
-const J = { ...(useCine ? CINE_VIEW : VIEW.hero), plan: 1, build: 1, trees: 1, lRoads: 0, lNature: 0, lPlaces: 0, shift: 0, rise: HERO_RISE };
+const J = { ...(useCine ? CINE_VIEW : VIEW.hero), plan: 1, build: 1, trees: 1, phase: 3, lRoads: 0, lNature: 0, lPlaces: 0, shift: 0, rise: HERO_RISE };
 const PLAN_VIEW = {
   '':      { az: 1.2, el: 0.72, dist: 62, tx: 0,     ty: 0.2, tz: 0.5 },
   housing: { az: 0.6, el: 0.62, dist: 38, tx: -5.5,  ty: 0.3, tz: 0 },
@@ -160,11 +160,12 @@ const PLAN_VIEW = {
   open:    { az: 1.3, el: 0.5,  dist: 34, tx: -11,   ty: 0.4, tz: 2.5 },
   square:  { az: 0.45, el: 0.46, dist: 11, tx: 2.15,  ty: 0.15, tz: -2.3 },
 };
-const P = { ...PLAN_VIEW[''], plan: 1, build: 1, trees: 1, lRoads: 1, lNature: 1, lPlaces: 1, shift: 0, rise: 0 };
+const P = { ...PLAN_VIEW[''], plan: 1, build: 1, trees: 1, phase: 3, lRoads: 1, lNature: 1, lPlaces: 1, shift: 0, rise: 0 };
 let mode = 'journey', journeyOn = true, planOn = false, heroIdle = true;
 let nightOn = false, touring = false, tourPaused = false, startTour = null;
 const planEl = $('#plan'), dayNight = $('#dayNight');
 const drag = { az: 0, el: 0, active: false, last: 0 };
+const PH = { v: 3 };
 
 if (scene) {
   const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: {
@@ -217,7 +218,7 @@ if (scene) {
     gsap.to(P, { ...PLAN_VIEW[z], duration: 1.4, ease: 'power3.inOut', overwrite: true });
     scene.setZone(z || null);
   };
-  zones.forEach((b) => b.addEventListener('click', () => setZone(b.dataset.zone)));
+  zones.forEach((b) => b.addEventListener('click', () => { if (splitOn) toggleSplit(false); setZone(b.dataset.zone); }));
 
   const stageEl = $('#planStage');
   let px = 0, py = 0;
@@ -247,7 +248,8 @@ if (scene) {
     if (!on) return;
     const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
     const plan = mode === 'plan';
-    P.shift = desktop() ? (touring ? 0.1 : 0.2) : 0; P.rise = desktop() ? 0 : (touring ? 0.16 : 0.04);
+    P.shift = desktop() ? (touring ? 0.1 : splitOn ? 0 : 0.2) : 0; P.rise = desktop() ? 0 : (touring ? 0.16 : 0.04);
+    P.phase = PH.v;
     Object.assign(scene.goal, plan ? P : J);
     scene.setNight(nightOn && plan);
     if (plan) {
@@ -262,6 +264,7 @@ if (scene) {
       scene.extra.az += (lean.x * -0.14 * k + (heroIdle ? Math.sin(now / 9000) * 0.05 : 0) - scene.extra.az) * 0.04;
       scene.extra.el += (lean.y * 0.05 * k - scene.extra.el) * 0.04;
     }
+    scene.setSplit(plan && !splitEl.hidden ? SPLIT.v : null);
     const az = scene.frame();
     if (planOn) compass.style.transform = `rotate(${az}rad)`;
     const nv = scene.night;
@@ -275,6 +278,163 @@ if (scene) {
     nightOn = !nightOn;
     dayNight.setAttribute('aria-checked', String(nightOn));
   });
+
+  /* ---------- then and now: one camera, today's land left of the line, the build-out right of it ---------- */
+  const splitEl = $('#split'), splitLine = $('#splitLine'), thenBtn = $('#thenNow');
+  const SPLIT = { v: 0.5 };
+  let splitOn = false, splitTween = null;
+  const setSplitV = (v) => {
+    SPLIT.v = Math.min(1, Math.max(0, v));
+    splitEl.style.setProperty('--split', (SPLIT.v * 100).toFixed(2) + '%');
+    const pc = Math.round(SPLIT.v * 100);
+    splitLine.setAttribute('aria-valuenow', String(pc));
+    splitLine.setAttribute('aria-valuetext', `${pc}% today, ${100 - pc}% build-out`);
+    scene.setSplit(SPLIT.v);
+  };
+  function toggleSplit(on) {
+    if (on === splitOn) return;
+    splitOn = on;
+    thenBtn.setAttribute('aria-pressed', String(on));
+    planEl.classList.toggle('is-split', on);
+    if (splitTween) splitTween.kill();
+    if (on) {
+      stopPlay(); hideTip(); ph3.classList.remove('is-open');
+      if (PH.v < 3) pickPhase(3, true);
+      if (currentZone) setZone('');
+      drag.az = 0; drag.el = 0;
+      gsap.to(P, { ...PLAN_VIEW[''], dist: desktop() ? 54 : 70, lPlaces: 0, lNature: 0, lRoads: 1, duration: 1.6, ease: 'power3.inOut', overwrite: true });
+      splitEl.hidden = false; requestAnimationFrame(() => splitEl.classList.add('is-on'));
+      setSplitV(1);   // start on today's land, then sweep the build-out in
+      splitTween = gsap.to(SPLIT, { v: 0.5, duration: 1.8, delay: 0.25, ease: 'power3.inOut', onUpdate: () => setSplitV(SPLIT.v) });
+    } else {
+      splitEl.classList.remove('is-on');
+      if (!touring) gsap.to(P, { ...PLAN_VIEW[currentZone], lPlaces: 1, lNature: 1, lRoads: 1, duration: 1.4, ease: 'power3.inOut', overwrite: true });
+      splitTween = gsap.to(SPLIT, { v: 0, duration: 0.7, ease: 'power2.in', onUpdate: () => setSplitV(SPLIT.v),
+        onComplete: () => { scene.setSplit(null); splitEl.hidden = true; } });
+    }
+  }
+  thenBtn.addEventListener('click', () => toggleSplit(!splitOn));
+  {
+    let dragging = false;
+    const at = (e) => setSplitV(e.clientX / innerWidth);
+    splitLine.addEventListener('pointerdown', (e) => { dragging = true; if (splitTween) splitTween.kill(); splitLine.setPointerCapture(e.pointerId); splitEl.classList.add('is-dragging'); at(e); e.stopPropagation(); });
+    splitLine.addEventListener('pointermove', (e) => { if (dragging) at(e); });
+    const stop = () => { dragging = false; splitEl.classList.remove('is-dragging'); };
+    splitLine.addEventListener('pointerup', stop); splitLine.addEventListener('pointercancel', stop);
+    splitLine.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowLeft' ? -0.05 : e.key === 'ArrowRight' ? 0.05 : e.key === 'Home' ? -1 : e.key === 'End' ? 1 : 0;
+      if (!d) return; e.preventDefault(); if (splitTween) splitTween.kill(); setSplitV(SPLIT.v + d);
+    });
+  }
+
+  /* ---------- phasing: the district builds itself phase by phase ---------- */
+  const PHASES = [
+    { when: 'Today', title: 'The land as it is', text: '106 acres beside Interstate 215 at Garbani Road, ahead of the Specific Plan, rezone and environmental review.' },
+    { when: 'Phase 1 · Years 1 to 3', title: 'Foundation and identity', text: 'The creek corridor, the first homes, and a compact core of food, coffee and daily needs. Enough to make it a place before it is a big one.' },
+    { when: 'Phase 2 · Years 3 to 5', title: 'Mixed-use intensification', text: 'Main street fills in. Entertainment, more dining, workplaces and additional housing follow the foot traffic the first phase creates.' },
+    { when: 'Phase 3 · Year 5 onward', title: 'Urbanization and completion', text: 'Hospitality, the freeway gateway and the remaining blocks complete the district.' },
+  ];
+  const ph3 = $('#ph3'), phBtns = $$('.ph3__track button', ph3), phFill = $('#ph3Fill'), phPlay = $('#ph3Play');
+  const phWhen = $('#ph3When'), phTitle = $('#ph3Title'), phText = $('#ph3Text');
+  let phTween = null, phPlayTl = null, hiTimer = null;
+  // the phase tweens on its own object so camera moves (which overwrite P) never cut it short
+  function pickPhase(k, quiet) {
+    phBtns.forEach((b) => { const v = +b.dataset.phase, on = v === k; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-past', v < k); });
+    phFill.style.transform = `scaleX(${k / 3})`;
+    const ph = PHASES[k], n = k ? PHASE_COUNT[k - 1] : 0;
+    gsap.timeline()
+      .to([phWhen, phTitle, phText], { opacity: 0, y: -6, duration: 0.2, ease: 'power2.in' })
+      .add(() => { phWhen.textContent = ph.when + (n ? ` · ${n} new buildings` : ''); phTitle.textContent = ph.title; phText.textContent = ph.text; })
+      .to([phWhen, phTitle, phText], { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.05 });
+    if (phTween) phTween.kill();
+    const dist = Math.abs(PH.v - k);
+    phTween = gsap.to(PH, { v: k, duration: quiet ? 0.6 : Math.max(1.2, dist * 1.9), ease: 'power2.inOut' });
+    scene.setPhaseHi(quiet ? 0 : k);
+    clearTimeout(hiTimer); hiTimer = setTimeout(() => scene.setPhaseHi(0), 4200);
+    if (!quiet) ph3.classList.add('is-open');
+  }
+  function stopPlay() { if (phPlayTl) { phPlayTl.kill(); phPlayTl = null; } ph3.classList.remove('is-playing'); phPlay.setAttribute('aria-label', 'Play the phasing'); }
+  const prep = () => { if (splitOn) toggleSplit(false); if (currentZone) setZone(''); hideTip(); };
+  phBtns.forEach((b) => b.addEventListener('click', () => { stopPlay(); prep(); pickPhase(+b.dataset.phase); }));
+  phPlay.addEventListener('click', () => {
+    if (phPlayTl) return stopPlay();
+    prep();
+    ph3.classList.add('is-playing'); phPlay.setAttribute('aria-label', 'Stop the phasing');
+    phPlayTl = gsap.timeline({ onComplete: stopPlay })
+      .add(() => pickPhase(0)).add(() => pickPhase(1), 2.2).add(() => pickPhase(2), 6.4).add(() => pickPhase(3), 10.6).to({}, { duration: 2.6 });
+  });
+  phText.textContent = PHASES[3].text;
+  // phones: the timeline sits just under the control row, however it wraps
+  const ctrlEl = $('.plan__ctrl');
+  const placePh = () => { ph3.style.top = desktop() ? '' : (ctrlEl.offsetTop + ctrlEl.offsetHeight + 10) + 'px'; };
+  placePh(); addEventListener('resize', placePh);
+
+  /* ---------- land assembly: the parcel list ---------- */
+  const parcelsEl = $('#parcels'), parcelsBtn = $('#parcelsBtn');
+  const setParcels = (on) => {
+    parcelsBtn.setAttribute('aria-expanded', String(on));
+    if (on) { parcelsEl.hidden = false; requestAnimationFrame(() => parcelsEl.classList.add('is-on')); }
+    else { parcelsEl.classList.remove('is-on'); setTimeout(() => { if (parcelsBtn.getAttribute('aria-expanded') === 'false') parcelsEl.hidden = true; }, 350); }
+  };
+  parcelsBtn.addEventListener('click', () => setParcels(parcelsBtn.getAttribute('aria-expanded') !== 'true'));
+  $('#parcelsX').addEventListener('click', () => setParcels(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !parcelsEl.hidden) setParcels(false); });
+
+  /* ---------- parcel explorer: hover (or tap) a building for its details ---------- */
+  const tip = $('#ptip');
+  const USE = { housing: 'Residential', retail: 'Retail and dining', office: 'Office', hotel: 'Hospitality', civic: 'Civic', parking: 'Parking structure' };
+  const SWATCH = { housing: '#ecd9a2', retail: '#e8b3a4', office: '#a8cdcb', hotel: '#d6a5c8', civic: '#96648f', parking: '#d9d5cb' };
+  const YEARS = ['', 'Years 1 to 3', 'Years 3 to 5', 'Year 5 onward'];
+  let tipSite = -1, tipTimer = null, pend = null;
+  function hideTip() {
+    if (tipSite < 0 && tip.hidden) return;
+    tipSite = -1; scene.setHover(null); tip.classList.remove('is-on'); stageEl.classList.remove('is-pointing');
+    clearTimeout(tipTimer); tipTimer = setTimeout(() => { if (tipSite < 0) tip.hidden = true; }, 250);
+  }
+  function showTip(site, x, y) {
+    if (site.id !== tipSite) {
+      tipSite = site.id; scene.setHover(site.id);
+      const ac = site.acres < 0.1 ? site.acres.toFixed(2) : site.acres.toFixed(1);
+      const use = site.use === 'hotel' && site.acres < 0.1 ? 'Hospitality cottage' : USE[site.use];
+      tip.innerHTML = `<p class="ptip__id"><i style="background:${SWATCH[site.use]}"></i>Building ${site.name}</p>
+        <h4 class="ptip__use">${use}</h4>
+        <dl>
+          <div><dt>Footprint</dt><dd>≈ ${ac} ac <small>${Math.round(site.acres * 43560 / 100) * 100 > 0 ? (Math.round(site.acres * 43560 / 100) * 100).toLocaleString('en-US') + ' sq ft' : ''}</small></dd></div>
+          <div><dt>Phase</dt><dd>Phase ${site.phase} <small>${YEARS[site.phase]}</small></dd></div>
+          <div><dt>Zoning</dt><dd>Specific Plan <small>proposed · site today EDC-CC, LDR-2, RR5</small></dd></div>
+          <div><dt>Status</dt><dd><span class="ptip__dot"></span>In design and planning</dd></div>
+        </dl>`;
+    }
+    clearTimeout(tipTimer); tip.hidden = false; tip.classList.add('is-on'); stageEl.classList.add('is-pointing');
+    const pr = planEl.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let tx = x + 18, ty = y + 18;
+    if (tx + tw > innerWidth - 12) tx = x - tw - 18;
+    if (ty + th > Math.min(innerHeight, pr.bottom) - 12) ty = y - th - 18;
+    tx = Math.max(12, Math.min(innerWidth - tw - 12, tx)); ty = Math.max(12, ty);
+    tip.style.transform = `translate3d(${tx - pr.left}px,${ty - pr.top}px,0)`;
+  }
+  const probe = (x, y) => {
+    if (mode !== 'plan' || touring || drag.active) return hideTip();
+    const site = scene.pick(x, y);
+    if (site) showTip(site, x, y); else hideTip();
+  };
+  stageEl.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (drag.active) { pend = null; return hideTip(); }
+    if (!pend) requestAnimationFrame(() => { const q = pend; pend = null; if (q) probe(q.x, q.y); });
+    pend = { x: e.clientX, y: e.clientY };
+  });
+  stageEl.addEventListener('pointerleave', () => { pend = null; hideTip(); });
+  {
+    let down = null;
+    stageEl.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    stageEl.addEventListener('pointerup', (e) => {
+      if (!down || e.pointerType === 'mouse') { down = null; return; }
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
+      if (moved < 8) probe(e.clientX, e.clientY);
+    });
+  }
+  addEventListener('scroll', () => { if (tipSite >= 0) hideTip(); }, { passive: true });
 
   /* guided tour: the camera flies stop to stop with a caption at each */
   const TOUR = [
@@ -313,6 +473,7 @@ if (scene) {
   const beginTour = () => {
     if (touring) return;
     touring = true; tourStarted = performance.now();
+    toggleSplit(false); stopPlay(); hideTip(); setParcels(false); if (PH.v < 3) pickPhase(3, true); ph3.classList.remove('is-open');
     savedZone = currentZone; scene.setZone(null);
     zones.forEach((b) => b.classList.remove('is-active'));
     root.classList.add('tour-on'); planEl.classList.add('is-touring');

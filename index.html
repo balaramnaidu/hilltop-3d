@@ -525,6 +525,8 @@
         <span class="daynight__opt daynight__opt--night"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z"/></svg>Night</span>
         <i class="daynight__knob" aria-hidden="true"></i>
       </button>
+      <button class="thennow" id="thenNow" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M10 2v16"/></svg>Then &amp; now</button>
+      <button class="parcelsbtn" id="parcelsBtn" type="button" aria-expanded="false" aria-controls="parcels"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v9h-6zM3 11h6v6H3zM11 14h6v3h-6z"/></svg>Parcels</button>
       <button class="tourbtn" id="tourStart" type="button"><span class="btn__play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.5 2.2 9.8 6 3.5 9.8Z"/></svg></span>Take the guided tour</button>
     </div>
     <div class="tour" id="tour" hidden>
@@ -544,11 +546,66 @@
         </div>
       </div>
     </div>
+    <!-- then and now: drag the line to compare today's land with the build-out -->
+    <div class="split" id="split" hidden>
+      <span class="split__tag split__tag--then"><b>Today</b>The land as it is</span>
+      <span class="split__tag split__tag--now"><b>Build-out</b>Preferred master plan</span>
+      <div class="split__line" id="splitLine" role="slider" tabindex="0" aria-label="Compare today's land with the build-out" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% today, 50% build-out">
+        <span class="split__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M15 7l5 5-5 5"/></svg></span>
+      </div>
+    </div>
+
+    <!-- phasing: the model builds itself phase by phase -->
+    <div class="ph3" id="ph3">
+      <div class="ph3__card" id="ph3Card" aria-live="polite">
+        <p class="ph3__when" id="ph3When">Phase 3 · Year 5 onward</p>
+        <h3 class="ph3__title" id="ph3Title">The complete district</h3>
+        <p class="ph3__text" id="ph3Text"></p>
+      </div>
+      <div class="ph3__bar" role="group" aria-label="Build the district phase by phase">
+        <button class="ph3__play" id="ph3Play" type="button" aria-label="Play the phasing"><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.2 15.5 10l-9 5.8Z"/></svg><svg class="i-stop" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="1"/></svg></button>
+        <div class="ph3__track">
+          <i class="ph3__rail" aria-hidden="true"><b id="ph3Fill"></b></i>
+          <button type="button" data-phase="0"><b>Today</b><span>Raw land</span></button>
+          <button type="button" data-phase="1"><b>Phase 1</b><span>Years 1–3</span></button>
+          <button type="button" data-phase="2"><b>Phase 2</b><span>Years 3–5</span></button>
+          <button type="button" data-phase="3" class="is-active" aria-pressed="true"><b>Phase 3</b><span>Year 5 on</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- the land assembly: assessor parcels and current zoning -->
+    <div class="parcels" id="parcels" hidden>
+      <div class="parcels__head"><p class="ptip__id">Land assembly</p><button type="button" class="parcels__x" id="parcelsX" aria-label="Close parcel list">&times;</button></div>
+      <h3 class="parcels__title">10 parcels · 105.19 acres</h3>
+      <table class="parcels__table">
+        <thead><tr><th>APN</th><th>Acres</th><th>Current zoning</th></tr></thead>
+        <tbody>
+            <tr><td>360-350-006</td><td>17.94</td><td>EDC-CC</td></tr>
+            <tr><td>360-350-011</td><td>19.23</td><td>EDC-CC</td></tr>
+            <tr><td>360-350-017</td><td>19.23</td><td>EDC-CC</td></tr>
+            <tr><td>360-350-007</td><td>17.79</td><td>EDC-CC</td></tr>
+            <tr><td>360-350-004</td><td>4.81</td><td>LDR-2</td></tr>
+            <tr><td>360-350-005</td><td>4.80</td><td>LDR-2 &amp; RR5</td></tr>
+            <tr><td>360-350-009</td><td>4.80</td><td>LDR-2 &amp; RR5</td></tr>
+            <tr><td>360-350-010</td><td>4.80</td><td>LDR-2 &amp; RR5</td></tr>
+            <tr><td>360-350-016</td><td>9.93</td><td>LDR-2 &amp; RR5</td></tr>
+            <tr><td>360-350-023</td><td>1.86</td><td>LDR-2</td></tr>
+        </tbody>
+        <tfoot><tr><td>Total</td><td>105.19</td><td></td></tr></tfoot>
+      </table>
+      <p class="parcels__mix"><span><i style="background:#c9643a"></i>EDC-CC · 74.19 ac</span><span><i style="background:#c9d58f"></i>LDR-2 / RR5 · 31.00 ac</span></p>
+      <p class="parcels__note">Current zoning, Riverside County assessor parcels. A Specific Plan, General Plan Amendment and rezone are proposed. Hover any building on the model for its footprint and phase.</p>
+    </div>
+
+    <!-- parcel details on hover / tap -->
+    <div class="ptip" id="ptip" role="status" aria-live="polite" hidden></div>
+
     <div class="plan__tools" aria-hidden="true">
       <div class="compass" id="compass"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M20 6 L24 22 L20 19 L16 22 Z"/></svg><span>N</span></div>
-      <span class="plan__drag">Drag to rotate</span>
+      <span class="plan__drag">Drag to rotate · hover a building</span>
     </div>
-    <p class="plan__note">Not an approved plan. The project is in design and planning; footprints and uses follow the preferred master plan, building heights are illustrative, and everything is subject to change and to City of Menifee approval.</p>
+    <p class="plan__note">Not an approved plan. The project is in design and planning; footprints and uses follow the preferred master plan, building heights and phasing are illustrative, and everything is subject to change and to City of Menifee approval.</p>
     <img class="plan__fallback" src="assets/img/aerial.webp" alt="Aerial concept view of the district" loading="lazy">
   </section>
 
