@@ -19,6 +19,12 @@ After changing anything in `src/`, run `npm install` once and then `npm run buil
 ## Swapping in your own media
 Replace files in `assets/img` and `assets/video` keeping the same names, or change the paths in `index.html`.
 `hero.mp4` is the full-screen film; `aerial.webp` is its poster frame.
+`hero.mp4` also opens the page: the drone film plays under the headline and dissolves into the live 3D model on scroll (`hero-720.mp4` is the lighter copy served to phones). If you replace `hero.mp4`, re-make the phone copy with
+`ffmpeg -i assets/video/hero.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -movflags +faststart -an assets/video/hero-720.mp4`.
+
+## Master plan extras
+- **Day / Night switch** (`src/scene.js`): lit windows are drawn in the building shader; street lights, the Main Street and paseo string lights, the creek path lights and freeway headlights are glow sprites. Their routes are polylines in plan points (`ROADS`, `FESTOON`, `CREEK`).
+- **Guided tour** (`src/main.js`, `TOUR`): each stop is a camera view plus a caption. Edit the wording or camera numbers there; `DWELL` sets the seconds per stop.
 
 ## Before going live
 - The deck request form opens the visitor's email app. Connect it to a form service or CRM for real lead capture.

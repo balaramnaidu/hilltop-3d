@@ -94,12 +94,36 @@ if (!reduced) {
   gsap.to('[data-parallax] img', { yPercent: -7, ease: 'none', scrollTrigger: { trigger: '[data-parallax]', start: 'top bottom', end: 'bottom top', scrub: true } });
 }
 
-/* ---------- hero intro ---------- */
-if (!reduced) {
-  const tl = gsap.timeline({ delay: 0.15 });
-  tl.from('.hero__title .line > span', { yPercent: 112, duration: 1.4, ease: 'expo.out', stagger: 0.1 })
-    .from('.hero__eyebrow, .hero__meta, .hero__foot, .nav', { opacity: 0, y: 14, duration: 1, ease: 'power3.out', stagger: 0.07 }, '-=0.9');
+/* ---------- hero intro: curtain lifts on a drone film, then the headline rises ---------- */
+const cine = $('#cine'), cineVideo = $('#cineVideo'), curtain = $('#curtain');
+const useCine = !reduced;
+if (useCine) {
+  root.classList.add('has-cine');
+  const small = innerWidth < 900 || (navigator.connection && navigator.connection.saveData);
+  cineVideo.src = small ? 'assets/video/hero-720.mp4' : 'assets/video/hero.mp4';
+  cineVideo.preload = 'auto';
+  cineVideo.play().catch(() => {});
+  nav.classList.add('is-dark');
 }
+if (!reduced) {
+  // hold the headline under the curtain until it lifts
+  const heroTl = gsap.timeline({ paused: true });
+  heroTl.fromTo('.hero__title .line > span', { yPercent: 112 }, { yPercent: 0, duration: 1.5, ease: 'expo.out', stagger: 0.12, immediateRender: true })
+    .from('.hero__kicker', { opacity: 0, x: -18, duration: 1.2, ease: 'power3.out' }, 0.2)
+    .from('.hero__eyebrow, .hero__meta, .hero__foot, .hero__cue, .nav', { opacity: 0, y: 14, duration: 1, ease: 'power3.out', stagger: 0.07 }, 0.5);
+  let lifted = false;
+  const lift = () => {
+    if (lifted) return; lifted = true;
+    curtain.classList.add('is-up'); cine.classList.add('is-open');
+    setTimeout(() => curtain.classList.add('is-gone'), 1300);
+    heroTl.delay(0.35).play(0);
+  };
+  const t0 = performance.now(), MIN = 1900;
+  const ready = () => setTimeout(lift, Math.max(0, MIN - (performance.now() - t0)));
+  if (!useCine || cineVideo.readyState >= 3) ready();
+  else { cineVideo.addEventListener('canplay', ready, { once: true }); cineVideo.addEventListener('error', ready, { once: true }); }
+  setTimeout(lift, 3600);   // never wait longer than this for the film
+} else if (curtain) curtain.remove();
 
 /* ---------- places: vertical scroll drives a horizontal gallery ---------- */
 const mm = gsap.matchMedia();
@@ -123,7 +147,9 @@ const VIEW = {
 };
 const wide = matchMedia('(min-width: 901px)').matches;
 const HERO_RISE = wide ? 0.17 : 0.2, SIDE = wide ? 0.19 : 0, CH_RISE = wide ? 0 : 0.17;
-const J = { ...VIEW.hero, plan: 1, build: 1, trees: 1, lRoads: 0, lNature: 0, lPlaces: 0, shift: 0, rise: HERO_RISE };
+// with the film, the model waits at a low drone-like angle so the dissolve feels continuous
+const CINE_VIEW = { az: 1.0, el: 0.3, dist: 30, tx: 1.2, ty: 0.2, tz: -0.6 };
+const J = { ...(useCine ? CINE_VIEW : VIEW.hero), plan: 1, build: 1, trees: 1, lRoads: 0, lNature: 0, lPlaces: 0, shift: 0, rise: HERO_RISE };
 const PLAN_VIEW = {
   '':      { az: 1.2, el: 0.72, dist: 62, tx: 0,     ty: 0.2, tz: 0.5 },
   housing: { az: 0.6, el: 0.62, dist: 38, tx: -5.5,  ty: 0.3, tz: 0 },
@@ -136,13 +162,26 @@ const PLAN_VIEW = {
 };
 const P = { ...PLAN_VIEW[''], plan: 1, build: 1, trees: 1, lRoads: 1, lNature: 1, lPlaces: 1, shift: 0, rise: 0 };
 let mode = 'journey', journeyOn = true, planOn = false, heroIdle = true;
+let nightOn = false, touring = false, tourPaused = false, startTour = null;
+const planEl = $('#plan'), dayNight = $('#dayNight');
 const drag = { az: 0, el: 0, active: false, last: 0 };
 
 if (scene) {
   const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: {
     trigger: '#journey', start: 'top top', end: 'bottom bottom', scrub: true,
-    onUpdate: (st) => { $('#journeyBar').style.transform = `scaleY(${st.progress})`; heroIdle = st.progress < 0.02; },
+    onUpdate: (st) => {
+      $('#journeyBar').style.transform = `scaleY(${st.progress})`; heroIdle = st.progress < 0.02;
+      if (useCine) {
+        nav.classList.toggle('is-dark', st.progress < 0.05);
+        const vis = st.progress < 0.1;
+        if (vis !== cineVis) { cineVis = vis; if (vis) cineVideo.play().catch(() => {}); else cineVideo.pause(); }
+      }
+    },
   } });
+  let cineVis = true;
+  // the film closes into a window and dissolves, leaving the live model underneath
+  if (useCine) tl.fromTo(cine, { clipPath: 'inset(0% 0% 0% 0% round 0px)', autoAlpha: 1 }, { clipPath: 'inset(10% 12% 18% 12% round 22px)', duration: 0.55, ease: 'power2.in' }, 0.02)
+    .to(cine, { autoAlpha: 0, duration: 0.42, ease: 'power1.in' }, 0.36);
   const show = (n, at, until) => {
     const el = $(`.chapter[data-chapter="${n}"]`);
     tl.fromTo(el, { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, at);
@@ -200,6 +239,7 @@ if (scene) {
   Object.assign(scene.cur, { build: 0, trees: 0, dist: 70, az: 0.7, el: 0.66 });
 
   const stage = $('.stage'), compass = $('#compass svg');
+  let lastNight = 0;
   let t0 = performance.now();
   gsap.ticker.add(() => {
     const on = journeyOn || planOn;
@@ -207,10 +247,12 @@ if (scene) {
     if (!on) return;
     const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
     const plan = mode === 'plan';
-    P.shift = desktop() ? 0.2 : 0; P.rise = desktop() ? 0 : 0.04;
+    P.shift = desktop() ? (touring ? 0.1 : 0.2) : 0; P.rise = desktop() ? 0 : (touring ? 0.16 : 0.04);
     Object.assign(scene.goal, plan ? P : J);
+    scene.setNight(nightOn && plan);
     if (plan) {
-      if (!drag.active && now - drag.last > 3500) drag.az += dt * 0.018;     // idle drift
+      if (touring) { if (!tourPaused) drag.az += dt * 0.022; }             // slow orbit while the tour lingers
+      else if (!drag.active && now - drag.last > 3500) drag.az += dt * 0.018;     // idle drift
       scene.extra.spin = drag.az;
       scene.extra.el += (drag.el - scene.extra.el) * 0.1;
       scene.extra.az += (0 - scene.extra.az) * 0.1;
@@ -222,9 +264,99 @@ if (scene) {
     }
     const az = scene.frame();
     if (planOn) compass.style.transform = `rotate(${az}rad)`;
+    const nv = scene.night;
+    if (Math.abs(nv - lastNight) > 0.002 || (nv !== lastNight && (nv === 0 || nv === 1))) { stage.style.setProperty('--nightk', nv.toFixed(3)); stage.classList.toggle('is-night', nv > 0.5); lastNight = nv; }
+    planEl.classList.toggle('is-night', nightOn && plan);
   });
   addEventListener('resize', () => scene.resize());
+
+  /* day / night */
+  dayNight.addEventListener('click', () => {
+    nightOn = !nightOn;
+    dayNight.setAttribute('aria-checked', String(nightOn));
+  });
+
+  /* guided tour: the camera flies stop to stop with a caption at each */
+  const TOUR = [
+    { t: 'Arrival from <em>the 215</em>', x: 'Interstate 215 at Garbani Road. One hundred and six acres on a hill above a creek, minutes from the rest of Menifee.', v: { az: 1.62, el: 0.3, dist: 36, tx: 1.5, ty: 0.3, tz: 0 } },
+    { t: 'Along <em>the creek</em>', x: 'A creek threads through the district along the natural drainage, with shaded paths, little bridges and greens beside the water.', v: { az: -0.62, el: 0.5, dist: 17, tx: -1.6, ty: 0.2, tz: 4.6 } },
+    { t: 'The Town <em>Square</em>', x: 'The heart of Hilltop: a plaza and lawn with a stage for concerts, farmers markets and festivals, ringed by shops and restaurants.', v: { ...PLAN_VIEW.square } },
+    { t: 'Main <em>Street</em>', x: 'Shopfronts face each other along a tree-lined street, with cafés and restaurants at street level and homes above.', v: { az: 0.12, el: 0.3, dist: 8.5, tx: -0.2, ty: 0.25, tz: -2.6 } },
+    { t: 'The <em>Residences</em>', x: '2,526 homes, from townhomes on the quiet edges to apartments around garden courtyards, each a short walk from the square.', v: { az: -0.35, el: 0.48, dist: 19, tx: -7.5, ty: 0.3, tz: 0.5 } },
+    { t: 'Hilltop <em>District</em>', x: 'Twenty-one walkable blocks, open space and a town center, planned as one neighborhood. In design and planning today.', v: { az: 2.35, el: 0.62, dist: 56, tx: 0, ty: 0.2, tz: 0.5 } },
+  ];
+  const DWELL = 7.5;
+  const tourEl = $('#tour'), tTitle = $('#tourTitle'), tText = $('#tourText'), tNo = $('#tourNo'), steps = $('#tourSteps'), pauseBtn = $('#tourPause');
+  $('#tourAll').textContent = String(TOUR.length).padStart(2, '0');
+  steps.innerHTML = TOUR.map(() => '<i><b></b></i>').join('');
+  const bars = $$('i', steps);
+  let tourI = 0, tourTween = null, tourStarted = 0, savedZone = '';
+  const tourGo = (i) => {
+    tourI = Math.max(0, Math.min(TOUR.length - 1, i));
+    const s = TOUR[tourI];
+    P.az += drag.az; drag.az = 0; drag.el = 0;            // fold the drift in so nothing jumps
+    gsap.to(P, { ...s.v, lRoads: 0, lNature: 0, lPlaces: 1, duration: 3.6, ease: 'power2.inOut', overwrite: true });
+    gsap.timeline()
+      .to([tTitle, tText], { opacity: 0, y: -8, duration: 0.3, ease: 'power2.in' })
+      .add(() => { tTitle.innerHTML = s.t; tText.textContent = s.x; tNo.textContent = String(tourI + 1).padStart(2, '0'); })
+      .fromTo([tTitle, tText], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 });
+    bars.forEach((b, k) => { b.classList.toggle('is-done', k < tourI); gsap.set($('b', b), { scaleX: k < tourI ? 1 : 0 }); });
+    if (tourTween) tourTween.kill();
+    tourTween = gsap.to($('b', bars[tourI]), { scaleX: 1, duration: DWELL, ease: 'none', paused: tourPaused,
+      onComplete: () => (tourI < TOUR.length - 1 ? tourGo(tourI + 1) : endTour()) });
+  };
+  const setPaused = (p) => {
+    tourPaused = p; tourEl.classList.toggle('is-paused', p);
+    pauseBtn.setAttribute('aria-label', p ? 'Resume tour' : 'Pause tour');
+    if (tourTween) (p ? tourTween.pause() : tourTween.resume());
+  };
+  const beginTour = () => {
+    if (touring) return;
+    touring = true; tourStarted = performance.now();
+    savedZone = currentZone; scene.setZone(null);
+    zones.forEach((b) => b.classList.remove('is-active'));
+    root.classList.add('tour-on'); planEl.classList.add('is-touring');
+    tourEl.hidden = false; requestAnimationFrame(() => tourEl.classList.add('is-on'));
+    if (lenis) lenis.stop();
+    setPaused(false); tourGo(0);
+    pauseBtn.focus({ preventScroll: true });
+  };
+  function endTour() {
+    if (!touring) return;
+    touring = false;
+    if (tourTween) { tourTween.kill(); tourTween = null; }
+    tourEl.classList.remove('is-on'); planEl.classList.remove('is-touring'); root.classList.remove('tour-on');
+    setTimeout(() => { if (!touring) tourEl.hidden = true; }, 1000);
+    if (lenis) lenis.start();
+    P.az += drag.az; drag.az = 0;
+    setZone(savedZone);
+    gsap.to(P, { lRoads: 1, lNature: 1, lPlaces: 1, duration: 1.2 });
+    $('#tourStart').focus({ preventScroll: true });
+  }
+  startTour = () => {
+    if (touring) return;
+    const top = planEl.getBoundingClientRect().top;
+    if (Math.abs(top) < 4 && mode === 'plan') return beginTour();
+    if (lenis) lenis.scrollTo(planEl, { offset: 0, duration: Math.min(2.6, 1.2 + Math.abs(top) / 4000), force: true, onComplete: () => setTimeout(beginTour, 120) });
+    else { planEl.scrollIntoView(); setTimeout(beginTour, 200); }
+  };
+  $('#tourStart').addEventListener('click', startTour);
+  $('#tourNext').addEventListener('click', () => (tourI < TOUR.length - 1 ? tourGo(tourI + 1) : endTour()));
+  $('#tourPrev').addEventListener('click', () => tourGo(tourI - 1));
+  pauseBtn.addEventListener('click', () => setPaused(!tourPaused));
+  $('#tourExit').addEventListener('click', endTour);
+  addEventListener('keydown', (e) => {
+    if (!touring) return;
+    if (e.key === 'Escape') endTour();
+    else if (e.key === 'ArrowRight') { e.preventDefault(); tourI < TOUR.length - 1 ? tourGo(tourI + 1) : endTour(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); tourGo(tourI - 1); }
+  });
+  // trying to scroll away ends the tour and hands the page back
+  const scrollAway = () => { if (touring && performance.now() - tourStarted > 1200) endTour(); };
+  addEventListener('wheel', scrollAway, { passive: true });
+  addEventListener('touchmove', (e) => { if (!e.target.closest || !e.target.closest('.tour__card, .plan__ctrl')) scrollAway(); }, { passive: true });
 }
+$$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (startTour) startTour(); }));
 
 /* ---------- buildings showcase (models load only when the section is near) ---------- */
 if (scene) {
