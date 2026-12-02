@@ -1,10 +1,9 @@
 // Hilltop District — 3D model of the preferred master plan.
 // Building footprints, trees and the ground drawing come from the plan PDF
-// (src/plan-data.js, src/tex.js). Heights are illustrative.
+// (src/plan-data.js, assets/img/tex-*.webp). Heights are illustrative.
 // Units: 1 = 100 ft. North is -z, east is +x.
 import * as THREE from 'three';
 import { PLAN } from './plan-data.js';
-import { TODAY, PLANTEX } from './tex.js';
 import { createStreet } from './street.js';
 import { createFamily } from './family.js';
 import { createInterchange } from './interchange.js';
@@ -180,7 +179,11 @@ export function createScene(canvas, labelLayer) {
   /* ground: the real aerial, cross-fading to the plan drawing */
   const loader = new THREE.TextureLoader();
   const prep = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; };
-  const texToday = prep(loader.load(TODAY)), texPlan = prep(loader.load(PLANTEX));
+  // the two ground pictures are plain files (not inlined in the script), so the page shows sooner;
+  // the ground stays hidden on the paper colour until both have arrived
+  let groundLeft = 2, ground = null;
+  const groundIn = () => { if (--groundLeft === 0 && ground) ground.visible = true; };
+  const texToday = prep(loader.load('assets/img/tex-today.webp', groundIn, undefined, groundIn)), texPlan = prep(loader.load('assets/img/tex-plan.webp', groundIn, undefined, groundIn));
   const GW = (SHEET.x1 - SHEET.x0) * FT, GD = (SHEET.y1 - SHEET.y0) * FT;
   const gx = (wx(SHEET.x0) + wx(SHEET.x1)) / 2, gz = (wz(SHEET.y0) + wz(SHEET.y1)) / 2;
   const ggeo = new THREE.PlaneGeometry(GW, GD, mobile ? 120 : 200, mobile ? 80 : 130);
@@ -203,8 +206,8 @@ export function createScene(canvas, labelLayer) {
         vec2 e = min(vMapUv, 1.0 - vMapUv);
         diffuseColor.a *= smoothstep(0.0, 0.16, e.x) * smoothstep(0.0, 0.2, e.y);`);
   };
-  const ground = new THREE.Mesh(ggeo, gmat);
-  ground.receiveShadow = true; ground.renderOrder = -1;
+  ground = new THREE.Mesh(ggeo, gmat);
+  ground.receiveShadow = true; ground.renderOrder = -1; ground.visible = groundLeft === 0;
   scene.add(ground);
 
   /* buildings: every footprint in the plan, extruded */
