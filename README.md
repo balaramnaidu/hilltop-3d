@@ -40,6 +40,6 @@ Replace files in `assets/img` and `assets/video` keeping the same names, or chan
 - Confirm every figure against the current entitlement documents.
 
 ## The 3D master plan model
-- Building footprints, land uses and tree positions were extracted from `261022_HillTop Draft Master Plan with Exception.pdf` (the preferred master plan) into `src/plan-data.js`. The ground images (today's aerial and the plan drawing) are embedded in `src/tex.js`.
+- Building footprints, land uses and tree positions were extracted from `261022_HillTop Draft Master Plan with Exception.pdf` (the preferred master plan) into `src/plan-data.js`. The ground images (today's aerial and the plan drawing) are `assets/img/tex-today.webp` and `assets/img/tex-plan.webp`, loaded by `src/scene.js`.
 - Building heights are illustrative: the plan sheet gives footprints and uses, not heights. Adjust the `floor` values and per-use rules in `src/scene.js`.
 - The textured building studies in the Buildings section are in `assets/models/*.glb`. `npm run build` packs them into `dist/models.js`.

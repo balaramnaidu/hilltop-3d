@@ -6,6 +6,7 @@ import { STORY, STORY_END, CUTS } from './family.js';
 import { createCreek } from './creek.js';
 import { wireLeadForm } from './leads.js';
 import { initWow } from './wow.js';
+import { clip, heroClip, phone } from './media.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s);
@@ -118,8 +119,8 @@ const cine = $('#cine'), cineVideo = $('#cineVideo'), curtain = $('#curtain');
 const useCine = !reduced;
 if (useCine) {
   root.classList.add('has-cine');
-  const small = innerWidth < 900 || (navigator.connection && navigator.connection.saveData);
-  cineVideo.src = small ? 'assets/video/hero-720.mp4' : 'assets/video/hero.mp4';
+  cineVideo.poster = phone ? 'assets/img/hero-district-sm.webp' : 'assets/img/hero-district.webp';
+  cineVideo.src = heroClip();
   cineVideo.preload = 'auto';
   cineVideo.play().catch(() => {});
   nav.classList.add('is-dark');
@@ -857,7 +858,7 @@ $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventD
   const items = $$('[data-xp]').sort((a, b) => a.dataset.index - b.dataset.index);
   const pano = $('.xp__pano'), box = $('#xbox'), img = $('.xbox__img', box), video = $('.xbox__video', box), sw = $('.xbox__switch', box);
   document.body.appendChild(box);   // above the fixed nav and dock
-  const large = (it) => { const im = $('img', it); const m = (im.getAttribute('srcset') || '').match(/(\S+)\s+2400w/); return m ? m[1] : im.src; };
+  const large = (it) => { const im = $('img', it); const m = (im.getAttribute('srcset') || '').match(/(\S+)\s+2400w/); return m && !phone ? m[1] : im.currentSrc || im.src; };
 
   // the panorama drifts slowly only while it is on screen
   ScrollTrigger.create({ trigger: pano, start: 'top bottom', end: 'bottom top', onToggle: (s) => pano.classList.toggle('is-in', s.isActive) });
@@ -880,7 +881,7 @@ $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventD
     $$('button', sw).forEach((b) => b.classList.toggle('is-on', b.dataset.mode === m));
     const v = m === 'video';
     img.hidden = v; video.hidden = !v;
-    if (v) { const src = items[cur].dataset.video; if (video.getAttribute('src') !== src) video.src = src; video.play().catch(() => {}); }
+    if (v) { const src = clip(items[cur].dataset.video); if (video.getAttribute('src') !== src) video.src = src; video.play().catch(() => {}); }
     else video.pause();
   };
   const show = (i, m = 'image') => {
@@ -1024,8 +1025,14 @@ $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventD
 
 /* ---------- film ---------- */
 const video = $('#filmVideo');
+// nothing is fetched until the film is two screens away; phones get the light poster and clip
+ScrollTrigger.create({ trigger: '#film', start: 'top 300%', once: true,
+  onEnter: () => { video.poster = phone ? video.dataset.poster.replace('.webp', '-sm.webp') : video.dataset.poster; } });
 ScrollTrigger.create({ trigger: '#film', start: 'top 90%', end: 'bottom 10%',
-  onToggle: (s) => { if (s.isActive && !reduced) { video.preload = 'auto'; video.play().catch(() => {}); } else video.pause(); } });
+  onToggle: (s) => {
+    if (s.isActive && !reduced) { if (!video.getAttribute('src')) video.src = phone ? clip(video.dataset.src) : heroClip(); video.preload = 'auto'; video.play().catch(() => {}); }
+    else video.pause();
+  } });
 if (!reduced) gsap.fromTo(video, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: '#film', start: 'top bottom', end: 'bottom top', scrub: true } });
 
 /* ---------- form ---------- */

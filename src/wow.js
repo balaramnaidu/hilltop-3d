@@ -7,6 +7,7 @@
 //  6. a soft cursor glow and magnetic buttons (fine pointers only, never with reduced motion)
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { clip } from './media.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -399,7 +400,7 @@ function reel(reduced, lenis) {
     track.classList.add('is-marquee');
   }
   const all = $$('.reel__tile', track);
-  const load = (v) => { if (!v.src && v.dataset.src) v.src = v.dataset.src; };
+  const load = (v) => { if (!v.src && v.dataset.src) v.src = clip(v.dataset.src); };
   const play = (t) => { const v = $('video', t); load(v); t.classList.add('is-playing'); v.play().catch(() => {}); };
   const stop = (t) => { const v = $('video', t); t.classList.remove('is-playing'); v.pause(); };
   all.forEach((t) => {
