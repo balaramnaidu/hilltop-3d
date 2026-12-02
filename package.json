@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=dist/app.js && esbuild src/leasing.js --bundle --minify --format=iife --target=es2020 --outfile=dist/leasing.js && node scripts/pack-models.js",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=dist/app.js && esbuild src/leasing.js --bundle --minify --format=iife --target=es2020 --outfile=dist/leasing.js && esbuild src/videos.js --bundle --minify --format=iife --target=es2020 --outfile=dist/videos.js && node scripts/pack-models.js",
     "watch": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=dist/app.js --watch",
     "serve": "npx --yes serve -l 5173 .",
     "brochure": "node scripts/brochure.js"
