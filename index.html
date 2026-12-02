@@ -402,7 +402,7 @@
     </div>
     <button class="xbox__btn xbox__prev" type="button" aria-label="Previous image">&larr;</button>
     <button class="xbox__btn xbox__next" type="button" aria-label="Next image">&rarr;</button>
-    <button class="xbox__btn xbox__close" type="button" aria-label="Close">&times;</button>
+    <button class="xbox__btn xbox__close" type="button" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
 
   <!-- ============ TOWN SQUARE ============ -->
@@ -798,6 +798,9 @@
         <span class="split__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M15 7l5 5-5 5"/></svg></span>
       </div>
     </div>
+
+    <!-- one X in the corner closes the tour, walk, story, Then & now, phasing or an event -->
+    <button class="modex" id="modeX" type="button" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
     <!-- phasing: the model builds itself phase by phase -->
     <div class="ph3" id="ph3">

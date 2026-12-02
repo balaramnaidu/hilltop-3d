@@ -812,6 +812,35 @@ if (scene) {
     else if (e.key === 'ArrowLeft') { e.preventDefault(); $('#famPrev').click(); }
     else if (e.key === ' ' && (e.target === document.body || e.target === fPause)) { e.preventDefault(); setFamPaused(!famPaused); }
   });
+
+  /* ---------- one big X in the corner closes whatever is playing ---------- */
+  const modeX = $('#modeX');
+  const closePhasing = () => { stopPlay(); ph3.classList.remove('is-open'); planEl.classList.remove('is-phasing'); if (PH.v < 3) pickPhase(3, true); };
+  // the mode on top, the label the X reads, and how to close it
+  const topMode = () =>
+    familyOn ? ['Close the family day story', endFamily]
+    : walking ? ['Close walk mode', endWalk]
+    : touring ? ['Close the guided tour', endTour]
+    : splitOn ? ['Close Then & now', () => toggleSplit(false)]
+    : planEl.classList.contains('is-phasing') ? ['Close the phasing timeline', closePhasing]
+    : eventName ? [`Close ${EV_NAME[eventName]}`, () => setEvent('')]
+    : null;
+  let xOn = false;
+  const syncX = () => {
+    const m = topMode(), on = !!m;
+    if (m) { modeX.setAttribute('aria-label', m[0]); modeX.title = m[0] + ' (Esc)'; }
+    if (on === xOn) return;
+    xOn = on; planEl.classList.toggle('has-x', on);
+    if (on) { modeX.hidden = false; requestAnimationFrame(() => modeX.classList.add('is-on')); }
+    else { modeX.classList.remove('is-on'); setTimeout(() => { if (!xOn) modeX.hidden = true; }, 350); }
+  };
+  new MutationObserver(syncX).observe(planEl, { attributes: true, attributeFilter: ['class'] });
+  modeX.addEventListener('click', (e) => { e.stopPropagation(); const m = topMode(); if (m) m[1](); syncX(); });
+  // Esc closes the lighter modes too (the tour, walk and story already listen for it)
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !xOn || touring || walking || familyOn || !evMenu.hidden || !parcelsEl.hidden || root.classList.contains('xbox-open')) return;
+    const m = topMode(); if (m) m[1]();
+  });
 }
 $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (startTour) startTour(); }));
 
