@@ -48,3 +48,11 @@
   #vlistA .vcard__title { font-size: clamp(26px, 2.4vw, 38px); }
   #vlistA .vcard__desc { align-self: start; font-size: 15.5px; }
 }
+
+/* the X that stops a playing film */
+.vplayer__stage { position: relative; }
+.vplayer__x { position: absolute; z-index: 2; right: -18px; top: -18px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #f6f1e6; background: rgba(12, 15, 13, .86); border: 1px solid rgba(246, 241, 230, .45); box-shadow: 0 12px 34px rgba(0, 0, 0, .4); cursor: pointer; transition: background .25s ease, color .25s ease; }
+.vplayer__x[hidden] { display: none; }
+.vplayer__x svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.vplayer__x:hover, .vplayer__x:focus-visible { background: #f6f1e6; color: var(--ink); outline: none; }
+@media (max-width: 900px) { .vplayer__x { right: 0; top: -60px; width: 50px; height: 50px; } }
