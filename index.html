@@ -47,7 +47,7 @@
   <div class="curtain__mark">
     <span class="curtain__seal">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="curtain__track" cx="50" cy="50" r="47"/><circle class="curtain__ring" id="curtainRing" cx="50" cy="50" r="47" pathLength="1"/></svg>
-      <img src="assets/img/logo-sm.png" alt="" width="64" height="64">
+      <img src="assets/img/logo-128.webp" alt="" width="64" height="64">
     </span>
     <span class="curtain__name">Hilltop District</span>
     <i class="curtain__rule"></i>
@@ -85,7 +85,7 @@
 
 <header class="nav" id="nav">
   <a class="nav__mark" href="#top" aria-label="Hilltop District, home">
-    <img class="nav__logo" src="assets/img/logo-sm.png" alt="" width="46" height="46">
+    <img class="nav__logo" src="assets/img/logo-128.webp" alt="" width="46" height="46">
     <span class="nav__words"><span class="nav__name">Hilltop District</span>
     <span class="nav__place">Menifee, California</span></span>
   </a>
@@ -132,7 +132,7 @@
 
       <!-- cinematic opening: a drone flight over the district that dissolves into the live 3D model on scroll -->
       <div class="cine" id="cine" aria-hidden="true">
-        <video class="cine__video" id="cineVideo" muted loop playsinline preload="none" poster="assets/img/hero-district.webp"></video>
+        <video class="cine__video" id="cineVideo" muted loop playsinline preload="none"></video>
         <!-- the hero still: a live sky over the district, then a scroll-driven dive from the clouds down to the square -->
         <div class="dive" id="dive" data-sky="golden">
           <div class="dive__cam" id="diveCam">
@@ -271,8 +271,7 @@
 
   <!-- ============ FILM ============ -->
   <section class="film" id="film">
-    <video class="film__video" id="filmVideo" muted loop playsinline preload="none" poster="assets/img/aerial.webp">
-      <source src="assets/video/hero.mp4" type="video/mp4">
+    <video class="film__video" id="filmVideo" muted loop playsinline preload="none" data-poster="assets/img/aerial.webp" data-src="assets/video/hero.mp4">
     </video>
     <div class="film__shade"></div>
     <div class="film__copy">
@@ -288,10 +287,10 @@
     <div class="wrap vision__grid">
       <figure class="vision__img" id="visionShow">
         <div class="vshow">
-          <img class="is-on" src="assets/img/vision-creekside.webp" srcset="assets/img/vision-creekside-sm.webp 900w, assets/img/vision-creekside.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="Restaurant terraces and homes above a lit creek with small falls and a footbridge at golden hour" width="1672" height="941" loading="lazy">
-          <img src="assets/img/vision-plaza.webp" srcset="assets/img/vision-plaza-sm.webp 900w, assets/img/vision-plaza.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A stone and glass corner building with cafe tables, palms and a small water feature on a sunny plaza" width="1672" height="941" loading="lazy">
-          <img src="assets/img/vision-promenade.webp" srcset="assets/img/vision-promenade-sm.webp 900w, assets/img/vision-promenade.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A sunlit creekside promenade with a footbridge, cascading water and shops with homes above" width="1672" height="941" loading="lazy">
-          <img src="assets/img/vision-village.webp" srcset="assets/img/vision-village-sm.webp 900w, assets/img/vision-village.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A shopping village at sunset with red umbrellas, string lights and a dry creek garden crossed by a footbridge" width="1672" height="941" loading="lazy">
+          <img class="is-on" src="assets/img/vision-creekside.webp" srcset="assets/img/vision-creekside-sm.webp 1200w, assets/img/vision-creekside.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="Restaurant terraces and homes above a lit creek with small falls and a footbridge at golden hour" width="1672" height="941" loading="lazy">
+          <img src="assets/img/vision-plaza.webp" srcset="assets/img/vision-plaza-sm.webp 1200w, assets/img/vision-plaza.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A stone and glass corner building with cafe tables, palms and a small water feature on a sunny plaza" width="1672" height="941" loading="lazy">
+          <img src="assets/img/vision-promenade.webp" srcset="assets/img/vision-promenade-sm.webp 1200w, assets/img/vision-promenade.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A sunlit creekside promenade with a footbridge, cascading water and shops with homes above" width="1672" height="941" loading="lazy">
+          <img src="assets/img/vision-village.webp" srcset="assets/img/vision-village-sm.webp 1200w, assets/img/vision-village.webp 1672w" sizes="(max-width: 900px) 100vw, 56vw" alt="A shopping village at sunset with red umbrellas, string lights and a dry creek garden crossed by a footbridge" width="1672" height="941" loading="lazy">
         </div>
         <figcaption class="vshow__bar">
           <span class="vshow__cap" id="vshowCap">Creekside dining at golden hour</span>
@@ -409,7 +408,7 @@
   <!-- ============ TOWN SQUARE ============ -->
   <section class="square" id="square">
     <figure class="square__img" data-parallax>
-      <img src="assets/img/festival.webp" srcset="assets/img/festival-sm.webp 1100w, assets/img/festival.webp 2200w" sizes="100vw" alt="A festival in the town square: a band on stage, a crowd on the lawn, lanterns in the oaks and market stalls around the edge" loading="lazy" width="2200" height="1244">
+      <img src="assets/img/festival.webp" srcset="assets/img/festival-sm.webp 1200w, assets/img/festival.webp 2200w" sizes="100vw" alt="A festival in the town square: a band on stage, a crowd on the lawn, lanterns in the oaks and market stalls around the edge" loading="lazy" width="2200" height="1244">
       <figcaption class="tag tag--light">Conceptual illustration</figcaption>
     </figure>
     <div class="wrap square__grid">
@@ -439,14 +438,14 @@
       <p class="creeks__lede" data-reveal>Two kinds of creek thread through Hilltop. An active water creek of stepped pools, small falls and footbridges runs past restaurant terraces at the heart of the district. A dry creek, a bioswale of river rock and native planting, carries and cleans stormwater on its way through the neighborhoods. Together they form a continuous greenbelt for walking and cycling.</p>
       </div>
       <figure class="creeks__side" data-reveal>
-        <img src="assets/img/creek-hero.webp" alt="A natural creek with small falls and an arched footbridge, a walking path and restaurant terraces at golden hour" width="1200" height="1500" loading="lazy">
+        <img src="assets/img/creek-hero.webp" srcset="assets/img/creek-hero-sm.webp 960w, assets/img/creek-hero.webp 1200w" sizes="(max-width: 900px) 80vw, 40vw" alt="A natural creek with small falls and an arched footbridge, a walking path and restaurant terraces at golden hour" width="1200" height="1500" loading="lazy">
         <figcaption class="tag tag--light">Conceptual illustration</figcaption>
       </figure>
     </div>
 
     <figure class="creeks__hero" id="creeksHero">
       <div class="creeks__frame">
-        <img src="assets/img/creek-riverwalk.webp" srcset="assets/img/creek-riverwalk-sm.webp 900w, assets/img/creek-riverwalk.webp 1672w" sizes="(max-width: 900px) 100vw, 92vw" alt="An aerial view at golden hour of a creek with stepped falls and a stone footbridge running through a town center of restaurants, a hotel, a clock tower and a lawn" loading="lazy" width="1672" height="941">
+        <img src="assets/img/creek-riverwalk.webp" srcset="assets/img/creek-riverwalk-sm.webp 1200w, assets/img/creek-riverwalk.webp 1672w" sizes="(max-width: 900px) 100vw, 92vw" alt="An aerial view at golden hour of a creek with stepped falls and a stone footbridge running through a town center of restaurants, a hotel, a clock tower and a lawn" loading="lazy" width="1672" height="941">
         <span class="creeks__glare" aria-hidden="true"></span>
       </div>
       <figcaption><span class="tag tag--light">Conceptual illustration</span><span class="creeks__cap">The riverwalk at golden hour</span></figcaption>
@@ -475,7 +474,7 @@
     <div class="cflow" id="cflow" aria-roledescription="carousel" aria-label="Creek corridor gallery">
       <div class="cflow__stage" id="cflowStage">
         <figure class="cflow__card"><img src="assets/img/creek-falls.webp" alt="An active water creek with falls and a footbridge" loading="lazy" width="834" height="372" draggable="false"><figcaption><b>Active water creek</b><span>Falls, pools and an arched footbridge</span></figcaption></figure>
-        <figure class="cflow__card"><img src="assets/img/creek-drybridge-sm.webp" srcset="assets/img/creek-drybridge-sm.webp 900w, assets/img/creek-drybridge.webp 1672w" sizes="(max-width: 900px) 80vw, 46vw" alt="A dry creek of river rock and boulders at sunset with a lit footbridge, path lights and restaurant terraces beyond" loading="lazy" width="1672" height="941" draggable="false"><figcaption><b>Dry creek at sunset</b><span>Path lights, boulders and a lit footbridge</span></figcaption></figure>
+        <figure class="cflow__card"><img src="assets/img/creek-drybridge-sm.webp" srcset="assets/img/creek-drybridge-sm.webp 1200w, assets/img/creek-drybridge.webp 1672w" sizes="(max-width: 900px) 80vw, 46vw" alt="A dry creek of river rock and boulders at sunset with a lit footbridge, path lights and restaurant terraces beyond" loading="lazy" width="1672" height="941" draggable="false"><figcaption><b>Dry creek at sunset</b><span>Path lights, boulders and a lit footbridge</span></figcaption></figure>
         <figure class="cflow__card"><img src="assets/img/creek-bioswale.webp" alt="A dry creek bioswale with native landscape" loading="lazy" width="831" height="372" draggable="false"><figcaption><b>Dry creek bioswale</b><span>River rock and native planting</span></figcaption></figure>
         <figure class="cflow__card"><img src="assets/img/creek-seating.webp" alt="A dry creek with a footbridge and benches under shade trees" loading="lazy" width="551" height="386" draggable="false"><figcaption><b>Bridge and seating</b><span>Benches in the shade along the dry creek</span></figcaption></figure>
         <figure class="cflow__card"><img src="assets/img/creek-terraces.webp" alt="A creek feature with terraced stone falls and gathering spaces in front of a lit building at dusk" loading="lazy" width="560" height="386" draggable="false"><figcaption><b>Terraces and gathering</b><span>Stone falls beside outdoor dining</span></figcaption></figure>
@@ -500,27 +499,27 @@
     </div>
     <div class="places__track" id="placesTrack">
       <figure class="place place--wide">
-        <div class="place__img"><img src="assets/img/street.webp" srcset="assets/img/street-sm.webp 1100w, assets/img/street.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A tree-shaded main street with restaurants at street level and homes above" loading="lazy" width="2200" height="1244"></div>
+        <div class="place__img"><img src="assets/img/street.webp" srcset="assets/img/street-sm.webp 1200w, assets/img/street.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A tree-shaded main street with restaurants at street level and homes above" loading="lazy" width="2200" height="1244"></div>
         <figcaption><span>01</span><h3>Market Street</h3><p>Apartments over shopfronts, wide brick sidewalks, and a canopy of sycamore and oak.</p></figcaption>
       </figure>
       <figure class="place place--tall">
-        <div class="place__img"><img src="assets/img/hall.webp" srcset="assets/img/hall-sm.webp 800w, assets/img/hall.webp 1400w" sizes="(max-width: 900px) 70vw, 30vw" alt="A timber-roofed food hall with long shared tables" loading="lazy" width="1400" height="1750"></div>
+        <div class="place__img"><img src="assets/img/hall.webp" srcset="assets/img/hall-sm.webp 900w, assets/img/hall.webp 1400w" sizes="(max-width: 900px) 70vw, 30vw" alt="A timber-roofed food hall with long shared tables" loading="lazy" width="1400" height="1750"></div>
         <figcaption><span>02</span><h3>The Market Hall</h3><p>Open kitchens, long tables, doors that slide away to the patio.</p></figcaption>
       </figure>
       <figure class="place place--wide">
-        <div class="place__img"><img src="assets/img/creek.webp" srcset="assets/img/creek-sm.webp 1100w, assets/img/creek.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A restored creek with a trail, a footbridge and a restaurant terrace beside it" loading="lazy" width="2200" height="1244"></div>
+        <div class="place__img"><img src="assets/img/creek.webp" srcset="assets/img/creek-sm.webp 1200w, assets/img/creek.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A restored creek with a trail, a footbridge and a restaurant terrace beside it" loading="lazy" width="2200" height="1244"></div>
         <figcaption><span>03</span><h3>The Creek</h3><p>Restored habitat with a trail and footbridges, and dinner on a terrace beside the water.</p></figcaption>
       </figure>
       <figure class="place place--wide">
-        <div class="place__img"><img src="assets/img/square.webp" srcset="assets/img/square-sm.webp 1100w, assets/img/square.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A town square at dusk with a small concert under oak trees" loading="lazy" width="2200" height="1244"></div>
+        <div class="place__img"><img src="assets/img/square.webp" srcset="assets/img/square-sm.webp 1200w, assets/img/square.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A town square at dusk with a small concert under oak trees" loading="lazy" width="2200" height="1244"></div>
         <figcaption><span>04</span><h3>The Square</h3><p>A lawn under the oaks for markets, concerts and ordinary Tuesday evenings.</p></figcaption>
       </figure>
       <figure class="place place--wide">
-        <div class="place__img"><img src="assets/img/hotel.webp" srcset="assets/img/hotel-sm.webp 1100w, assets/img/hotel.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A boutique hotel with an arched loggia and a rooftop terrace at blue hour" loading="lazy" width="2200" height="1244"></div>
+        <div class="place__img"><img src="assets/img/hotel.webp" srcset="assets/img/hotel-sm.webp 1200w, assets/img/hotel.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="A boutique hotel with an arched loggia and a rooftop terrace at blue hour" loading="lazy" width="2200" height="1244"></div>
         <figcaption><span>05</span><h3>The Gateway</h3><p>A boutique hotel and rooftop at the freeway edge, visible from Interstate 215.</p></figcaption>
       </figure>
       <figure class="place place--wide">
-        <div class="place__img"><img src="assets/img/homes.webp" srcset="assets/img/homes-sm.webp 1100w, assets/img/homes.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="Townhomes with porches and gardens along a pedestrian paseo" loading="lazy" width="2200" height="1244"></div>
+        <div class="place__img"><img src="assets/img/homes.webp" srcset="assets/img/homes-sm.webp 1200w, assets/img/homes.webp 2200w" sizes="(max-width: 900px) 86vw, 62vw" alt="Townhomes with porches and gardens along a pedestrian paseo" loading="lazy" width="2200" height="1244"></div>
         <figcaption><span>06</span><h3>The Neighborhoods</h3><p>Townhomes, row houses and courtyard flats on green paseos that lead to the hill.</p></figcaption>
       </figure>
       <div class="places__end">
@@ -847,7 +846,7 @@
       <span class="plan__drag">Drag to rotate · hover a building</span>
     </div>
     <p class="plan__note" tabindex="0"><b>Not an approved plan</b> <span>&middot; hover for details</span><em>The project is in design and planning; footprints and uses follow the preferred master plan, building heights and phasing are illustrative, and everything is subject to change and to City of Menifee approval.</em></p>
-    <img class="plan__fallback" src="assets/img/aerial.webp" alt="Aerial concept view of the district" loading="lazy">
+    <img class="plan__fallback" src="assets/img/aerial.webp" srcset="assets/img/aerial-sm.webp 1200w, assets/img/aerial.webp 2200w" sizes="100vw" alt="Aerial concept view of the district" loading="lazy">
   </section>
 
   <!-- ============ BUILDINGS (3D studies) ============ -->
@@ -865,11 +864,11 @@
         </div>
       </div>
       <figure class="builds__stage builds__show" id="buildShow">
-        <img class="is-on" src="assets/img/block-residential.webp" alt="Apartment buildings with tile roofs around a landscaped courtyard with a pool, and townhomes with gardens" width="1600" height="1062" loading="lazy">
-        <img src="assets/img/block-mainstreet.webp" alt="A Main Street block of shops and cafes with arcades, balconies and planted sidewalks" width="1600" height="1062" loading="lazy">
-        <img src="assets/img/hotel.webp" alt="A courtyard hotel with a tower and rooftop terrace beside the freeway" width="2200" height="1244" loading="lazy">
-        <img src="assets/img/block-townsquare.webp" alt="The town square at dusk with a lawn, a lit stage, string lights and restaurants" width="1600" height="1062" loading="lazy">
-        <img src="assets/img/block-hillside-park.webp" alt="The hillside park with native gardens, trails and a pergola overlooking the district" width="1600" height="1062" loading="lazy">
+        <img class="is-on" src="assets/img/block-residential.webp" srcset="assets/img/block-residential-sm.webp 1200w, assets/img/block-residential.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="Apartment buildings with tile roofs around a landscaped courtyard with a pool, and townhomes with gardens" width="1600" height="1062" loading="lazy">
+        <img src="assets/img/block-mainstreet.webp" srcset="assets/img/block-mainstreet-sm.webp 1200w, assets/img/block-mainstreet.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="A Main Street block of shops and cafes with arcades, balconies and planted sidewalks" width="1600" height="1062" loading="lazy">
+        <img src="assets/img/hotel.webp" srcset="assets/img/hotel-sm.webp 1200w, assets/img/hotel.webp 2200w" sizes="(max-width: 900px) 100vw, 50vw" alt="A courtyard hotel with a tower and rooftop terrace beside the freeway" width="2200" height="1244" loading="lazy">
+        <img src="assets/img/block-townsquare.webp" srcset="assets/img/block-townsquare-sm.webp 1200w, assets/img/block-townsquare.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="The town square at dusk with a lawn, a lit stage, string lights and restaurants" width="1600" height="1062" loading="lazy">
+        <img src="assets/img/block-hillside-park.webp" srcset="assets/img/block-hillside-park-sm.webp 1200w, assets/img/block-hillside-park.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="The hillside park with native gardens, trails and a pergola overlooking the district" width="1600" height="1062" loading="lazy">
         <figcaption class="tag builds__note">Conceptual illustrations. Not final designs.</figcaption>
       </figure>
     </div>
@@ -1050,7 +1049,7 @@
     </div>
     <footer class="foot wrap">
       <div class="foot__row">
-        <div class="foot__brand"><img src="assets/img/logo.png" alt="Hilltop District logo" width="112" height="112" loading="lazy"><div><span class="nav__name">Hilltop District</span><span class="nav__place">A project of Legacy Asset Developers</span></div></div>
+        <div class="foot__brand"><img src="assets/img/logo-224.webp" alt="Hilltop District logo" width="112" height="112" loading="lazy"><div><span class="nav__name">Hilltop District</span><span class="nav__place">A project of Legacy Asset Developers</span></div></div>
         <nav aria-label="Footer"><a href="#menifee">Menifee</a><a href="#vision">Vision</a><a href="#location">Location</a><a href="#plan">Master plan</a><a href="#path">Path</a><a href="leasing.html">Lease space</a><a href="assets/docs/hilltop-district-brochure.pdf" download>Brochure (PDF)</a></nav>
       </div>
       <p class="foot__legal">This is not an offer to sell or a solicitation of an offer to buy any security. Investments are available to accredited investors only, as defined by Rule 501 of Regulation D. Past performance is not indicative of future results. Consult your financial and legal advisor before investing.</p>
