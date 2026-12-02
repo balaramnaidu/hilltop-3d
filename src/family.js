@@ -1,6 +1,6 @@
 // Hilltop District — "A family day at Hilltop": a story told inside the master plan model.
 // A family drives north on the 215, exits at Garbani Road through the interchange the City
-// and Caltrans are studying (a diamond with roundabouts, under study and not final; built in
+// and Caltrans are studying (a proposed diamond with roundabouts, CEQA review in progress; built in
 // interchange.js, with illustrative oak and acorn accents), drives into the district and parks on Main Street, walks to the
 // town square, has lunch at a brewery, shops, walks the creek at sunset and stays for
 // festival night. Everything runs off one story clock (seconds), so chapters can be
@@ -17,7 +17,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /* ---------- the story: chapters on one clock (seconds) ---------- */
 export const STORY = [
   { t: 0, k: 'freeway', title: 'On <em>the 215</em>', text: 'Saturday morning. The family heads north on Interstate 215, toward the Garbani Road exit and Hilltop District.' },
-  { t: 10, k: 'exit', concept: true, title: 'The Garbani Road <em>exit</em>', text: 'The diamond interchange the City of Menifee and Caltrans are studying: a roundabout at each ramp, and Antelope Road realigned to meet Garbani at a third. Under study, not final.' },
+  { t: 10, k: 'exit', concept: true, title: 'The Garbani Road <em>exit</em>', text: 'The proposed diamond interchange from the City of Menifee and Caltrans: a roundabout at each ramp, and Antelope Road realigned to meet Garbani at a third. Proposed, with CEQA review in progress.' },
   { t: 24, k: 'drive', title: 'Into <em>Hilltop</em>', text: 'Over the freeway, through the second roundabout and west on Garbani Road, past Haun Road and into the district’s tree-lined streets. They park right on Main Street.' },
   { t: 37, k: 'mainst', title: 'Main Street <em>morning</em>', text: 'Coffee in hand, a slow walk under the string lights. Shops and cafés at street level, homes above.' },
   { t: 52, k: 'square', title: 'The town <em>square</em>', text: 'The kids run ahead to the lawn and the splash pad, where neighbors’ kids are already playing.' },
