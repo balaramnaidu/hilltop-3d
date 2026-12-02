@@ -1,12 +1,13 @@
 // Hilltop District — "A family day at Hilltop": a story told inside the master plan model.
-// A family drives north on the 215, takes a concept Garbani Road interchange (a diamond
-// with an oak and acorn theme, illustrative only: the City and Caltrans are still
-// studying the design), drives into the district and parks on Main Street, walks to the
+// A family drives north on the 215, exits at Garbani Road through the interchange the City
+// and Caltrans are studying (a diamond with roundabouts, under study and not final; built in
+// interchange.js, with illustrative oak and acorn accents), drives into the district and parks on Main Street, walks to the
 // town square, has lunch at a brewery, shops, walks the creek at sunset and stays for
 // festival night. Everything runs off one story clock (seconds), so chapters can be
 // skipped or replayed. Units follow scene.js: 1 = 100 ft, north is -z.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { makeKit, LANES_ART } from './interchange.js';
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
@@ -16,8 +17,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /* ---------- the story: chapters on one clock (seconds) ---------- */
 export const STORY = [
   { t: 0, k: 'freeway', title: 'On <em>the 215</em>', text: 'Saturday morning. The family heads north on Interstate 215, toward the Garbani Road exit and Hilltop District.' },
-  { t: 10, k: 'exit', concept: true, title: 'The Garbani Road <em>exit</em>', text: 'A concept of a future Garbani Road interchange: a diamond with an oak and acorn theme, like Menifee’s newer interchanges. The City and Caltrans are still studying the design.' },
-  { t: 24, k: 'drive', title: 'Into <em>Hilltop</em>', text: 'Over the freeway and west on Garbani Road, past Haun Road and into the district’s tree-lined streets. They park right on Main Street.' },
+  { t: 10, k: 'exit', concept: true, title: 'The Garbani Road <em>exit</em>', text: 'The diamond interchange the City of Menifee and Caltrans are studying: a roundabout at each ramp, and Antelope Road realigned to meet Garbani at a third. Under study, not final.' },
+  { t: 24, k: 'drive', title: 'Into <em>Hilltop</em>', text: 'Over the freeway, through the second roundabout and west on Garbani Road, past Haun Road and into the district’s tree-lined streets. They park right on Main Street.' },
   { t: 37, k: 'mainst', title: 'Main Street <em>morning</em>', text: 'Coffee in hand, a slow walk under the string lights. Shops and cafés at street level, homes above.' },
   { t: 52, k: 'square', title: 'The town <em>square</em>', text: 'The kids run ahead to the lawn and the splash pad, where neighbors’ kids are already playing.' },
   { t: 66, k: 'lunch', cut: true, title: 'Lunch at the <em>brewery</em>', text: 'A table on the patio: lunch, root beer for the kids and a local pour for the grown-ups.' },
@@ -26,9 +27,9 @@ export const STORY = [
   { t: 106, k: 'festival', cut: true, title: 'Festival <em>night</em>', text: 'Lanterns over Main Street, music on the stage and fireworks over the square. A whole day out, and the car never moved.' },
 ];
 export const STORY_END = 126;
-const CUT_DRIVE = 29.5;
+const CUT_RAMP = 13, CUT_DRIVE = 29.5;
 // moments the picture dips to black: inside the drive, and at chapters that open on a cut
-export const CUTS = [CUT_DRIVE, 66, 90, 106];
+export const CUTS = [CUT_RAMP, CUT_DRIVE, 66, 90, 106];
 STORY.forEach((c, i) => { c.end = i < STORY.length - 1 ? STORY[i + 1].t : STORY_END; });
 
 /* monotone cubic through [[x, y], ...]: smooth, never overshoots (no backwards cars) */
@@ -73,214 +74,59 @@ function makePath(pts) {
 }
 
 export function createFamily(ctx) {
-  const { scene, H, wx, wz, rng, mobile, street, SQ, FWY, FZ } = ctx;
+  const { scene, H, wx, wz, rng, mobile, street, SQ, FWY, FZ, ix } = ctx;
   const root = new THREE.Group(); root.visible = false; scene.add(root);
   const P = (px, py) => new THREE.Vector3(wx(px), 0, wz(py));
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const o3 = new THREE.Object3D();
   const yawOf = (hx, hz) => Math.atan2(hx, hz);
-  const MC = new Map();
-  const mat = (c, o = {}) => { const key = c + JSON.stringify(o); if (!MC.has(key)) MC.set(key, new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o })); return MC.get(key); };
+  const { mat, canvasTex, roadTex, roadMat, ribbon, box } = makeKit(root, H);
+  const { zG, yB, gY, RAB, RC, ramps } = ix;
 
-  function canvasTex(draw, w = 256, h = 256, repeat = true) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    draw(c.getContext('2d'), w, h);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    if (repeat) { t.wrapT = THREE.RepeatWrapping; t.wrapS = THREE.ClampToEdgeWrapping; }
-    return t;
-  }
-  const TR = rng(2150);
-  // asphalt with painted lines; marks: { o: offset from centre, w: width, c: colour, dash: share of the tile painted }
-  function roadTex(half, marks, base = '#67635c') {
-    return canvasTex((g, W, Hh) => {
-      g.fillStyle = base; g.fillRect(0, 0, W, Hh);
-      for (let i = 0; i < 2400; i++) { const v = 84 + TR() * 52; g.fillStyle = `rgba(${v},${v - 3},${v - 8},.32)`; g.fillRect(TR() * W, TR() * Hh, 1.6, 1.6); }
-      for (const m of marks) {
-        const x = ((m.o + half) / (2 * half)) * W, w = Math.max(1.6, (m.w / (2 * half)) * W);
-        g.fillStyle = m.c;
-        if (m.band) g.fillRect(((m.o + half) / (2 * half)) * W, 0, (m.band / (2 * half)) * W, Hh);
-        else g.fillRect(x - w / 2, 0, w, Hh * (m.dash || 1));
-      }
-    }, 512, 128);
-  }
-  const roadMat = (tex) => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-
-  // a flat strip along a line of world points (y from the line), u across, v along
-  function ribbon(line, o0, o1, material, vLen = 1, lift = 0.003) {
-    const pos = [], uv = [], idx = []; let along = 0;
-    for (let i = 0; i < line.length; i++) {
-      const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)];
-      let dx = b.x - a.x, dz = b.z - a.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      if (i) along += Math.hypot(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z);
-      for (const [k, o] of [[0, o0], [1, o1]]) { pos.push(line[i].x - dz * o, line[i].y + lift, line[i].z + dx * o); uv.push(k, along / vLen); }
-    }
-    for (let i = 0; i < line.length - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, material); m.receiveShadow = true; root.add(m);
-    return m;
-  }
-  // an earth slope from a raised road edge down to the ground; skip(i) leaves a gap (the bridge)
-  function skirt(line, oEdge, material, skip = () => false) {
-    const pos = [], idx = [];
-    for (let i = 0; i < line.length; i++) {
-      const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)];
-      let dx = b.x - a.x, dz = b.z - a.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      const tx = line[i].x - dz * oEdge, tz = line[i].z + dx * oEdge, ty = line[i].y;
-      const hgt = ty - H(tx, tz), sd = Math.sign(oEdge), run = skip(i) || hgt < 0.004 ? 0 : hgt * 1.7;
-      const bx = tx - dz * run * sd, bz = tz + dx * run * sd;
-      pos.push(tx, ty, tz, bx, run ? H(bx, bz) - 0.01 : ty, bz);
-    }
-    for (let i = 0; i < line.length - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, material); m.receiveShadow = true; root.add(m); return m;
-  }
-  const box = (w, h, d, c, x, y, z, parent = root, o = {}) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof c === 'number' ? mat(c, o) : c); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
-
-  /* ================= the freeway and a concept Garbani Road interchange ================= */
-  const zG = wz(253);                        // Garbani Road crosses the 215 here
-  const HB = 0.25, TX = 1.6, PL = TX + 0.3, SL = 2.6;
-  const eG = (x) => HB * smooth(1 - (Math.abs(x - FWY) - PL) / SL);   // Garbani rises onto the overcrossing
-  const gY = (x, z) => H(x, z) + eG(x) + 0.004;
-
+  /* ================= the freeway (the Garbani interchange itself is interchange.js) ================= */
   // the 215: three lanes each way, painted lines, a median barrier (story only; the aerial keeps the photo)
-  { const line = []; for (let z = FZ[0]; z <= FZ[1] + 0.01; z += 0.5) line.push(V(FWY, H(FWY, z) + 0.002, z));
+  { const z0 = Math.min(FZ[0], zG - 22), line = []; for (let z = z0; z <= FZ[1] + 0.01; z += 0.5) line.push(V(FWY, H(FWY, z) + 0.002, z));
     const W = '#f1efe8', Y = '#e6c250';
     const marks = [{ o: -0.09, band: 0.18, c: '#8f8a80' }];
     for (const s of [-1, 1]) marks.push({ o: s * 0.1, w: 0.008, c: Y }, { o: s * 0.22, w: 0.007, c: W, dash: 0.25 }, { o: s * 0.34, w: 0.007, c: W, dash: 0.25 }, { o: s * 0.46, w: 0.008, c: W });
     ribbon(line, -0.56, 0.56, roadMat(roadTex(0.56, marks)), 0.4, 0.002);
-    box(0.022, 0.03, FZ[1] - FZ[0], 0xc9c3b6, FWY, H(FWY, 0) + 0.017, (FZ[0] + FZ[1]) / 2); }
+    box(0.022, 0.03, FZ[1] - z0, 0xc9c3b6, FWY, H(FWY, 0) + 0.017, (z0 + FZ[1]) / 2); }
 
-  // Garbani Road: four lanes and sidewalks, rising over the freeway on an embankment
-  const garbLine = []; for (let x = FWY + 7; x >= FWY - 4.6 - 1e-6; x -= 0.08) garbLine.push(V(x, gY(x, zG), zG));
-  const lanes4 = [{ o: -0.36, band: 0.06, c: '#bdb6a8' }, { o: 0.3, band: 0.06, c: '#bdb6a8' }, { o: -0.006, w: 0.005, c: '#e6c250' }, { o: 0.006, w: 0.005, c: '#e6c250' },
-    { o: -0.12, w: 0.006, c: '#f1efe8', dash: 0.3 }, { o: 0.12, w: 0.006, c: '#f1efe8', dash: 0.3 }, { o: -0.24, w: 0.007, c: '#f1efe8' }, { o: 0.24, w: 0.007, c: '#f1efe8' }];
-  ribbon(garbLine, -0.36, 0.36, roadMat(roadTex(0.36, lanes4)), 0.5, 0.003);
-  const slope = new THREE.MeshStandardMaterial({ color: 0x9fa576, roughness: 1, side: THREE.DoubleSide });
-  const onBridge = (i) => Math.abs(garbLine[i].x - FWY) < 0.78;
-  skirt(garbLine, 0.36, slope, onBridge); skirt(garbLine, -0.36, slope, onBridge);
-
-  // four ramps (a diamond): off and on for each direction; sx east/west of the freeway, sz south/north of Garbani
-  const RAMP = [[0.4, 8.6], [0.45, 7.2], [0.6, 5.9], [0.86, 4.5], [1.18, 3.0], [1.45, 1.75], [1.58, 0.95], [1.6, 0.42]];
-  const ramps = [];
-  for (const [sx, sz] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) {
-    const c = new THREE.CatmullRomCurve3(RAMP.map(([x, z]) => V(FWY + sx * x, 0, zG + sz * z)), false, 'centripetal');
-    const N = 90, pts = c.getSpacedPoints(N).map((p, i) => { const t = i / N; p.y = H(p.x, p.z) + HB * smooth(t * 1.02) + 0.004; return p; });
-    ramps.push({ sx, sz, pts });
-  }
-  { const marks = [{ o: -0.09, w: 0.006, c: '#f1efe8' }, { o: 0.09, w: 0.006, c: '#f1efe8' }];
-    const rm = roadMat(roadTex(0.11, marks));
-    for (const r of ramps) { const line = r.pts.slice(10); ribbon(line, -0.11, 0.11, rm, 0.5, 0.004); skirt(line, 0.11, slope); skirt(line, -0.11, slope); } }
-
-  // the overcrossing: deck, abutments, oak-tree piers, acorn pylons and an oak-leaf parapet
-  const stone = mat(0xcbb99a, { roughness: 0.9 }), concrete = mat(0xb9b0a0, { roughness: 0.92 });
-  const yB = H(FWY, zG) + HB;
-  box(1.58, 0.045, 0.76, concrete, FWY, yB - 0.021, zG);
-  for (const s of [-1, 1]) box(0.05, HB, 0.78, stone, FWY + s * 0.78, H(FWY + s * 0.78, zG) + HB / 2, zG);
-  { const trunkG = new THREE.CylinderGeometry(0.02, 0.032, 1, 8).translate(0, 0.5, 0);
-    const limbG = new THREE.CylinderGeometry(0.008, 0.016, 1, 6).translate(0, 0.5, 0);
-    for (const dz of [-0.25, 0, 0.25]) for (const dx of [-0.62, 0, 0.62]) {
-      const x = FWY + dx, z = zG + dz, y0 = H(x, z), th = HB - 0.11;
-      const t = new THREE.Mesh(trunkG, concrete); t.position.set(x, y0, z); t.scale.set(1, th, 1); t.castShadow = true; root.add(t);
-      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4, l = new THREE.Mesh(limbG, concrete); l.position.set(x, y0 + th - 0.01, z); l.rotation.order = 'YXZ'; l.rotation.set(0.8, a, 0); l.scale.set(1, 0.11, 1); l.castShadow = true; root.add(l); }
-    } }
-  // acorns: a bronze nut under a textured cap
-  const capTex = canvasTex((g, W, Hh) => { g.fillStyle = '#6a4d2c'; g.fillRect(0, 0, W, Hh); g.strokeStyle = 'rgba(30,18,8,.55)'; g.lineWidth = 3;
-    for (let i = -Hh; i < W + Hh; i += 18) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + Hh, Hh); g.stroke(); g.beginPath(); g.moveTo(i + Hh, 0); g.lineTo(i, Hh); g.stroke(); } }, 128, 128);
-  capTex.wrapS = THREE.RepeatWrapping; capTex.repeat.set(3, 1);
-  const nutG = new THREE.LatheGeometry([[0, 0], [0.1, 0.025], [0.27, 0.13], [0.37, 0.3], [0.4, 0.48], [0.39, 0.66], [0.36, 0.7]].map(([x, y]) => new THREE.Vector2(x, y)), 20);
-  const capG = new THREE.LatheGeometry([[0.4, 0.62], [0.47, 0.7], [0.46, 0.82], [0.32, 0.94], [0.1, 1.0], [0, 1.0]].map(([x, y]) => new THREE.Vector2(x, y)), 20);
-  const stemG = new THREE.CylinderGeometry(0.035, 0.05, 0.14, 6).translate(0, 1.06, 0);
-  const nutM = new THREE.MeshStandardMaterial({ color: 0xb88d4a, roughness: 0.32, metalness: 0.55 }), capM = new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.95 });
-  function acorn(size, x, y, z, parent = root) {
-    const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(size);
-    for (const [geo, m] of [[nutG, nutM], [capG, capM], [stemG, capM]]) { const me = new THREE.Mesh(geo, m); me.castShadow = true; g.add(me); }
-    parent.add(g); return g;
-  }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = FWY + sx * 0.8, z = zG + sz * 0.39; box(0.06, 0.12, 0.06, stone, x, yB + 0.06, z); acorn(0.075, x, yB + 0.12, z); }
-  // parapet panels: oak leaves and acorns in relief
-  const parTex = canvasTex((g, W, Hh) => {
-    const gr = g.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#d8c7a6'); gr.addColorStop(1, '#bfa983'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
-    g.fillStyle = '#9c7f58'; g.fillRect(0, 0, W, 5); g.fillRect(0, Hh - 5, W, 5);
-    for (let k = 0; k < 6; k++) {
-      const cx = (k + 0.5) * (W / 6), cy = Hh / 2;
-      // an oak leaf: lobes either side of a midrib
-      g.save(); g.translate(cx - 26, cy); g.rotate(-0.5); g.fillStyle = '#8a6c46';
-      for (let j = 0; j < 4; j++) { const t = j / 3; g.beginPath(); g.arc(-18 + t * 34, -7 + (j % 2) * 2, 8 - t * 2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(-18 + t * 34, 7 - (j % 2) * 2, 8 - t * 2, 0, Math.PI * 2); g.fill(); }
-      g.fillRect(-28, -1.5, 56, 3); g.restore();
-      // an acorn
-      g.save(); g.translate(cx + 22, cy + 2); g.fillStyle = '#7d6040'; g.beginPath(); g.ellipse(0, 4, 8, 11, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#5e4630'; g.beginPath(); g.ellipse(0, -6, 10.5, 6.5, 0, Math.PI, 0); g.fill(); g.fillRect(-1.5, -16, 3, 6); g.restore();
-    }
-  }, 512, 64);
-  parTex.wrapS = THREE.RepeatWrapping; parTex.repeat.set(3, 1);
-  const parM = new THREE.MeshStandardMaterial({ map: parTex, roughness: 0.9 });
-  for (const s of [-1, 1]) {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.04, 0.014), [stone, stone, stone, stone, parM, parM]);
-    p.position.set(FWY, yB + 0.02, zG + s * 0.367); p.castShadow = true; root.add(p);
-  }
-  // a gateway on the way into the district: a stone wall with the name and a big acorn
-  const nameTex = canvasTex((g, W, Hh) => {
-    g.fillStyle = '#cdb994'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#5b4630'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '600 64px Georgia, "Times New Roman", serif'; g.fillText('HILLTOP DISTRICT', W / 2, Hh * 0.46);
-    g.font = '28px Georgia, serif'; g.fillText('M E N I F E E', W / 2, Hh * 0.8);
-  }, 1024, 160, false);
-  { const x = FWY - 5.2, z = zG - 0.72, y = H(x, z);
-    box(0.78, 0.09, 0.06, stone, x, y + 0.045, z);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.078), new THREE.MeshStandardMaterial({ map: nameTex, roughness: 0.9 })); face.position.set(x, y + 0.046, z + 0.031); root.add(face);
-    box(0.12, 0.05, 0.12, stone, x + 0.5, y + 0.025, z); acorn(0.22, x + 0.5, y + 0.05, z); }
   // a guide sign over the northbound lanes before the exit
   { const signTex = canvasTex((g, W, Hh) => {
       g.fillStyle = '#0f6b3c'; g.fillRect(0, 0, W, Hh); g.strokeStyle = '#f4f4ee'; g.lineWidth = 6; g.strokeRect(9, 9, W - 18, Hh - 18);
       g.fillStyle = '#f4f4ee'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = '700 70px "Hanken Grotesk", Arial, sans-serif'; g.fillText('Garbani Rd', W / 2, Hh * 0.33);
       g.font = '500 40px "Hanken Grotesk", Arial, sans-serif'; g.fillText('Hilltop District', W / 2, Hh * 0.6);
-      g.font = '700 30px "Hanken Grotesk", Arial, sans-serif'; g.fillText('EXIT   1/4 MILE', W / 2, Hh * 0.84);
+      g.font = '700 30px "Hanken Grotesk", Arial, sans-serif'; g.fillText('EXIT   1/2 MILE', W / 2, Hh * 0.84);
     }, 512, 192, false);
-    const z = zG + 13, y = H(FWY, z);
+    const z = zG + 22.5, y = H(FWY, z);
     box(0.02, 0.28, 0.02, 0x8d8f91, FWY + 0.08, y + 0.14, z, root, { metalness: 0.6, roughness: 0.4 });
     box(0.02, 0.28, 0.02, 0x8d8f91, FWY + 0.62, y + 0.14, z, root, { metalness: 0.6, roughness: 0.4 });
     box(0.58, 0.016, 0.016, 0x8d8f91, FWY + 0.35, y + 0.255, z, root, { metalness: 0.6, roughness: 0.4 });
     const s = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.15), new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.6 })); s.position.set(FWY + 0.38, y + 0.255, z + 0.011); root.add(s); }
-  // coast live oaks in the interchange: broad, low, dark canopies
-  { const n = mobile ? 50 : 90, R = rng(1997), list = [];
-    const rampD = (x, z) => { let d = 1e9; for (const r of ramps) for (let i = 0; i < r.pts.length; i += 3) { const p = r.pts[i], dd = Math.hypot(p.x - x, p.z - z) - (p.y - H(p.x, p.z)) * 1.7; if (dd < d) d = dd; } return d; };
-    for (let tries = 0; list.length < n && tries < 4000; tries++) {
-      const x = FWY + (R() - 0.5) * 9.5, z = zG + (R() - 0.5) * 17;
-      if (Math.abs(x - FWY) < 0.85) continue;
-      if (Math.abs(z - zG) < 0.5 + eG(x) * 1.8 && Math.abs(x - FWY) < 7.2) continue;
-      if (rampD(x, z) < 0.2) continue;
-      if (Math.abs(x - (FWY - 5.2)) < 0.7 && Math.abs(z - (zG - 0.72)) < 0.3) continue;
-      list.push({ x, z, s: 0.07 + R() * 0.07, r: R() });
-    }
-    const can = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), list.length);
-    const trk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.006, 0.01, 1, 5).translate(0, 0.5, 0), mat(0x5d4b3b), list.length);
-    const cc = new THREE.Color();
-    list.forEach((t, i) => {
-      const y = H(t.x, t.z);
-      o3.position.set(t.x, y + t.s * 0.95, t.z); o3.scale.set(t.s * 1.35, t.s * 0.7, t.s * 1.25); o3.rotation.set(0, t.r * 6, 0); o3.updateMatrix(); can.setMatrixAt(i, o3.matrix);
-      can.setColorAt(i, cc.set(t.r < 0.5 ? 0x66733f : 0x76824a));
-      o3.position.set(t.x, y, t.z); o3.scale.set(1, t.s * 0.7, 1); o3.rotation.set(0, 0, 0); o3.updateMatrix(); trk.setMatrixAt(i, o3.matrix);
-    });
-    can.castShadow = trk.castShadow = true; root.add(can, trk); }
 
   /* ================= roads into the district ================= */
   const DIST = [[1186, 253], [1140, 258], [1100, 276], [1063, 297], [1030, 318], [1000, 337], [965, 352], [930, 364], [880, 378], [830, 393], [800, 402], [788, 407]];
   const distCurve = new THREE.CatmullRomCurve3(DIST.map(([x, y]) => { const p = P(x, y); p.y = H(p.x, p.z) + 0.004; return p; }), false, 'centripetal');
   const distLine = distCurve.getSpacedPoints(Math.ceil(distCurve.getLength() / 0.1));
-  ribbon(distLine, -0.3, 0.3, roadMat(roadTex(0.3, [{ o: -0.006, w: 0.005, c: '#e6c250' }, { o: 0.006, w: 0.005, c: '#e6c250' }, { o: -0.13, w: 0.006, c: '#f1efe8', dash: 0.3 }, { o: 0.13, w: 0.006, c: '#f1efe8', dash: 0.3 }, { o: -0.3, band: 0.04, c: '#bdb6a8' }, { o: 0.26, band: 0.04, c: '#bdb6a8' }])), 0.5, 0.004);
+  ribbon(distLine, -0.3, 0.3, roadMat(roadTex(0.3, LANES_ART)), 0.5, 0.004);
 
-  /* the drive: north on the 215, off at Garbani, over the bridge, west into the district, park on Main Street */
+  /* the drive: north on the 215, off at Garbani, around the roundabout, over the bridge, through
+     the west roundabout and into the district, park on Main Street */
   const offR = (p, h, o) => V(p.x - h.z * o, p.y, p.z + h.x * o);       // o to the right of heading h
   const drivePts = [];
-  for (let z = zG + 20; z > zG + 8.7; z -= 0.8) drivePts.push(V(FWY + 0.4, H(FWY + 0.4, z) + 0.004, z));
+  for (let z = zG + 20; z > zG + 14.3; z -= 0.8) drivePts.push(V(FWY + 0.4, H(FWY + 0.4, z) + 0.004, z));
   const offRamp = ramps[0].pts;
-  for (let i = 0; i < offRamp.length; i += 4) drivePts.push(offRamp[i].clone());
+  for (let i = 0; i < offRamp.length - 1; i += 5) drivePts.push(offRamp[i].clone());
   drivePts.push(offRamp[offRamp.length - 1].clone());
-  for (const [dx, dz] of [[1.57, 0.2], [1.46, 0.03], [1.3, -0.055]]) drivePts.push(V(FWY + dx, gY(FWY + dx, zG), zG + dz));
-  for (let x = FWY + 1.05; x > FWY - 4.6; x -= 0.35) drivePts.push(V(x, gY(x, zG), zG - 0.065));
+  // counterclockwise round a roundabout, from angle a0 to a1 (radians, 0 = east, pi/2 = north)
+  const round = (c, a0, a1) => { const out = []; for (let a = a0; a <= a1 + 1e-6; a += 0.3) { const x = c.x + Math.cos(a) * RC, z = c.z - Math.sin(a) * RC; out.push(V(x, H(x, z) + 0.006, z)); } return out; };
+  const ringE = round(RAB.E, -1.4, 2.8);                                 // a left turn: three quarters of the way round
+  drivePts.push(...ringE);
+  for (let x = RAB.E.x - 0.75; x > RAB.W.x + 0.7; x -= 0.3) drivePts.push(V(x, gY(x, zG), zG - 0.12));
+  drivePts.push(...round(RAB.W, 0.3, 2.85));                             // straight through: half way round
+  for (let x = RAB.W.x - 0.75; x > FWY - 4.6; x -= 0.3) drivePts.push(V(x, gY(x, zG), zG - 0.1));
   { const h = new THREE.Vector3();
     for (let i = 2; i < distLine.length - 4; i += 3) { h.subVectors(distLine[i + 1], distLine[i - 1]).setY(0).normalize(); drivePts.push(offR(distLine[i], h, 0.065)); } }
   const sw = (d, off) => { const p = street.at(d); return V(p.x - p.dz * off, 0, p.z + p.dx * off); };
@@ -288,13 +134,15 @@ export function createFamily(ctx) {
   for (const d of [0.3, 0.55, 0.8, 1.05, dPark - 0.12, dPark]) { const p = sw(d, 0.125); p.y = H(p.x, p.z) + 0.006; drivePts.push(p); }
   const drive = makePath(drivePts);
   const near = (path, q) => { let best = 0, bd = 1e9; for (let i = 0; i < path.lut.length; i++) { const d = path.lut[i].distanceTo(q); if (d < bd) { bd = d; best = i; } } return (best / (path.lut.length - 1)) * path.L; };
-  const sGore = near(drive, offRamp[8]), sTerm = near(drive, offRamp[offRamp.length - 1]);
-  const sWest = near(drive, V(FWY - 1.4, gY(FWY - 1.4, zG), zG - 0.065)), sDist = near(drive, distLine[30]), sMain = near(drive, sw(0.55, 0.125));
-  // the district drive is shortened by one cut (CUTS): from the bridge to just before Haun Road
+  const sGore = near(drive, offRamp[10]), sApp = near(drive, offRamp[offRamp.length - 30]), sTerm = near(drive, offRamp[offRamp.length - 1]);
+  const sRing = near(drive, ringE[ringE.length - 1]);
+  const sWest = near(drive, V(FWY + 0.8, gY(FWY + 0.8, zG), zG - 0.12)), sDist = near(drive, distLine[30]), sMain = near(drive, sw(0.55, 0.125));
+  // the drive is shortened by two cuts (CUTS): along the long off-ramp, and from the bridge to just before Haun Road
   const sJump = near(drive, P(962, 354));
-  const carS1 = mono([[0, 0], [10, sGore - 0.3], [15.5, sGore + 4.6], [18.8, sTerm - 0.05], [19.8, sTerm + 0.02], [21.6, sTerm + 1.0], [24, sWest], [29.5, Math.min(sDist, sWest + 5.4)]]);
+  const carS0 = mono([[0, 0], [10, sGore - 0.3], [CUT_RAMP, sGore + 2.2]]);
+  const carS1 = mono([[CUT_RAMP, sApp], [18.4, sTerm - 0.05], [19.2, sTerm + 0.02], [22.2, sRing], [24, sWest], [29.5, Math.min(sDist, sWest + 6.0)]]);
   const carS2 = mono([[29.5, sJump], [32.8, sMain], [35.4, drive.L], [200, drive.L + 1e-4]]);
-  const carS = (T) => (T < CUT_DRIVE ? carS1(T) : carS2(T));
+  const carS = (T) => (T < CUT_RAMP ? carS0(T) : T < CUT_DRIVE ? carS1(T) : carS2(T));
 
   /* the family's SUV */
   const famCar = (() => {
@@ -457,12 +305,13 @@ export function createFamily(ctx) {
       case 'freeway': { const k = sm(0, 7, T); return chase(carS(T), out, 0.62 + (1 - k) * 0.5, 0.19 + (1 - k) * 0.35, 1.15, (1 - k) * 0.45); }
       case 'exit': {
         chase(carS(T), out);
-        const w = sm(10.8, 14, T) * (1 - sm(19.6, 23, T));
+        // rise to look over the whole diamond: both ramp roundabouts, the bridge and Antelope Road
+        const w = sm(10.8, 14, T) * (1 - sm(21, 23.5, T)), u = sm(13, 21, T);
         if (w > 0) {
           drive.at(carS(T), A);
-          B.set(FWY + 2.9 - sm(12, 19, T) * 0.5, yB + 1.0 + sm(12, 19, T) * 0.15, zG + 2.7 - sm(12, 19, T) * 0.9);
+          B.set(RAB.E.x + 1.9 - u * 0.9, yB + 2.9 - u * 1.0, zG + 6.0 - u * 1.8);
           out.pos.lerp(B, w);
-          A.lerp(V(FWY + 0.35, yB * 0.6, zG), 0.3); out.target.lerp(A, w);
+          A.lerp(V(FWY + 3.0, yB * 0.3, zG - 0.8), 0.7 - u * 0.3); out.target.lerp(A, w);
         }
         return out;
       }
