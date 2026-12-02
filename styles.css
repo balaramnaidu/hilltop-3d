@@ -1300,3 +1300,24 @@ html.tour-on .dock { transform: translateY(140%) !important; }
 .ix__links a { font-family: var(--mono); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--clay); }
 .callouts a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--clay); }
 @media (max-width: 900px) { .ix { grid-template-columns: 1fr; } }
+
+/* ---------- one big X closes whatever is playing on the master plan ---------- */
+.modex { position: absolute; z-index: 7; right: var(--gut); top: clamp(84px, 11vh, 120px); display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: #f6f1e6; background: rgba(12, 15, 13, .74); border: 1px solid rgba(246, 241, 230, .4); box-shadow: 0 12px 34px rgba(0, 0, 0, .3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; opacity: 0; transform: scale(.7); transition: opacity .35s ease, transform .45s var(--ease), background .25s ease, color .25s ease; }
+.modex[hidden] { display: none; }
+.modex.is-on { opacity: 1; transform: none; }
+.modex svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.modex:hover, .modex:focus-visible { background: #f6f1e6; color: var(--ink); outline: none; }
+.modex:focus-visible { box-shadow: 0 0 0 3px var(--clay), 0 12px 34px rgba(0, 0, 0, .3); }
+.plan.has-x .plan__tools { opacity: 0; pointer-events: none; }
+.plan.is-touring .modex, .plan.is-family .modex { top: calc(7.5vh + 16px); }
+.plan.is-walking .modex { top: clamp(14px, 2.4vh, 24px); }
+@media (max-width: 900px) {
+  .modex { right: 12px; top: 204px; width: 50px; height: 50px; }
+  .plan.has-x .plan__ctrl { right: 72px; }
+  .plan.is-touring .modex, .plan.is-family .modex { top: calc(5vh + 10px); }
+  .plan.is-walking .modex { top: 8px; }
+}
+
+/* the picture viewer's X matches it */
+.xbox__close { display: grid; place-items: center; width: 54px; height: 54px; top: max(12px, env(safe-area-inset-top)); z-index: 2; background: rgba(12, 15, 13, .74); border-color: rgba(246, 241, 230, .45); }
+.xbox__close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }

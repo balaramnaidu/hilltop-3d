@@ -14,7 +14,7 @@ const VIDEOS = [
 ];
 
 const $ = (s) => document.getElementById(s);
-const screen = $('vscreen');
+const screen = $('vscreen'), closeBtn = $('vclose');
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const embed = (id, extra = '') => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1${extra}`;
 let current = 0;
@@ -28,9 +28,11 @@ function play(src) {
   f.allowFullscreen = true;
   f.referrerPolicy = 'strict-origin-when-cross-origin';
   screen.appendChild(f);
+  closeBtn.hidden = false;
 }
 
 function facade(v) {
+  closeBtn.hidden = true;
   screen.innerHTML = `<button class="vplayer__facade" type="button" aria-label="Play ${v.title}"><img src="${thumb(v.id)}" alt="" width="480" height="360"><span class="vplayer__play" aria-hidden="true"></span></button>`;
   screen.firstChild.addEventListener('click', () => play(embed(v.id)));
 }
@@ -61,6 +63,11 @@ $('vall').addEventListener('click', () => {
   const rest = VIDEOS.slice(current + 1).concat(VIDEOS.slice(0, current)).map((v) => v.id).join(',');
   play(embed(VIDEOS[current].id, `&playlist=${rest}`));
 });
+
+// the X stops the film and puts the poster back; Esc does the same
+const stop = () => { if (!closeBtn.hidden) facade(VIDEOS[current]); };
+closeBtn.addEventListener('click', stop);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); });
 
 select(0, false);
 $('year').textContent = new Date().getFullYear();
