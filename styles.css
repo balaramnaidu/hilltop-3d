@@ -1264,3 +1264,39 @@ html.tour-on .dock { transform: translateY(140%) !important; }
   .family .tour__card { bottom: calc(5vh + 12px + env(safe-area-inset-bottom)); }
   .fambtn { padding: 0 12px; }
 }
+
+/* the Garbani Road interchange under study (location) */
+.ix { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 100px); margin-top: clamp(70px, 9vw, 140px); padding-top: clamp(40px, 5vw, 70px); border-top: 1px solid var(--ink); align-items: center; }
+.ix__map { margin: 0; }
+.ix__map svg { width: 100%; height: auto; display: block; }
+.ix__bg { fill: var(--paper-3); }
+.ix__site { fill: var(--clay); fill-opacity: .09; }
+.ix__site-lab { font-family: var(--display); font-size: 22px; fill: var(--clay-2); }
+.ix__fwy { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: butt; }
+.ix__ramp { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-opacity: .8; }
+.ix__road { fill: none; stroke: var(--ink-2); stroke-width: 3; }
+.ix__road--garbani { stroke: var(--ink); stroke-width: 6; }
+.ix__road--ant { stroke-width: 5; stroke: #6c6a5f; }
+.ix__road--old { stroke-dasharray: 4 4; stroke-opacity: .6; }
+.ix__road--local { stroke-width: 3.4; stroke-opacity: .7; }
+.ix__rab circle { fill: #c9d2a4; stroke: var(--ink); stroke-width: 3; }
+.ix__acorn { fill: #9a6a2c; }
+.ix__num circle { fill: var(--clay); }
+.ix__num text { font-family: var(--mono); font-size: 10.5px; fill: #fff; }
+.ix__lab { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; fill: var(--ink-2); paint-order: stroke; stroke: var(--paper-3); stroke-width: 5px; }
+.ix__lab--big { font-size: 13px; fill: var(--ink); }
+.ix__lab--dim { fill: var(--ink-3); }
+.ix__stamp rect { fill: none; stroke: var(--clay); stroke-width: 1.4; }
+.ix__stamp text { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; fill: var(--clay); }
+.ix__flag { color: var(--clay); }
+.ix__title { margin: 14px 0 18px; font-family: var(--display); font-weight: 400; font-size: clamp(28px, 2.8vw, 42px); line-height: 1.08; letter-spacing: -.01em; }
+.ix__title em { font-family: var(--serif); font-style: italic; }
+.ix__copy > p:not(.eyebrow) { color: var(--ink-2); font-size: clamp(15.5px, 1.15vw, 17.5px); }
+.ix__legend { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.ix__legend li { display: grid; grid-template-columns: 30px 1fr; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; color: var(--ink-2); }
+.ix__legend b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--clay); color: #fff; font-family: var(--mono); font-weight: 400; font-size: 10.5px; }
+.ix__note { margin-top: 18px; font-size: 14px !important; color: var(--ink-3) !important; }
+.ix__links { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 18px; }
+.ix__links a { font-family: var(--mono); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--clay); }
+.callouts a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--clay); }
+@media (max-width: 900px) { .ix { grid-template-columns: 1fr; } }

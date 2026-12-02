@@ -7,6 +7,7 @@ import { PLAN } from './plan-data.js';
 import { TODAY, PLANTEX } from './tex.js';
 import { createStreet } from './street.js';
 import { createFamily } from './family.js';
+import { createInterchange } from './interchange.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const PAPER = new THREE.Color('#eee8dc');
@@ -471,7 +472,9 @@ export function createScene(canvas, labelLayer) {
 
   /* a family day at Hilltop: a story told at street level (family.js), built the first time it plays */
   let fam = null, storyOn = false, storyExit = false, nightK = null, trafT = 0;
-  const famCtx = { scene, H, wx, wz, rng, mobile, street, SQ, FWY: wx(1318), FZ: [zA, zB] };
+  // the I-215 / Garbani Road interchange under study (interchange.js): in the plan and in the story
+  const ix = createInterchange({ scene, H, wx, wz, rng, mobile, FWY: wx(1318), edge: { x0: wx(SHEET.x0), x1: wx(SHEET.x1), z0: wz(SHEET.y0), z1: wz(SHEET.y1) } });
+  const famCtx = { scene, H, wx, wz, rng, mobile, street, SQ, FWY: wx(1318), FZ: [zA, zB], ix };
   // plain earth beyond the edges of the aerial, so the horizon reads at street level
   const farGround = new THREE.Mesh(new THREE.CircleGeometry(140, 48), new THREE.MeshStandardMaterial({ color: 0xcdbf9f, roughness: 1 }));
   farGround.rotation.x = -Math.PI / 2; farGround.position.set(0, -0.02, 0); farGround.renderOrder = -2; farGround.receiveShadow = true; farGround.visible = false;
@@ -506,6 +509,7 @@ export function createScene(canvas, labelLayer) {
     { t: '215 Freeway', p: [1322, 470], g: 'roads', big: true },
     { t: 'Haun Rd', p: [933, 760], g: 'roads' },
     { t: 'Garbani Rd', p: [858, 378], g: 'proads' },
+    { t: 'Garbani interchange · under study', p: [1318, 214], g: 'proads' },
     { t: 'Sherman Rd', p: [590, 640], g: 'proads' },
     { t: 'Garbani Rd', p: [700, 262], g: 'today' },
     { t: 'Wickerd Rd', p: [700, 1008], g: 'today' },
@@ -643,6 +647,9 @@ export function createScene(canvas, labelLayer) {
     gU.uPlan.value = smooth(cur.plan) * phase0;
     uPhaseS.value = cur.phase;
     waterMesh.visible = phase0 > 0.4;
+    // the interchange shows with the plan (not on the land as it is today), and in full in the story
+    ix.root.visible = storyOn || smooth(cur.plan) * phase0 > 0.4;
+    ix.fade.uFadeOff.value = storyOn ? smooth(walkK) : 0;
     for (const use in groups) {
       const g = groups[use];
       g.u.uBuild.value = cur.build;
@@ -682,10 +689,12 @@ export function createScene(canvas, labelLayer) {
       const sx = Math.round(w * split), keep = { plan: gU.uPlan.value, sq: square.visible, tr: trees.visible, wa: waterMesh.visible, gl: glow.visible };
       renderer.setScissorTest(true);
       // left: the land as it is today
-      gU.uPlan.value = 0; square.visible = trees.visible = waterMesh.visible = glow.visible = false;
+      const ixv = ix.root.visible;
+      gU.uPlan.value = 0; square.visible = trees.visible = waterMesh.visible = glow.visible = ix.root.visible = false;
       for (const use in groups) groups[use].mesh.visible = false;
       renderer.setScissor(0, 0, sx, h); renderer.render(scene, camera);
       // right: the full build-out
+      ix.root.visible = ixv;
       gU.uPlan.value = keep.plan; square.visible = keep.sq; trees.visible = keep.tr; waterMesh.visible = keep.wa; glow.visible = keep.gl;
       for (const use in groups) groups[use].mesh.visible = cur.build > 0.02;
       renderer.setScissor(sx, 0, w - sx, h); renderer.render(scene, camera);
