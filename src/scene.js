@@ -475,7 +475,7 @@ export function createScene(canvas, labelLayer) {
 
   /* a family day at Hilltop: a story told at street level (family.js), built the first time it plays */
   let fam = null, storyOn = false, storyExit = false, nightK = null, trafT = 0;
-  // the I-215 / Garbani Road interchange under study (interchange.js): in the plan and in the story
+  // the proposed I-215 / Garbani Road interchange, CEQA review in progress (interchange.js): in the plan and in the story
   const ix = createInterchange({ scene, H, wx, wz, rng, mobile, FWY: wx(1318), edge: { x0: wx(SHEET.x0), x1: wx(SHEET.x1), z0: wz(SHEET.y0), z1: wz(SHEET.y1) } });
   const famCtx = { scene, H, wx, wz, rng, mobile, street, SQ, FWY: wx(1318), FZ: [zA, zB], ix };
   // plain earth beyond the edges of the aerial, so the horizon reads at street level
@@ -512,7 +512,7 @@ export function createScene(canvas, labelLayer) {
     { t: '215 Freeway', p: [1322, 470], g: 'roads', big: true },
     { t: 'Haun Rd', p: [933, 760], g: 'roads' },
     { t: 'Garbani Rd', p: [858, 378], g: 'proads' },
-    { t: 'Garbani interchange · under study', p: [1318, 214], g: 'proads' },
+    { t: 'Proposed Garbani exit · CEQA in progress', p: [1318, 214], g: 'proads' },
     { t: 'Sherman Rd', p: [590, 640], g: 'proads' },
     { t: 'Garbani Rd', p: [700, 262], g: 'today' },
     { t: 'Wickerd Rd', p: [700, 1008], g: 'today' },

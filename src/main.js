@@ -527,7 +527,7 @@ if (scene) {
 
   /* guided tour: the camera flies stop to stop with a caption at each */
   const TOUR = [
-    { t: 'Arrival from <em>the 215</em>', x: 'Interstate 215 at Garbani Road, where the City and Caltrans are studying a diamond interchange with roundabouts (under study, not final). One hundred and six acres on a hill above a creek.', v: { az: 1.62, el: 0.3, dist: 36, tx: 1.5, ty: 0.3, tz: 0 } },
+    { t: 'Arrival from <em>the 215</em>', x: 'Interstate 215 at Garbani Road, where the City and Caltrans propose a diamond interchange with roundabouts (CEQA review in progress). One hundred and six acres on a hill above a creek.', v: { az: 1.62, el: 0.3, dist: 36, tx: 1.5, ty: 0.3, tz: 0 } },
     { t: 'Along <em>the creek</em>', x: 'A creek threads through the district along the natural drainage, with shaded paths, little bridges and greens beside the water.', v: { az: -0.62, el: 0.5, dist: 17, tx: -1.6, ty: 0.2, tz: 4.6 } },
     { t: 'The Town <em>Square</em>', x: 'The heart of Hilltop: a plaza and lawn with a stage for concerts, farmers markets and festivals, ringed by shops and restaurants.', v: { ...PLAN_VIEW.square } },
     { t: 'Main <em>Street</em>', x: 'Shopfronts face each other along a tree-lined street, with cafés and restaurants at street level and homes above.', v: { az: 0.12, el: 0.3, dist: 8.5, tx: -0.2, ty: 0.25, tz: -2.6 } },

@@ -1,5 +1,5 @@
 // Hilltop District — the I-215 / Garbani Road interchange the City of Menifee and Caltrans
-// are studying (under study, not final). Laid out from the City's study plan: a diamond
+// propose (a proposed exit; CEQA environmental review in progress). Laid out from the City's study plan: a diamond
 // with a roundabout at each ramp terminal, Garbani Road over the freeway, and Antelope
 // Road realigned east of the freeway to meet Garbani at a third roundabout. The oak and
 // acorn details (bridge piers, parapet, roundabout sculptures) are illustrative accents.
@@ -228,6 +228,19 @@ export function createInterchange({ scene, H, wz, rng, mobile, FWY, edge }) {
     box(0.78, 0.09, 0.06, stone, x, y + 0.045, z);
     const face = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.078), new THREE.MeshStandardMaterial({ map: nameTex, roughness: 0.9 })); face.position.set(x, y + 0.046, z + 0.031); root.add(face);
     box(0.12, 0.05, 0.12, stone, x + 0.5, y + 0.025, z); acorn(0.22, x + 0.5, y + 0.05, z); }
+
+  /* a project status board beside the northbound off-ramp: proposed, CEQA review in progress */
+  { const tex = canvasTex((g, W, Hh) => {
+      g.fillStyle = '#f4efe3'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#b5532b'; g.fillRect(0, 0, W, 54);
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 34px "Hanken Grotesk", Arial, sans-serif'; g.fillText('PROPOSED INTERCHANGE', W / 2, 29);
+      g.fillStyle = '#1b1c19'; g.font = '600 46px "Hanken Grotesk", Arial, sans-serif'; g.fillText('I-215 / Garbani Road', W / 2, 104);
+      g.font = '500 30px "Hanken Grotesk", Arial, sans-serif'; g.fillStyle = '#56574f'; g.fillText('CEQA environmental review in progress', W / 2, 156);
+      g.font = '500 22px "Hanken Grotesk", Arial, sans-serif'; g.fillText('City of Menifee · Caltrans · design not final', W / 2, 200);
+    }, 640, 230, false);
+    const x = RAB.E.x + 0.95, z = zG + 1.35, y = H(x, z), post = mat(0x5e5a52, { metalness: 0.4, roughness: 0.5 });
+    for (const s of [-1, 1]) box(0.018, 0.26, 0.018, post, x + Math.cos(0.55) * s * 0.3, y + 0.13, z - Math.sin(0.55) * s * 0.3, root);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.27, 0.012), [post, post, post, post, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), post]);
+    b.position.set(x, y + 0.26, z); b.rotation.y = 0.55; b.castShadow = true; root.add(b); }
 
   /* coast live oaks around the interchange */
   { const n = mobile ? 60 : 110, Rn = rng(1997), list = [];
