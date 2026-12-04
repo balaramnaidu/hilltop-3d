@@ -2,7 +2,7 @@
 // Embeds use youtube-nocookie and only load when someone presses play.
 const VIDEOS = [
   { id: 'Pyv75eI-X98', group: 'A', kicker: 'Hilltop District', title: 'Hilltop District — a bold new vision for Menifee',
-    desc: 'A walk through the 106-acre mixed-use district planned beside Interstate 215 at Garbani Road: Main Street, the town square, homes, offices, a hotel and the creeks.' },
+    desc: 'A walk through the 106-acre mixed-use district planned beside Interstate 215 at Garbani Road: Main Street, the Town Square, homes, offices, hotels and the creeks.' },
   { id: 'lM10h4Q2jvs', group: 'B', kicker: 'Inspiration film · City of Menifee staff', title: 'Haun Parkway Vision — conceptual inspiration video',
     desc: 'Made by City of Menifee staff to inspire how the corridor is envisioned.' },
   { id: 'eugAee3KKlo', group: 'B', kicker: 'AI concept film · 2:05', title: 'Haun PARKway — cinematic corridor vision',

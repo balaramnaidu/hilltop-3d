@@ -312,6 +312,8 @@ main { position: relative; z-index: 1; }
 .steps p { color: var(--ink-2); font-size: 15.5px; margin-top: 4px; }
 .steps em { font-family: var(--mono); font-style: normal; font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--olive); border: 1px solid currentColor; border-radius: 999px; padding: 4px 10px; }
 .steps .is-done > span { color: var(--olive); }
+.steps em.is-now { color: var(--clay); }
+.steps .is-now > span { color: var(--clay); }
 
 /* disclaimer */
 .notice { position: relative; background: var(--paper-2); border-top: 1px solid var(--ink); padding: clamp(44px, 6vw, 84px) 0; }
@@ -327,6 +329,9 @@ main { position: relative; z-index: 1; }
 .highlights { margin-top: clamp(30px, 4vw, 54px); border-top: 1px solid rgba(238, 232, 220, .5); }
 .highlights li { padding: 14px 0 14px 30px; border-bottom: 1px solid rgba(238, 232, 220, .14); position: relative; font-size: 16px; }
 .highlights li::before { content: ""; position: absolute; left: 2px; top: 23px; width: 12px; height: 1px; background: #e0906b; }
+.invest__note { margin-top: 14px; font-size: 13px; line-height: 1.5; color: rgba(238, 232, 220, .6); }
+.invest__note a { color: var(--paper); border-bottom: 1px solid rgba(238, 232, 220, .4); }
+.highlights sup, .invest__note sup { font-size: .7em; line-height: 0; }
 .form { background: var(--night-2); border: 1px solid rgba(238, 232, 220, .12); border-radius: 4px; padding: clamp(24px, 3vw, 42px); }
 .form h3 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 2.4vw, 36px); line-height: 1.1; margin-bottom: 22px; }
 .form label { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: rgba(238, 232, 220, .62); margin-top: 16px; }
@@ -1321,3 +1326,22 @@ html.tour-on .dock { transform: translateY(140%) !important; }
 /* the picture viewer's X matches it */
 .xbox__close { display: grid; place-items: center; width: 54px; height: 54px; top: max(12px, env(safe-area-inset-top)); z-index: 2; background: rgba(12, 15, 13, .74); border-color: rgba(246, 241, 230, .45); }
 .xbox__close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
+/* ---------- questions neighbors ask ---------- */
+.neighbors { background: var(--paper-2, #efe7d8); }
+.neighbors__lede { margin-top: 22px; color: var(--ink-2); font-size: clamp(16px, 1.2vw, 18px); }
+.neighbors__grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(30px, 5vw, 80px); margin-top: clamp(40px, 6vw, 80px); align-items: start; }
+.faq > div { padding: 20px 0 22px; border-bottom: 1px solid var(--rule); }
+.faq > div:first-child { border-top: 1px solid var(--ink); }
+.faq dt { font-family: var(--display); font-size: clamp(21px, 1.9vw, 28px); line-height: 1.15; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.faq dt em { font-family: var(--mono); font-style: normal; font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--clay); border: 1px solid currentColor; border-radius: 999px; padding: 3px 9px; }
+.faq dd { margin: 8px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.6; max-width: 60ch; }
+.neighbors__form h3 { font-family: var(--display); font-weight: 400; font-size: clamp(24px, 2.2vw, 32px); line-height: 1.1; margin-bottom: 6px; }
+.neighbors__formnote { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--clay); margin-bottom: 18px; }
+.neighbors__form .check { color: var(--ink-2); }
+.steps p a { color: var(--clay); border-bottom: 1px solid rgba(181, 83, 43, .4); }
+@media (max-width: 900px) { .neighbors__grid { grid-template-columns: 1fr; } }
+.sec .stats__src { margin-top: 18px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); max-width: 80ch; }
+.nav__links a, .nav__name, .nav__cta { white-space: nowrap; }
+@media (max-width: 1400px) { .nav__links { gap: 18px; font-size: 14px; } }
+@media (max-width: 1240px) { .nav__links { display: none; } .nav__burger { display: block; } }

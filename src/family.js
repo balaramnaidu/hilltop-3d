@@ -2,7 +2,7 @@
 // A family drives north on the 215, exits at Garbani Road through the interchange the City
 // and Caltrans are studying (a proposed diamond with roundabouts, CEQA review in progress; built in
 // interchange.js, with illustrative oak and acorn accents), drives into the district and parks on Main Street, walks to the
-// town square, has lunch at a brewery, shops, walks the creek at sunset and stays for
+// Town Square, has lunch at a brewery, shops, walks the creek at sunset and stays for
 // festival night. Everything runs off one story clock (seconds), so chapters can be
 // skipped or replayed. Units follow scene.js: 1 = 100 ft, north is -z.
 import * as THREE from 'three';
@@ -20,11 +20,11 @@ export const STORY = [
   { t: 10, k: 'exit', concept: true, title: 'The Garbani Road <em>exit</em>', text: 'The proposed diamond interchange from the City of Menifee and Caltrans: a roundabout at each ramp, and Antelope Road realigned to meet Garbani at a third. Proposed, with CEQA review in progress.' },
   { t: 24, k: 'drive', title: 'Into <em>Hilltop</em>', text: 'Over the freeway, through the second roundabout and west on Garbani Road, past Haun Road and into the district’s tree-lined streets. They park right on Main Street.' },
   { t: 37, k: 'mainst', title: 'Main Street <em>morning</em>', text: 'Coffee in hand, a slow walk under the string lights. Shops and cafés at street level, homes above.' },
-  { t: 52, k: 'square', title: 'The town <em>square</em>', text: 'The kids run ahead to the lawn and the splash pad, where neighbors’ kids are already playing.' },
+  { t: 52, k: 'square', title: 'The Town <em>Square</em>', text: 'The kids run ahead to the lawn and the splash pad, where neighbors’ kids are already playing.' },
   { t: 66, k: 'lunch', cut: true, title: 'Lunch at the <em>brewery</em>', text: 'A table on the patio: lunch, root beer for the kids and a local pour for the grown-ups.' },
   { t: 78, k: 'shop', title: 'An afternoon of <em>shopping</em>', text: 'Books, toys, gelato and a few bags to carry home, all along one walkable street.' },
   { t: 90, k: 'creek', cut: true, title: 'Along <em>the creek</em>', text: 'As the sun goes down, the creek path lights up: shaded walks and greens beside the water.' },
-  { t: 106, k: 'festival', cut: true, title: 'Festival <em>night</em>', text: 'Lanterns over Main Street, music on the stage and fireworks over the square. A whole day out, and the car never moved.' },
+  { t: 106, k: 'festival', cut: true, title: 'Festival <em>night</em>', text: 'Lanterns over Main Street, music on the stage and fireworks over the Town Square. A whole day out, and the car never moved.' },
 ];
 export const STORY_END = 126;
 const CUT_RAMP = 13, CUT_DRIVE = 29.5;
@@ -220,7 +220,7 @@ export function createFamily(ctx) {
   const walkC = makePath(creekPts);
   const walkCs = mono([[90, 0], [105.2, Math.min(walkC.L - 0.2, 3.7)], [200, Math.min(walkC.L - 0.19, 3.71)]]);
 
-  // other kids playing in the square: loops on the lawn, a few at the splash pad, a ball
+  // other kids playing in the Town Square: loops on the lawn, a few at the splash pad, a ball
   const LAWN = V(SQ.x, 0, SQ.z + 0.125), PAD = V(SQ.x - 0.2, 0, SQ.z + 0.2);
   const ySq = H(SQ.x, SQ.z) + 0.016;
   const KR = rng(5150), kidCols = [0xe2b93f, 0xc98aa5, 0x7c8fb0, 0xd9573b, 0x6f8b78, 0xf4efe6, 0x9b5d8f, 0x3f8f8a, 0xe9a23b, 0x7aa05a];
@@ -375,7 +375,7 @@ export function createFamily(ctx) {
         FAM.forEach((f, k) => {
           let [o, a] = F[k];
           let x = A.x + rx * o + Hd.x * a, z = A.z + rz * o + Hd.z * a, yaw = yawOf(Hd.x, Hd.z), run = 0, mv = walking;
-          // the kids run off to play once the family reaches the square
+          // the kids run off to play once the family reaches the Town Square
           if (f.kid && ch.k === 'square') {
             const kk = sm(57, 59.5, T), K = KIDS[k - 2];
             const ang = K.a + time * K.w, kx = K.c.x + Math.cos(ang) * K.rx, kz = K.c.z + Math.sin(ang) * K.rz;
@@ -407,7 +407,7 @@ export function createFamily(ctx) {
         });
       }
     }
-    // kids in the square, a ball, the splash pad
+    // kids in the Town Square, a ball, the splash pad
     const sqOn = (T > 50 && T < 70) || T >= 106;
     KIDS.forEach((K) => {
       K.f.g.visible = sqOn;
