@@ -1073,7 +1073,7 @@ form.addEventListener('submit', (e) => {
   ['name', 'email'].forEach((n) => { const el = form.elements[n]; const ok = el.value.trim() && (n !== 'email' || /^\S+@\S+\.\S+$/.test(el.value)); el.classList.toggle('is-bad', !ok); if (!ok) bad.push(el); });
   if (bad.length) { status.textContent = 'Please add your name and a valid email.'; bad[0].focus(); return; }
   if (!form.elements.accredited.checked) { status.textContent = 'Please confirm accredited investor status to continue.'; return; }
-  const body = [`Name: ${f.get('name')}`, `Email: ${f.get('email')}`, f.get('firm') && `Firm: ${f.get('firm')}`, '', f.get('message') || 'Please send the Hilltop District investment deck.', '', 'I confirm I am an accredited investor as defined by Rule 501 of Regulation D.'].filter((l) => l !== false && l !== null && l !== undefined).join('\n');
+  const body = [`Name: ${f.get('name')}`, `Email: ${f.get('email')}`, f.get('firm') && `Firm: ${f.get('firm')}`, '', f.get('message') || 'Please send the Hilltop District investment deck.', '', 'I confirm I am an accredited investor as defined by Rule 501 of Regulation D, and I understand my status must be verified before I receive any materials.'].filter((l) => l !== false && l !== null && l !== undefined).join('\n');
   const mailto = `mailto:invest@hilltopdistrict.com?subject=${encodeURIComponent('Hilltop District — investment deck request')}&body=${encodeURIComponent(body)}`;
   const btn = form.querySelector('button[type="submit"]');
   btn.disabled = true; status.textContent = 'Sending your request…';
@@ -1082,7 +1082,7 @@ form.addEventListener('submit', (e) => {
     method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ _subject: 'Hilltop District — investment deck request', _template: 'table', _replyto: f.get('email'),
       name: f.get('name'), email: f.get('email'), firm: f.get('firm') || '—', message: f.get('message') || 'Please send the Hilltop District investment deck.',
-      accredited_investor: 'Confirmed (Rule 501, Regulation D)' }),
+      accredited_investor: 'Self-certified (Rule 501, Regulation D). Verification required before sending materials' }),
   }).then((r) => r.json().then((d) => ({ ok: r.ok && String(d.success) === 'true' }))).then((res) => {
     if (!res.ok) throw new Error('not sent');
     form.reset(); status.textContent = 'Thank you. Your request has been sent to invest@hilltopdistrict.com.';
