@@ -512,7 +512,7 @@ export function createScene(canvas, labelLayer) {
     { t: '215 Freeway', p: [1322, 470], g: 'roads', big: true },
     { t: 'Haun Rd', p: [933, 760], g: 'roads' },
     { t: 'Garbani Rd', p: [858, 378], g: 'proads' },
-    { t: 'Proposed Garbani exit · CEQA in progress', p: [1318, 214], g: 'proads' },
+    { t: 'Garbani Rd · Proposed exit · CEQA review in progress', p: [1318, 214], g: 'proads' },
     { t: 'Sherman Rd', p: [590, 640], g: 'proads' },
     { t: 'Garbani Rd', p: [700, 262], g: 'today' },
     { t: 'Wickerd Rd', p: [700, 1008], g: 'today' },
