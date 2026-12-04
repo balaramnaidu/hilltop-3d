@@ -2,21 +2,12 @@
 // Sends through FormSubmit, like the deck request form; if that fails, the visitor's
 // email app opens with the inquiry ready to send.
 //
-// Each inquiry type has its own inbox. An inbox is used only once it is listed in LIVE
-// (FormSubmit needs a real, activated address); until then that type falls back to invest@.
-const FALLBACK = 'invest@hilltopdistrict.com';
-const LIVE = new Set(['invest@hilltopdistrict.com']);
-const ROUTES = {
-  'Investing': 'invest@hilltopdistrict.com',
-  'Leasing retail or restaurant space': 'leasing@hilltopdistrict.com',
-  'Office or medical office space': 'leasing@hilltopdistrict.com',
-  'Leasing': 'leasing@hilltopdistrict.com',
-  'Press or partnerships': 'press@hilltopdistrict.com',
-};
-const DEFAULT = 'info@hilltopdistrict.com';   // living at Hilltop, neighbor updates, anything else
+// Investor inquiries go to invest@; everything else (leasing, press, living at Hilltop,
+// neighbor updates) goes to info@.
+const INVEST = 'invest@hilltopdistrict.com';
+const INFO = 'info@hilltopdistrict.com';
 export function routeFor(interest) {
-  const to = ROUTES[interest] || DEFAULT;
-  return LIVE.has(to) ? to : FALLBACK;
+  return interest === 'Investing' ? INVEST : INFO;
 }
 const EMAIL = /^\S+@\S+\.\S+$/;
 const LABEL = (el) => (el.closest('label') ? el.closest('label').firstChild.textContent.trim() : el.name);
