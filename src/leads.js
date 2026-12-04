@@ -1,11 +1,27 @@
-// Lead capture for the inquiry forms (investor corner, leasing page).
-// Sends to invest@hilltopdistrict.com through FormSubmit, like the deck request form;
-// if that fails, the visitor's email app opens with the inquiry ready to send.
-const TO = 'invest@hilltopdistrict.com';
+// Lead capture for the inquiry forms (investor corner, leasing page, neighbor updates).
+// Sends through FormSubmit, like the deck request form; if that fails, the visitor's
+// email app opens with the inquiry ready to send.
+//
+// Each inquiry type has its own inbox. An inbox is used only once it is listed in LIVE
+// (FormSubmit needs a real, activated address); until then that type falls back to invest@.
+const FALLBACK = 'invest@hilltopdistrict.com';
+const LIVE = new Set(['invest@hilltopdistrict.com']);
+const ROUTES = {
+  'Investing': 'invest@hilltopdistrict.com',
+  'Leasing retail or restaurant space': 'leasing@hilltopdistrict.com',
+  'Office or medical office space': 'leasing@hilltopdistrict.com',
+  'Leasing': 'leasing@hilltopdistrict.com',
+  'Press or partnerships': 'press@hilltopdistrict.com',
+};
+const DEFAULT = 'info@hilltopdistrict.com';   // living at Hilltop, neighbor updates, anything else
+export function routeFor(interest) {
+  const to = ROUTES[interest] || DEFAULT;
+  return LIVE.has(to) ? to : FALLBACK;
+}
 const EMAIL = /^\S+@\S+\.\S+$/;
 const LABEL = (el) => (el.closest('label') ? el.closest('label').firstChild.textContent.trim() : el.name);
 
-export function wireLeadForm(form, { subject, okText } = {}) {
+export function wireLeadForm(form, { subject, okText, route } = {}) {
   if (!form) return;
   const status = form.querySelector('.form__status');
   const btn = form.querySelector('button[type="submit"]');
@@ -28,6 +44,7 @@ export function wireLeadForm(form, { subject, okText } = {}) {
     const subj = typeof subject === 'function' ? subject(data) : subject || 'Hilltop District — website inquiry';
     const q = new URLSearchParams(location.search), utm = ['utm_source', 'utm_medium', 'utm_campaign'].map((k) => q.get(k) && `${k}=${q.get(k)}`).filter(Boolean).join(' ');
     const meta = { page: location.pathname + location.hash, referrer: document.referrer || 'direct', ...(utm ? { campaign: utm } : {}), sent: new Date().toISOString() };
+    const TO = routeFor(route || data.interest);
     const body = Object.entries({ ...data, ...meta }).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join('\n');
     const mailto = `mailto:${TO}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
 

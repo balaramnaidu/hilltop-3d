@@ -412,12 +412,7 @@ function reel(reduced, lenis) {
       t.addEventListener('pointerenter', () => play(t));
       t.addEventListener('pointerleave', () => stop(t));
     }
-    const openFull = () => {
-      const item = $(`[data-xp][data-index="${t.dataset.xpIndex}"]`);
-      if (!item) return;
-      const vb = $('[data-xp-video]', item);
-      (vb && !vb.hidden ? vb : $('.xp__open', item)).click();
-    };
+    const openFull = () => document.dispatchEvent(new CustomEvent('xp:open', { detail: t.dataset.xpIndex }));
     t.addEventListener('click', openFull);
     t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFull(); } });
     t.addEventListener('focus', () => { if (!reduced) play(t); });

@@ -882,15 +882,12 @@ $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventD
   }
 }
 
-/* ---------- experience hilltop: panorama, gallery, lightbox, optional videos ---------- */
+/* ---------- life at hilltop: the reel's full-screen viewer, with optional videos ---------- */
 {
-  const items = $$('[data-xp]').sort((a, b) => a.dataset.index - b.dataset.index);
-  const pano = $('.xp__pano'), box = $('#xbox'), img = $('.xbox__img', box), video = $('.xbox__video', box), sw = $('.xbox__switch', box);
+  const items = $$('[data-xp]:not(.is-clone)').sort((a, b) => a.dataset.index - b.dataset.index);
+  const box = $('#xbox'), img = $('.xbox__img', box), video = $('.xbox__video', box), sw = $('.xbox__switch', box);
   document.body.appendChild(box);   // above the fixed nav and dock
   const large = (it) => { const im = $('img', it); const m = (im.getAttribute('srcset') || '').match(/(\S+)\s+2400w/); return m && !phone ? m[1] : im.currentSrc || im.src; };
-
-  // the panorama drifts slowly only while it is on screen
-  ScrollTrigger.create({ trigger: pano, start: 'top bottom', end: 'bottom top', onToggle: (s) => pano.classList.toggle('is-in', s.isActive) });
 
   // a video counts only once the file is really there, so nothing broken is ever shown
   const known = {};
@@ -899,11 +896,6 @@ $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventD
     if (!(url in known)) known[url] = fetch(url, { method: 'HEAD' }).then((r) => r.ok && /video/.test(r.headers.get('content-type') || 'video')).catch(() => false);
     return known[url];
   };
-  // each picture shows its video button only when its clip exists
-  ScrollTrigger.create({ trigger: '#experience', start: 'top 200%', once: true, onEnter: () => items.forEach((it) => {
-    const btn = $('[data-xp-video]', it); if (btn) hasVideo(it.dataset.video).then((ok) => { btn.hidden = !ok; });
-  }) });
-
   let cur = 0, mode = 'image', lastFocus = null, token = 0;
   const setMode = (m) => {
     mode = m;
@@ -937,9 +929,8 @@ $$('[data-tour]').forEach((a) => a.addEventListener('click', (e) => { e.preventD
     setTimeout(() => { box.hidden = true; }, 300);
     if (lastFocus) lastFocus.focus();
   };
-  items.forEach((it, i) => $('.xp__open', it).addEventListener('click', () => open(i)));
-  $('[data-xp-expand]', pano).addEventListener('click', () => open(0));
-  items.forEach((it, i) => { const btn = $('[data-xp-video]', it); if (btn) btn.addEventListener('click', () => open(i, 'video')); });
+  // a reel tile (or its clone in the marquee) opens here, on its video when the clip exists
+  document.addEventListener('xp:open', (e) => { const i = items.findIndex((it) => it.dataset.index === String(e.detail)); if (i >= 0) open(i, 'video'); });
   $('.xbox__prev', box).addEventListener('click', () => show(cur - 1));
   $('.xbox__next', box).addEventListener('click', () => show(cur + 1));
   $('.xbox__close', box).addEventListener('click', close);
@@ -1105,6 +1096,10 @@ initPolish({ reduced });
 wireLeadForm($('#askForm'), {
   subject: (d) => `Hilltop District — inquiry: ${d.interest || 'general'}`,
   okText: 'Thank you. Your inquiry has been sent to the Hilltop District team.',
+});
+wireLeadForm($('#updatesForm'), {
+  subject: 'Hilltop District — updates and community meetings sign-up',
+  okText: 'Thank you. You are on the list for updates and community meeting dates.',
 });
 // arriving at /#walk drops straight into the Main Street walk
 if (location.hash === '#walk' && startWalkFn) addEventListener('load', () => setTimeout(startWalkFn, 1600));
