@@ -206,7 +206,7 @@ if (scene) {
     },
   } });
   let cineVis = true;
-  // with the hero still, the first stretch of scroll is a dive from the clouds down to the square (wow.js);
+  // with the hero still, the first stretch of scroll is a dive from the clouds down to the Town Square (wow.js);
   // everything after it is pushed back by D so the film and the model keep their timing
   const D = useCine && wow ? 1.5 : 0;
   if (D) {
@@ -400,9 +400,9 @@ if (scene) {
   /* ---------- phasing: the district builds itself phase by phase ---------- */
   const PHASES = [
     { when: 'Today', title: 'The land as it is', text: '106 acres beside Interstate 215 at Garbani Road, ahead of the Specific Plan, rezone and environmental review.' },
-    { when: 'Phase 1 · Years 1 to 3', title: 'Foundation and identity', text: 'The creek corridor, the first homes, and a compact core of food, coffee and daily needs. Enough to make it a place before it is a big one.' },
-    { when: 'Phase 2 · Years 3 to 5', title: 'Mixed-use intensification', text: 'Main street fills in. Entertainment, more dining, workplaces and additional housing follow the foot traffic the first phase creates.' },
-    { when: 'Phase 3 · Year 5 onward', title: 'Urbanization and completion', text: 'Hospitality, the freeway gateway and the remaining blocks complete the district.' },
+    { when: 'Phase 1 · Years 1–3 after approval', title: 'Foundation and identity', text: 'The creek corridor, the first homes, and a compact core of food, coffee and daily needs. Enough to make it a place before it is a big one.' },
+    { when: 'Phase 2 · Years 3–5 after approval', title: 'Mixed-use intensification', text: 'Main Street fills in. Entertainment, more dining, workplaces and additional housing follow the foot traffic the first phase creates.' },
+    { when: 'Phase 3 · Year 5 onward after approval', title: 'Urbanization and completion', text: 'Hospitality, the freeway gateway and the remaining blocks complete the district.' },
   ];
   const ph3 = $('#ph3'), phBtns = $$('.ph3__track button', ph3), phFill = $('#ph3Fill'), phPlay = $('#ph3Play');
   const phWhen = $('#ph3When'), phTitle = $('#ph3Title'), phText = $('#ph3Text');
@@ -473,7 +473,7 @@ if (scene) {
   const tip = $('#ptip');
   const USE = { housing: 'Residential', retail: 'Retail and dining', office: 'Office', hotel: 'Hospitality', civic: 'Civic', parking: 'Parking structure' };
   const SWATCH = { housing: '#ecd9a2', retail: '#e8b3a4', office: '#a8cdcb', hotel: '#d6a5c8', civic: '#96648f', parking: '#d9d5cb' };
-  const YEARS = ['', 'Years 1 to 3', 'Years 3 to 5', 'Year 5 onward'];
+  const YEARS = ['', 'Years 1–3 after approval', 'Years 3–5 after approval', 'Year 5 onward after approval'];
   let tipSite = -1, tipTimer = null, pend = null;
   function hideTip() {
     if (tipSite < 0 && tip.hidden) return;
@@ -531,7 +531,7 @@ if (scene) {
     { t: 'Along <em>the creek</em>', x: 'A creek threads through the district along the natural drainage, with shaded paths, little bridges and greens beside the water.', v: { az: -0.62, el: 0.5, dist: 17, tx: -1.6, ty: 0.2, tz: 4.6 } },
     { t: 'The Town <em>Square</em>', x: 'The heart of Hilltop: a plaza and lawn with a stage for concerts, farmers markets and festivals, ringed by shops and restaurants.', v: { ...PLAN_VIEW.square } },
     { t: 'Main <em>Street</em>', x: 'Shopfronts face each other along a tree-lined street, with cafés and restaurants at street level and homes above.', v: { az: 0.12, el: 0.3, dist: 8.5, tx: -0.2, ty: 0.25, tz: -2.6 } },
-    { t: 'The <em>Residences</em>', x: '2,526 homes, from townhomes on the quiet edges to apartments around garden courtyards, each a short walk from the square.', v: { az: -0.35, el: 0.48, dist: 19, tx: -7.5, ty: 0.3, tz: 0.5 } },
+    { t: 'The <em>Residences</em>', x: '2,526 homes, from townhomes on the quiet edges to apartments around garden courtyards, each a short walk from the Town Square.', v: { az: -0.35, el: 0.48, dist: 19, tx: -7.5, ty: 0.3, tz: 0.5 } },
     { t: 'Hilltop <em>District</em>', x: 'Twenty-one walkable blocks, open space and a town center, planned as one neighborhood. In design and planning today.', v: { az: 2.35, el: 0.62, dist: 56, tx: 0, ty: 0.2, tz: 0.5 } },
   ];
   const DWELL = 7.5;
@@ -615,9 +615,9 @@ if (scene) {
   const WALK_STOPS = [
     { p: [787, 404], t: 'Main Street <em>begins</em>', x: 'Garbani Road, the district’s northern front door. Main Street runs about a thousand feet south from here to the creek.' },
     { p: [801, 462], t: 'Under the <em>string lights</em>', x: 'Shopfronts face each other along a tree-lined street, with cafés and restaurants at street level and homes above.' },
-    { p: [805, 505], t: 'The town square, <em>just east</em>', x: 'A block to your left: a plaza and lawn with a stage for festivals, concerts and markets, ringed by shops and restaurants.' },
+    { p: [805, 505], t: 'The Town Square, <em>just east</em>', x: 'A block to your left: a plaza and lawn with a stage for festivals, concerts and markets, ringed by shops and restaurants.' },
     { p: [798, 578], t: 'The <em>civic heart</em>', x: 'Civic buildings sit at the center of the plan, a short walk from every block.' },
-    { p: [772, 637], t: 'Homes on <em>the street</em>', x: 'Apartments and townhomes line the southern blocks, each a short walk from the square.' },
+    { p: [772, 637], t: 'Homes on <em>the street</em>', x: 'Apartments and townhomes line the southern blocks, each a short walk from the Town Square.' },
     { p: [764, 684], t: 'Down to <em>the creek</em>', x: 'Main Street meets the creek corridor: shaded paths, little bridges and greens beside the water.' },
   ].map((s) => ({ ...s, d: scene.walkNearest(s.p[0], s.p[1]) }));
   wStops.innerHTML = WALK_STOPS.map((s, i) => `<button type="button" style="left:${(s.d / W.LEN * 100).toFixed(2)}%" aria-label="Go to stop ${i + 1}: ${s.t.replace(/<[^>]+>/g, '')}"></button>`).join('');

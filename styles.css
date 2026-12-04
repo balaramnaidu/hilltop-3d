@@ -312,6 +312,8 @@ main { position: relative; z-index: 1; }
 .steps p { color: var(--ink-2); font-size: 15.5px; margin-top: 4px; }
 .steps em { font-family: var(--mono); font-style: normal; font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--olive); border: 1px solid currentColor; border-radius: 999px; padding: 4px 10px; }
 .steps .is-done > span { color: var(--olive); }
+.steps em.is-now { color: var(--clay); }
+.steps .is-now > span { color: var(--clay); }
 
 /* disclaimer */
 .notice { position: relative; background: var(--paper-2); border-top: 1px solid var(--ink); padding: clamp(44px, 6vw, 84px) 0; }

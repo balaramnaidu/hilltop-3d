@@ -115,7 +115,7 @@ function H(x, z) {
 
 /* building sites: one per footprint, with an id, measured footprint area and an
    illustrative phase that follows the phasing strategy on the page (The path):
-   1  creek corridor, first homes, compact core of food and daily needs around the square
+   1  creek corridor, first homes, compact core of food and daily needs around the Town Square
    2  main street fills in: remaining central retail, workplaces, civic, more housing
    3  hospitality, the freeway gateway east of Haun Road, the remaining blocks */
 const SQ_PT = [862, 494];
@@ -304,7 +304,7 @@ export function createScene(canvas, labelLayer) {
     new THREE.MeshStandardMaterial({ color: 0x6b5a48, roughness: 1 }), T.length);
   trunks.castShadow = true; trunks.visible = false; scene.add(trunks);
 
-  /* town square: plaza, stage, festoon lights, market stalls and a crowd */
+  /* Town Square: plaza, stage, festoon lights, market stalls and a crowd */
   const SQ = { x: wx(862), z: wz(494) };
   const square = new THREE.Group(); square.position.set(SQ.x, H(SQ.x, SQ.z), SQ.z); scene.add(square);
   const sqMat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 });
@@ -457,7 +457,7 @@ export function createScene(canvas, labelLayer) {
     water.receiveShadow = true; scene.add(water); var waterMat = water.material; var waterMesh = water; }
   const glow = glowPoints(lights); scene.add(glow);
 
-  /* town square at night: the festoon bulbs glow and warm the plaza */
+  /* Town Square at night: the festoon bulbs glow and warm the plaza */
   { const b = [], m = new THREE.Matrix4(), p = new THREE.Vector3();
     for (let i = 0; i < bulbsN; i++) { bulbs.getMatrixAt(i, m); p.setFromMatrixPosition(m); b.push({ x: p.x, y: p.y, z: p.z, c: '#ffd08a', s: 0.07, tw: 0.3 }); }
     square.add(glowPoints(b)); }
@@ -521,7 +521,7 @@ export function createScene(canvas, labelLayer) {
     { t: 'Hotel', p: [1216, 395], g: 'places', y: 0.8 },
     { t: 'Offices', p: [1172, 300], g: 'places', y: 0.85 },
     { t: 'Retail', p: [893, 440], g: 'places', y: 0.4 },
-    { t: 'Town square', p: [862, 494], g: 'places', y: 0.48 },
+    { t: 'Town Square', p: [862, 494], g: 'places', y: 0.48 },
     { t: 'Civic', p: [800, 640], g: 'places', y: 0.5 },
     { t: 'Housing', p: [640, 505], g: 'places', y: 0.7 },
     { t: 'Housing', p: [516, 500], g: 'places', y: 0.7 },
