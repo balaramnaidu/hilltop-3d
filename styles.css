@@ -1341,3 +1341,7 @@ html.tour-on .dock { transform: translateY(140%) !important; }
 .neighbors__form .check { color: var(--ink-2); }
 .steps p a { color: var(--clay); border-bottom: 1px solid rgba(181, 83, 43, .4); }
 @media (max-width: 900px) { .neighbors__grid { grid-template-columns: 1fr; } }
+.sec .stats__src { margin-top: 18px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); max-width: 80ch; }
+.nav__links a, .nav__name, .nav__cta { white-space: nowrap; }
+@media (max-width: 1400px) { .nav__links { gap: 18px; font-size: 14px; } }
+@media (max-width: 1240px) { .nav__links { display: none; } .nav__burger { display: block; } }
